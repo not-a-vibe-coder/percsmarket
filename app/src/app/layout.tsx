@@ -6,6 +6,7 @@ export const metadata: Metadata = {
   title: "Thesis — Every belief is capital",
   description:
     "Launch prediction markets, trade them with leverage that decays to 1x before resolution, pledge positions as collateral and stack parlays you can cash out live. On Solana.",
+  icons: { icon: "/icon.svg" },
 };
 
 export const viewport: Viewport = {
