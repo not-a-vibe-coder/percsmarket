@@ -92,7 +92,7 @@ export function MarketsGrid() {
   };
 
   return (
-    <section id="markets" aria-label="Featured markets" className="relative bg-cream px-[clamp(16px,2.7vw,40px)] pt-[clamp(72px,6.6vw,96px)] pb-[clamp(64px,5.5vw,80px)] text-ink">
+    <section id="markets" data-nav-light aria-label="Featured markets" className="relative bg-cream px-[clamp(16px,2.7vw,40px)] pt-[clamp(72px,6.6vw,96px)] pb-[clamp(64px,5.5vw,80px)] text-ink">
       <div ref={headRef} className="relative flex flex-wrap items-end justify-between gap-6">
         <h2 className="font-display text-[clamp(56px,6.5vw,94px)] leading-[0.86] font-bold tracking-[-0.045em] uppercase">
           {["Pick a", "side"].map((line, i) => (
