@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Aurora } from "@/components/fx/Aurora";
+import { LogoMark } from "@/components/brand/Logo";
 import { PixelIcon } from "@/components/pixel/PixelIcon";
 import { PIXEL_ORDER } from "@/components/pixel/icons";
 import { clamp } from "@/lib/math";
@@ -43,6 +44,10 @@ function done() {
  * first of seven pixel icons; the icons are then consumed one by one as the
  * phrase writes itself, and the overlay wipes up into the hero.
  * Plays once per session; reduced-motion users skip straight to the page.
+ *
+ * Before hydration the server-rendered overlay only shows a pulsing mark (no
+ * dead controls), a CSS failsafe removes it after 10s even if JS never runs,
+ * and the intro is skipped when hydration itself took longer than 6s.
  */
 export function Intro() {
   const [show, setShow] = useState(true);
@@ -50,17 +55,18 @@ export function Intro() {
   const [iconsIn, setIconsIn] = useState(0);
   const [tagline, setTagline] = useState(false);
   const [exiting, setExiting] = useState(false);
+  const [ready, setReady] = useState(false);
   const tossRef = useRef<HTMLDivElement>(null);
   const slotRef = useRef<HTMLSpanElement>(null);
   const skipRef = useRef<() => void>(() => {});
 
   useEffect(() => {
-    if (prefersReducedMotion() || sessionStorage.getItem("percsmarket:intro") === "1") {
+    if (prefersReducedMotion() || sessionStorage.getItem("percsmarket:intro") === "1" || performance.now() > 6000) {
       setShow(false);
       done();
       return;
     }
-    sessionStorage.setItem("percsmarket:intro", "1");
+    setReady(true);
     document.documentElement.style.overflow = "hidden";
 
     let raf = 0;
@@ -71,6 +77,8 @@ export function Intro() {
     const exit = () => {
       if (exited) return;
       exited = true;
+      // mark as seen only once it has really played (dev StrictMode runs effects twice)
+      sessionStorage.setItem("percsmarket:intro", "1");
       setExiting(true);
       done();
       document.documentElement.style.overflow = "";
@@ -138,19 +146,30 @@ export function Intro() {
 
   return (
     <div
-      className="fixed inset-0 z-[100] overflow-hidden bg-ink"
+      className={`fixed inset-0 z-[100] overflow-hidden bg-ink ${ready ? "" : "intro-failsafe"}`}
       style={{
         clipPath: exiting ? "inset(0 0 100% 0 round 0 0 28px 28px)" : "inset(0 0 0% 0 round 0)",
         transition: "clip-path 1s cubic-bezier(.65,0,.35,1)",
       }}
     >
       <Aurora intensity={0.38} />
-      <button
+      {!ready && (
+        <div className="absolute inset-0 grid place-items-center text-white/80">
+          <LogoMark size={44} className="intro-pulse" />
+        </div>
+      )}
+      {ready && <button
         onClick={() => skipRef.current()}
         className="glass absolute top-6 right-6 z-10 h-9 cursor-pointer rounded-full px-4 font-mono text-[11px] tracking-[0.14em] text-white/85 uppercase"
       >
         Skip intro
-      </button>
+      </button>}
+      <style>{`
+        .intro-pulse{animation:intro-pulse 1.1s ease-in-out infinite alternate}
+        @keyframes intro-pulse{from{opacity:.35;transform:scale(.92) rotate(-8deg)}to{opacity:1;transform:scale(1.04) rotate(4deg)}}
+        .intro-failsafe{animation:intro-gone .6s ease 10s forwards}
+        @keyframes intro-gone{to{opacity:0;visibility:hidden;pointer-events:none}}
+      `}</style>
 
       <div
         role="heading"
