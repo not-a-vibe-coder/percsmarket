@@ -33,9 +33,9 @@ export function SiteNav() {
 
   useEffect(() => {
     const on = () => setShown(true);
-    if ((window as { __thesisIntroDone?: boolean }).__thesisIntroDone) on();
-    else window.addEventListener("thesis:intro-done", on, { once: true });
-    return () => window.removeEventListener("thesis:intro-done", on);
+    if ((window as { __percsIntroDone?: boolean }).__percsIntroDone) on();
+    else window.addEventListener("percsmarket:intro-done", on, { once: true });
+    return () => window.removeEventListener("percsmarket:intro-done", on);
   }, []);
 
   const go = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
@@ -52,7 +52,7 @@ export function SiteNav() {
         shown ? "translate-y-0 opacity-100" : "-translate-y-3 opacity-0"
       } ${light ? "text-ink" : "text-white"}`}
     >
-      <Link href="/" aria-label="Thesis home" className={`text-[19px] ${light ? "" : "[text-shadow:0_1px_6px_rgba(20,8,40,.25)]"}`}>
+      <Link href="/" aria-label="Percsmarket home" className={`text-[19px] ${light ? "" : "[text-shadow:0_1px_6px_rgba(20,8,40,.25)]"}`}>
         <Logo />
       </Link>
       <nav aria-label="Sections" className={`glass hidden items-center gap-1 rounded-full p-1 text-[14px] font-medium min-[900px]:flex ${light ? "!border-ink/15 !bg-white/50" : ""}`}>

@@ -32,10 +32,10 @@ function catmull(p0: number, p1: number, p2: number, p3: number, t: number) {
 }
 
 function done() {
-  const w = window as { __thesisIntroDone?: boolean };
-  if (w.__thesisIntroDone) return;
-  w.__thesisIntroDone = true;
-  window.dispatchEvent(new Event("thesis:intro-done"));
+  const w = window as { __percsIntroDone?: boolean };
+  if (w.__percsIntroDone) return;
+  w.__percsIntroDone = true;
+  window.dispatchEvent(new Event("percsmarket:intro-done"));
 }
 
 /**
@@ -55,12 +55,12 @@ export function Intro() {
   const skipRef = useRef<() => void>(() => {});
 
   useEffect(() => {
-    if (prefersReducedMotion() || sessionStorage.getItem("thesis:intro") === "1") {
+    if (prefersReducedMotion() || sessionStorage.getItem("percsmarket:intro") === "1") {
       setShow(false);
       done();
       return;
     }
-    sessionStorage.setItem("thesis:intro", "1");
+    sessionStorage.setItem("percsmarket:intro", "1");
     document.documentElement.style.overflow = "hidden";
 
     let raf = 0;

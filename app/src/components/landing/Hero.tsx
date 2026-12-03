@@ -247,9 +247,9 @@ export function Hero() {
       };
       requestAnimationFrame(spin);
     };
-    if ((window as { __thesisIntroDone?: boolean }).__thesisIntroDone) play();
-    else window.addEventListener("thesis:intro-done", play, { once: true });
-    return () => window.removeEventListener("thesis:intro-done", play);
+    if ((window as { __percsIntroDone?: boolean }).__percsIntroDone) play();
+    else window.addEventListener("percsmarket:intro-done", play, { once: true });
+    return () => window.removeEventListener("percsmarket:intro-done", play);
   }, []);
 
   /* ---- autoplay ---- */
