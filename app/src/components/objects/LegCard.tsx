@@ -26,12 +26,13 @@ export function LegCard({
 }) {
   return (
     <div
-      className="relative flex size-full flex-col overflow-hidden text-white [container-type:inline-size]"
+      className="relative size-full overflow-hidden text-white [container-type:inline-size]"
       style={{
         background: `radial-gradient(90% 60% at 30% 20%, ${accent}55, transparent 60%), radial-gradient(80% 70% at 80% 100%, rgba(0,0,0,.35), transparent 70%), ${flood}`,
-        padding: "9cqw",
       }}
     >
+      {/* cqw resolves against the nearest container *ancestor*, so the padding lives on this child */}
+      <div className="flex size-full flex-col" style={{ padding: "9cqw" }}>
       <div className="flex items-center justify-between font-mono tracking-[0.12em] uppercase opacity-80" style={{ fontSize: "6.5cqw" }}>
         <span>{category}</span>
         <LogoMark size="1.3em" />
@@ -45,6 +46,7 @@ export function LegCard({
       <div className="mt-[5cqw] flex items-center justify-between border-t border-dashed border-white/40 pt-[5cqw] font-mono" style={{ fontSize: "7cqw" }}>
         <span className={`rounded-full px-[3cqw] font-bold text-ink ${side === "YES" ? "bg-[#4ade80]" : "bg-[#fb7185]"}`}>{side}</span>
         <span className="font-bold">{price}</span>
+      </div>
       </div>
     </div>
   );
