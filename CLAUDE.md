@@ -1,4 +1,4 @@
-# CLAUDE.md — Thesis
+# CLAUDE.md — Percsmarket
 
 Read this file first in every session. Read `OVERVIEW.md` for the product and `BACKEND.md` for the spec; **`BACKEND.md` is the source of truth** for all math, accounts and instructions. If something you're asked to do contradicts it, stop and ask. Don't silently diverge.
 
@@ -6,7 +6,7 @@ Read this file first in every session. Read `OVERVIEW.md` for the product and `B
 
 ## 1. What this project is
 
-Thesis is a Solana launchpad for prediction markets with:
+Percsmarket is a Solana launchpad for prediction markets with:
 - leveraged positions whose **leverage cap decays to 1x before resolution**
 - **cross-collateral**: YES/NO tokens and parlay tickets can be pledged as margin
 - **parlays** with **live cash-out**
@@ -31,11 +31,11 @@ Development happens on both Windows (PowerShell) and macOS. When giving shell co
 ## 3. Repo map
 
 ```
-programs/thesis/   Anchor program (state/, math/, instructions/)
-packages/sdk/      PDA helpers, ix builders, TS mirror of on-chain math
-services/          verifier/ keeper/ indexer/
-app/               Next.js frontend
-tests/             integration and scenario tests
+programs/percsmarket/  Anchor program (state/, math/, instructions/)
+packages/sdk/         PDA helpers, ix builders, TS mirror of on-chain math
+services/             verifier/ keeper/ indexer/
+app/                  Next.js frontend
+tests/                integration and scenario tests
 ```
 
 ---
@@ -43,10 +43,10 @@ tests/             integration and scenario tests
 ## 4. On-chain rules (non-negotiable)
 
 - **Fixed point only:** prices use `PRICE_SCALE = 1_000_000`; USDC has 6 decimals; ratios are in bps. No floats.
-- **Checked math:** use `checked_*` with `u128` intermediates; on overflow, return `ThesisError::MathOverflow`. No `unwrap()`/`expect()` in program code.
+- **Checked math:** use `checked_*` with `u128` intermediates; on overflow, return `PercsmarketError::MathOverflow`. No `unwrap()`/`expect()` in program code.
 - **Rounding favors the protocol:** round down what users receive and round up what they owe.
 - **Math lives in `math/`** as pure functions with unit tests. Instructions only load accounts, call math, mutate state and emit events.
-- **Mirror the math in the SDK:** any change to `programs/thesis/src/math/*` must be reflected in `packages/sdk/math/*` in the same commit, and the parity test must still pass.
+- **Mirror the math in the SDK:** any change to `programs/percsmarket/src/math/*` must be reflected in `packages/sdk/math/*` in the same commit, and the parity test must still pass.
 - **Account validation:** use `seeds`/`bump`/`has_one`/`owner` constraints everywhere. Any `UncheckedAccount` needs a `/// CHECK:` comment explaining why it's safe.
 - **`remaining_accounts`:** validate key, owner and order before using them in health checks; follow the order specified in BACKEND.md §3.
 - **Health:** every instruction that can lower account health must re-check it before returning.

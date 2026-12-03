@@ -1,4 +1,4 @@
-# Thesis — Backend Spec
+# Percsmarket — Backend Spec
 
 Companion to [`OVERVIEW.md`](./OVERVIEW.md). This file covers the on-chain program, its math, and the off-chain services (verifier, keeper, indexer).
 
@@ -8,7 +8,7 @@ Companion to [`OVERVIEW.md`](./OVERVIEW.md). This file covers the on-chain progr
 
 | Component | Stack | Responsibility |
 |---|---|---|
-| `programs/thesis` | Rust, Anchor | All state and money: markets, AMM, leveraged positions, margin accounts, parlays, vault, resolution |
+| `programs/percsmarket` | Rust, Anchor | All state and money: markets, AMM, leveraged positions, margin accounts, parlays, vault, resolution |
 | `services/verifier` | TypeScript (Hono) | Verifies World ID proofs off-chain and returns a signed ed25519 attestation |
 | `services/keeper` | TypeScript | Permissionless cranks: TWAP, borrow accrual, deleverage, liquidate, resolve, settle |
 | `services/indexer` | TypeScript + Postgres/Supabase | Ingests program events and serves the read API to the frontend |
@@ -60,7 +60,7 @@ Health checks need every position, pledge and market involved, so they are passe
 ## 4. Market launch and identity
 
 ### 4.1 World ID → `HumanPass`
-1. The frontend runs IDKit with action `thesis-creator` and signal set to the wallet pubkey.
+1. The frontend runs IDKit with action `percsmarket-creator` and signal set to the wallet pubkey.
 2. `POST /verify` on the verifier: it checks the proof with World ID cloud verify, then signs `msg = (wallet, nullifier_hash, valid_until)` with the verifier's ed25519 key.
 3. The frontend sends a transaction: `[Ed25519Program verify ix, register_human ix]`.
 4. `register_human` reads the instructions sysvar, confirms the signer is `config.verifier_pubkey` and the message matches, then creates `HumanPass` at `["human", nullifier_hash]`. Because that address is unique per nullifier, each human can hold only one pass.
@@ -282,12 +282,12 @@ The keeper never trusts its own math for authorization; the program re-checks ev
 ## 14. Repo layout
 
 ```
-programs/thesis/src/
+programs/percsmarket/src/
   lib.rs  constants.rs  errors.rs  events.rs
   state/        config.rs market.rs twap.rs margin.rs position.rs parlay.rs vault.rs human.rs
   math/         fixed.rs amm.rs decay.rs margin.rs haircut.rs parlay.rs
   instructions/ admin/ identity/ market/ resolution/ vault/ margin/ perps/ parlay/
-packages/sdk/   pda.ts ix/ math/ (mirrors programs/thesis/src/math 1:1)
+packages/sdk/   pda.ts ix/ math/ (mirrors programs/percsmarket/src/math 1:1)
 services/       verifier/ keeper/ indexer/
 app/            Next.js frontend
 tests/          integration (anchor/litesvm) + scenario tests

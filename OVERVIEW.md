@@ -1,6 +1,5 @@
-# Thesis — Overview
+# Percsmarket — Overview
 
-> Working name. Swap freely.
 > **Track:** Solana — Perps & Prediction Markets
 > **Judges:** Phoenix · World · Solflare
 
@@ -16,7 +15,7 @@
 
 ## 2. The solution
 
-Thesis is a permissionless launchpad for YES/NO markets, with a trading layer built on top:
+Percsmarket is a permissionless launchpad for YES/NO markets, with a trading layer built on top:
 
 | Layer | What it does |
 |---|---|
@@ -85,7 +84,7 @@ A live parlay always has a cash-out value, so it can be pledged into the margin 
 ```mermaid
 flowchart LR
   U[User - Solflare] --> FE[Next.js frontend]
-  FE -->|tx| P[Anchor program: thesis]
+  FE -->|tx| P[Anchor program: percsmarket]
   FE -->|World ID proof| V[Verifier service]
   V -->|ed25519 attestation| FE
   P --> PY[(Pyth price feeds)]
@@ -115,7 +114,6 @@ Details in [`BACKEND.md`](./BACKEND.md).
 
 ## 9. Open questions
 
-- Final project name.
 - Whether the accuracy-score feature returns later; it would plug in naturally as a haircut and leverage multiplier.
 - Who arbitrates disputes in v1: a team multisig, or an optimistic oracle later.
 - Whether the LP vault and the parlay vault should be one pool or two separate ones.
