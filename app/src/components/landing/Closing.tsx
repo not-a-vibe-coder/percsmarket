@@ -15,12 +15,12 @@ export function Closing() {
         <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(80%_60%_at_50%_0%,transparent,rgba(7,6,11,.65))]" />
 
         <div aria-hidden className="pointer-events-none absolute top-[12%] right-[6%] max-[819px]:hidden">
-          <div className="hero-bob" style={{ ["--rot" as string]: "14deg", animationDuration: "4.4s" }}>
+          <div className="closing-bob" style={{ ["--rot" as string]: "14deg", animationDuration: "4.4s" }}>
             <Chip size="140px" color={CATEGORIES[0]!.accent} deep={CATEGORIES[0]!.deep} />
           </div>
         </div>
         <div aria-hidden className="pointer-events-none absolute bottom-[28%] left-[4%] max-[819px]:hidden">
-          <div className="hero-bob" style={{ ["--rot" as string]: "-10deg", animationDuration: "3.8s", animationDelay: "-1.2s" }}>
+          <div className="closing-bob" style={{ ["--rot" as string]: "-10deg", animationDuration: "3.8s", animationDelay: "-1.2s" }}>
             <Chip size="96px" color={CATEGORIES[3]!.accent} deep={CATEGORIES[3]!.deep} />
           </div>
         </div>
@@ -53,7 +53,7 @@ export function Closing() {
           <span className="num">© 2026 Thesis</span>
         </footer>
       </div>
-      <style>{`.hero-bob{animation:closing-bob 4s ease-in-out infinite alternate;transform:rotate(var(--rot))}@keyframes closing-bob{from{transform:translateY(-8px) rotate(calc(var(--rot) - 3deg))}to{transform:translateY(8px) rotate(calc(var(--rot) + 3deg))}}`}</style>
+      <style>{`.closing-bob{animation:closing-bob 4s ease-in-out infinite alternate;transform:rotate(var(--rot))}@keyframes closing-bob{from{transform:translateY(-8px) rotate(calc(var(--rot) - 3deg))}to{transform:translateY(8px) rotate(calc(var(--rot) + 3deg))}}`}</style>
     </section>
   );
 }
