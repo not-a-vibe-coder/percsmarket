@@ -1,4 +1,5 @@
 import { Grain } from "@/components/fx/Grain";
+import { Closing } from "@/components/landing/Closing";
 import { Hero } from "@/components/landing/Hero";
 import { HowItWorks } from "@/components/landing/HowItWorks";
 import { Manifesto } from "@/components/landing/Manifesto";
@@ -21,7 +22,7 @@ export default function Home() {
         <MarketsGrid />
         <ParlayStory />
         <Manifesto />
-        <div className="h-[100vh]" />
+        <Closing />
       </main>
       <Grain />
     </SmoothScroll>
