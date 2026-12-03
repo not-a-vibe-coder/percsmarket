@@ -1,0 +1,14 @@
+{
+  "name": "percsmarket",
+  "private": true,
+  "type": "module",
+  "workspaces": ["app", "packages/*"],
+  "scripts": {
+    "dev": "bun --filter @thesis/app dev",
+    "build": "bun --filter @thesis/app build",
+    "typecheck": "bun --filter '*' typecheck",
+    "test": "bun --filter @thesis/sdk test",
+    "check": "bun run typecheck && bun run test && bun run build"
+  },
+  "packageManager": "bun@1.4.2"
+}

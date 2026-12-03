@@ -1,0 +1,319 @@
+# Thesis — Backend Spec
+
+Companion to [`OVERVIEW.md`](./OVERVIEW.md). This file covers the on-chain program, its math, and the off-chain services (verifier, keeper, indexer).
+
+---
+
+## 1. Components
+
+| Component | Stack | Responsibility |
+|---|---|---|
+| `programs/thesis` | Rust, Anchor | All state and money: markets, AMM, leveraged positions, margin accounts, parlays, vault, resolution |
+| `services/verifier` | TypeScript (Hono) | Verifies World ID proofs off-chain and returns a signed ed25519 attestation |
+| `services/keeper` | TypeScript | Permissionless cranks: TWAP, borrow accrual, deleverage, liquidate, resolve, settle |
+| `services/indexer` | TypeScript + Postgres/Supabase | Ingests program events and serves the read API to the frontend |
+| `packages/sdk` | TypeScript | PDA helpers, instruction builders, and TS copies of all on-chain math (used by the UI and the keeper) |
+
+External dependencies: **Pyth** pull oracle (`PriceUpdateV2`), **World ID** cloud verification, **Helius** (RPC and webhooks), **USDC** as the only collateral.
+
+---
+
+## 2. Units and conventions
+
+- `PRICE_SCALE = 1_000_000`: prices (probabilities) are `u64` in `[0, 1_000_000]`.
+- USDC has 6 decimals; all amounts are raw `u64` base units.
+- Rates and ratios are in bps (`u16`/`u32`; `10_000` = 100%).
+- All math uses `u128` intermediates and `checked_*` operations; rounding always favors the protocol.
+- `side_price(side, p) = p` for YES and `PRICE_SCALE − p` for NO.
+- `τ = market.expiry − now` (seconds until expiry).
+
+---
+
+## 3. Accounts (PDAs)
+
+| Account | Seeds | Key fields |
+|---|---|---|
+| `Config` | `["config"]` | admin, arbiter (multisig), verifier_pubkey, usdc_mint, risk params (§9), paused |
+| `HumanPass` | `["human", nullifier_hash]` | wallet, created_at, open_markets_count |
+| `Market` | `["market", creator, market_nonce]` | creator, question_uri, kind, expiry, τ_ramp, τ_cut, yes_mint, no_mint, pool reserves (`r_yes`, `r_no`), amm_fee_bps, mark_price, oi_yes, oi_no, borrow_index, status, outcome, creator_bond, proposal, correlation_tag |
+| `MarketTwap` | `["twap", market]` | ring buffer of 32 `{ts, cumulative_price}`, last_mark, last_update |
+| `MarketLp` | `["mlp", market, owner]` | AMM LP shares (the creator's seed liquidity lives here) |
+| `LiquidityVault` | `["vault"]` | usdc token account, total_shares, exposure per market, reserved_payouts |
+| `VaultLp` | `["vlp", owner]` | shares, withdraw_requested_at |
+| `InsuranceFund` | `["insurance"]` | usdc token account |
+| `MarginAccount` | `["margin", owner]` | usdc_balance, positions `[Pubkey; 8]`, pledges `[Pledge; 8]`, flags |
+| `PerpPosition` | `["pos", margin, market, side]` | shares, entry_price, borrow_index_snapshot, opened_at |
+| `ParlayTicket` | `["parlay", owner, nonce]` | stake, legs `[Leg; 5]`, leg_count, potential_payout, status, pledged_to |
+
+```rust
+enum MarketKind { Feed { feed_id: [u8; 32], strike: i64, expo: i32, cmp: Cmp }, Creator }
+enum MarketStatus { Trading, Expired, Proposed, Disputed, Resolved }
+enum Outcome { Yes, No, Invalid }
+enum Pledge { None, Token { market: Pubkey, side: Side, amount: u64 }, Parlay { ticket: Pubkey } }
+struct Leg { market: Pubkey, side: Side, entry_price: u64, state: LegState /* Open | Won | Lost | Void */ }
+```
+
+Health checks need every position, pledge and market involved, so they are passed in `remaining_accounts` in a fixed order: positions → their markets/twaps → pledged markets → pledged tickets → ticket leg markets. Lists are capped at 8 positions and 8 pledges so a health check fits within the transaction's compute budget.
+
+---
+
+## 4. Market launch and identity
+
+### 4.1 World ID → `HumanPass`
+1. The frontend runs IDKit with action `thesis-creator` and signal set to the wallet pubkey.
+2. `POST /verify` on the verifier: it checks the proof with World ID cloud verify, then signs `msg = (wallet, nullifier_hash, valid_until)` with the verifier's ed25519 key.
+3. The frontend sends a transaction: `[Ed25519Program verify ix, register_human ix]`.
+4. `register_human` reads the instructions sysvar, confirms the signer is `config.verifier_pubkey` and the message matches, then creates `HumanPass` at `["human", nullifier_hash]`. Because that address is unique per nullifier, each human can hold only one pass.
+
+### 4.2 `create_market`
+- Requires the creator's `HumanPass` and `open_markets_count < max_open_markets`.
+- Transfers in `creator_bond` and `seed_liquidity` (each must be ≥ the configured minimum).
+- Creates the YES/NO mints (the market PDA is the mint authority) and seeds the AMM with `r_yes = r_no = seed`, so the starting price is 0.5.
+- Validates `expiry > now + τ_ramp + τ_cut + min_trading_window`.
+
+---
+
+## 5. AMM (fixed-product market maker)
+
+Complete sets: 1 USDC ⇄ 1 YES + 1 NO, always.
+
+- **Price:** `p_yes = r_no / (r_yes + r_no)`
+- **Buy YES with `x` USDC** (after fee `f`): `x' = x·(1−f)`; mint `x'` YES and `x'` NO into the pool; `out = r_yes + x' − (r_yes · r_no) / (r_no + x')`; the user receives `out` YES.
+- **Sell YES for USDC:** solve for the `x'` such that the pool, after taking in `shares` YES, can burn `x'` complete sets while keeping `r_yes·r_no` constant (closed form via the quadratic, rounded down).
+- Buying and selling NO work symmetrically.
+- Fees go to `MarketLp` holders (the creator's seed liquidity plus any later LPs).
+- Every trade updates `MarketTwap` (§6).
+
+---
+
+## 6. Mark price (TWAP)
+
+- On every trade or `update_twap` crank, append `{ts, cumulative += p_spot · Δt}`.
+- `twap = (cum_now − cum_then) / (ts_now − ts_then)` over `twap_window`.
+- `mark = clamp(twap, last_mark·(1 − max_dev), last_mark·(1 + max_dev))`.
+- `mark` is the only price used for PnL, health, haircuts, cash-outs and liquidation. Spot price is used only for spot fills.
+
+---
+
+## 7. Leveraged positions
+
+### 7.1 Decay schedule
+Let `r(t)` be the decay progress: 0 before the ramp starts, 1 at the cutoff, linear in between.
+
+```
+r(τ) = 0                                  if τ ≥ τ_cut + τ_ramp
+     = 1 − (τ − τ_cut) / τ_ramp           if τ_cut ≤ τ < τ_cut + τ_ramp
+     = 1                                  if τ < τ_cut
+
+IM_frac(τ) = 1/L_max + (1 − 1/L_max) · r(τ)      // initial margin fraction
+MM_frac(τ) = mm_base + (1 − mm_base) · r(τ)       // maintenance margin fraction
+cap(τ)     = 1 / IM_frac(τ)                       // max leverage, goes L_max → 1
+```
+
+Requiring `1/L_max ≥ mm_base` guarantees `IM ≥ MM` at every point. At `τ_cut`, both fractions equal 100%: every position must be fully collateralized, so the 0/1 jump at resolution **cannot produce bad debt**.
+
+### 7.2 Position math
+- `shares = notional_open / side_price(entry)`, where `entry = mark ± open_spread`.
+- `notional = shares · side_price(mark)`
+- `pnl = shares · (side_price(mark) − entry)`; the worst case is `−shares·entry`.
+- `borrow_fee = notional · (borrow_index_now − snapshot)`; `borrow_index` accrues `borrow_rate_bps` per hour, plus a skew term when `oi_yes ≠ oi_no`.
+
+### 7.3 Margin account (cross-margin)
+```
+collateral = usdc_balance + Σ pledge_value_i · (1 − haircut_i)         // §8
+equity     = collateral + Σ pnl_j − Σ borrow_fee_j
+IM_req     = Σ notional_j · IM_frac_j(τ_j)
+MM_req     = Σ notional_j · MM_frac_j(τ_j)
+```
+- **Open or increase:** requires `equity ≥ IM_req` after the change, `mark` inside `[p_band_lo, p_band_hi]`, and the market's open-interest and skew caps.
+- **Over-levered** (`MM_req ≤ equity < IM_req`): the account can't open new positions or withdraw. If it stays over-levered for longer than `delever_grace`, the keeper calls `deleverage`, which reduces the largest decayed positions until `equity ≥ IM_req`.
+- **Liquidatable** (`equity < MM_req`): see §7.4.
+
+### 7.4 Liquidation order
+1. Close positions at `mark`, starting with the highest MM contribution, charging `liq_penalty_bps`.
+2. If the account is still unhealthy, seize pledges: sell tokens into the AMM, and force a cash-out on parlay tickets (§10.4).
+3. The keeper earns `keeper_share` of the penalty; the rest goes to `InsuranceFund`.
+4. Any remaining shortfall is covered first by `InsuranceFund`, then by `LiquidityVault` (socialized loss).
+
+### 7.5 Counterparty
+`LiquidityVault` takes the other side of every leveraged position. Per market:
+`oi_side ≤ oi_cap_mult × (r_yes + r_no)` and `|oi_yes − oi_no| ≤ skew_cap`.
+
+---
+
+## 8. Cross-collateral haircuts
+
+```
+time_term(τ) = r(τ)                       // same decay progress as §7.1
+vol_term(p)  = 4 · p · (1 − p)            // 1 at p = 0.5, 0 at the extremes
+
+h_token(p, τ) = 1                                                      if τ < τ_cut
+              = min(1, h_base + h_vol · vol_term(p) + h_time · time_term(τ))   otherwise
+
+value_token  = amount · side_price(mark)
+h_parlay     = min(1, h_parlay_base + max_i h_token(leg_i))
+value_parlay = cash_out_value(ticket)     // §10.4
+```
+
+- `pledge_tokens` moves YES/NO tokens into the margin account's escrow ATA.
+- `pledge_parlay` sets `ticket.pledged_to = margin`. A pledged ticket can only be cashed out through the margin account.
+- Unpledging requires `equity ≥ IM_req` after the pledge is removed.
+
+---
+
+## 9. Risk parameters (defaults, all in `Config`)
+
+| Param | Default | Param | Default |
+|---|---|---|---|
+| `L_max` | 10x | `mm_base` | 5% |
+| `τ_ramp` | 48h | `τ_cut` | 6h |
+| `twap_window` | 5 min | `max_dev` | 2% / update |
+| `p_band_lo / hi` | 3% / 97% | `open_spread` | 0.3% |
+| `borrow_rate` | 0.01% / h | `liq_penalty` | 2.5% |
+| `keeper_share` | 40% | `delever_grace` | 15 min |
+| `h_base / h_vol / h_time` | 10% / 20% / 70% | `h_parlay_base` | 30% |
+| `amm_fee` | 1% | `oi_cap_mult` | 0.5x pool depth |
+| `max_legs` | 5 | `leg_price_band` | 5%–95% |
+| `parlay_edge` | 5% | `cashout_spread` | 2% |
+| `max_payout_per_ticket` | 5,000 USDC | `max_exposure_per_market` | 10% of vault |
+| `creator_bond` | 50 USDC | `min_seed_liquidity` | 100 USDC |
+| `propose_window` | 24h | `dispute_window` | 24h |
+| `dispute_bond` | 50 USDC | `vault_withdraw_cooldown` | 24h |
+
+---
+
+## 10. Parlays
+
+### 10.1 `place_parlay(stake, legs)`
+- `2 ≤ legs ≤ max_legs`; every leg's market is `Trading` with `τ ≥ τ_cut`.
+- **Correlation guard:** no repeated market; no two legs sharing a non-empty `correlation_tag`.
+- `entry_i = side_price(mark_i) + open_spread`, which must lie inside `leg_price_band`.
+- `potential_payout = stake · (1 − parlay_edge) / Π entry_i`, capped at `max_payout_per_ticket`.
+- The vault reserves `potential_payout − stake` and checks `max_exposure_per_market` for each leg.
+
+### 10.2 Leg settlement (crank)
+`settle_parlay_leg(ticket, i)` runs after leg i's market resolves: it sets the leg to `Won`, `Lost`, or `Void` (for an `Invalid` outcome, the leg is dropped and the payout recalculated without it).
+
+### 10.3 Claim
+- Any leg `Lost` → the ticket is dead and its reservation is released.
+- All legs `Won`/`Void` → pay `potential_payout` (recomputed if any legs were voided).
+
+### 10.4 Live cash-out
+```
+cur_i = 1 if Won · 0 if Lost · side_price(mark_i) if Open (Void legs drop out)
+cash_out_value = stake · (1 − parlay_edge) · Π (cur_i / entry_i) · (1 − cashout_spread)
+```
+`cash_out_parlay` pays this from the vault and burns the ticket. The same function prices parlay pledges and forced cash-outs during liquidation.
+
+---
+
+## 11. Resolution
+
+### 11.1 Feed markets
+`resolve_feed_market(price_update)` is permissionless once `now ≥ expiry`:
+- the update's feed id matches the market, `expiry ≤ publish_time ≤ expiry + max_publish_lag`, and the confidence interval is within `max_conf_bps`;
+- the outcome is `cmp(price, strike)` → Yes/No; the market moves straight to `Resolved`.
+
+### 11.2 Creator markets
+1. `propose_outcome`: only the creator, within `propose_window` after expiry → `Proposed`.
+2. `dispute_outcome`: anyone, posting `dispute_bond`, within `dispute_window` → `Disputed`.
+3. `arbitrate(outcome)`: `config.arbiter` only. The losing side's bond goes to the winner, minus an insurance cut.
+4. `finalize_market`: after the dispute window with no dispute → `Resolved`.
+5. If the creator never proposes → the market resolves `Invalid` and the creator bond is slashed.
+
+### 11.3 Payouts
+- Winning tokens redeem at 1 USDC each and losing ones at 0. On `Invalid`, both YES and NO redeem at 0.5.
+- `settle_position` closes leveraged positions at the final price (1, 0, or 0.5).
+- The creator bond is returned on clean resolution, and `HumanPass.open_markets_count` is decremented.
+
+---
+
+## 12. Instruction index
+
+| Group | Instructions |
+|---|---|
+| Admin | `initialize_config`, `update_config`, `set_paused` |
+| Identity | `register_human` |
+| Market | `create_market`, `add_liquidity`, `remove_liquidity`, `buy`, `sell`, `mint_set`, `redeem_set`, `update_twap` |
+| Resolution | `resolve_feed_market`, `propose_outcome`, `dispute_outcome`, `arbitrate`, `finalize_market`, `redeem` |
+| Vault | `vault_deposit`, `vault_request_withdraw`, `vault_withdraw` |
+| Margin | `open_margin_account`, `deposit`, `withdraw`, `pledge_tokens`, `unpledge_tokens`, `pledge_parlay`, `unpledge_parlay` |
+| Perps | `open_position`, `modify_position`, `close_position`, `accrue_borrow`, `deleverage`, `liquidate`, `settle_position` |
+| Parlay | `place_parlay`, `cash_out_parlay`, `settle_parlay_leg`, `claim_parlay` |
+
+### Events
+`MarketCreated`, `Trade`, `TwapUpdated`, `PositionOpened`, `PositionModified`, `PositionClosed`, `Deleveraged`, `Liquidated`, `Pledged`, `Unpledged`, `ParlayPlaced`, `ParlayLegSettled`, `ParlayCashedOut`, `ParlayClaimed`, `OutcomeProposed`, `OutcomeDisputed`, `MarketResolved`, `VaultDeposit`, `VaultWithdraw`.
+
+### Errors (selection)
+`Paused`, `NotHuman`, `TooManyOpenMarkets`, `MarketNotTrading`, `PastCutoff`, `PriceOutOfBand`, `InsufficientMargin`, `ExceedsLeverageCap`, `OiCapExceeded`, `SkewCapExceeded`, `AccountHealthy`, `NotOverLevered`, `CorrelatedLegs`, `DuplicateLeg`, `TooManyLegs`, `PayoutCapExceeded`, `ExposureCapExceeded`, `TicketPledged`, `StaleOracle`, `OracleConfidence`, `WrongFeed`, `WindowClosed`, `Unauthorized`, `MathOverflow`.
+
+---
+
+## 13. Off-chain services
+
+### 13.1 Verifier
+- `POST /verify { proof, merkle_root, nullifier_hash, verification_level, wallet }` → `{ signature, message }`
+- It is stateless; the on-chain `HumanPass` PDA is what enforces uniqueness.
+
+### 13.2 Keeper (one loop, several jobs)
+| Job | Trigger |
+|---|---|
+| `update_twap` | every market, each `twap_window / 4` |
+| `accrue_borrow` | every market with open interest, hourly |
+| `deleverage` | over-levered accounts past `delever_grace` (found via the indexer) |
+| `liquidate` | accounts with `equity < MM_req`, recomputed with SDK math |
+| `resolve_feed_market` | feed markets at expiry: post a Pyth update, then resolve |
+| `finalize_market` | creator markets whose dispute window has passed |
+| `settle_position` / `settle_parlay_leg` | after each `MarketResolved` |
+
+The keeper never trusts its own math for authorization; the program re-checks everything.
+
+### 13.3 Indexer and read API
+- Ingests Anchor events via Helius webhooks and writes them to Postgres/Supabase.
+- Tables: `markets`, `trades`, `price_points`, `positions`, `margin_accounts`, `pledges`, `parlays`, `parlay_legs`, `resolutions`, `vault_flows`.
+- Endpoints:
+  - `GET /markets`, `GET /markets/:id`, `GET /markets/:id/candles?tf=`
+  - `GET /accounts/:owner` (positions, pledges, health computed with SDK math)
+  - `GET /parlays/:owner`, `GET /vault`, `GET /keeper/queue` (internal)
+- Realtime: Supabase channels on `trades` and `price_points` drive the live decay chart and the cash-out meters.
+
+---
+
+## 14. Repo layout
+
+```
+programs/thesis/src/
+  lib.rs  constants.rs  errors.rs  events.rs
+  state/        config.rs market.rs twap.rs margin.rs position.rs parlay.rs vault.rs human.rs
+  math/         fixed.rs amm.rs decay.rs margin.rs haircut.rs parlay.rs
+  instructions/ admin/ identity/ market/ resolution/ vault/ margin/ perps/ parlay/
+packages/sdk/   pda.ts ix/ math/ (mirrors programs/thesis/src/math 1:1)
+services/       verifier/ keeper/ indexer/
+app/            Next.js frontend
+tests/          integration (anchor/litesvm) + scenario tests
+```
+
+---
+
+## 15. Test plan (must pass)
+
+- **Math (Rust unit and property tests):** AMM invariant holds and rounding favors the pool; `IM ≥ MM` for every τ; `cap(τ_cut) == 1`; haircut ∈ [0, 1]; parlay cash-out ≤ potential payout.
+- **No bad debt at resolution:** open a max-leverage position, step time through the ramp while the price walks, resolve against it, and assert vault loss ≤ 0 beyond what insurance covers.
+- **TWAP manipulation:** a single spot trade of size X moves `mark` by at most `max_dev`.
+- **Cross-collateral cascade:** pledge a parlay and tokens, crash one leg, liquidate, and check that the account ends healthy or fully closed with the shortfall accounted for.
+- **Parlay lifecycle:** place → one leg wins → cash out (value checked against the TS math) → place again → one leg loses → claim fails.
+- **Resolution paths:** feed with a stale or wrong feed is rejected; creator propose/dispute/arbitrate moves bonds correctly; an invalid market redeems at 0.5.
+- **Identity:** a replayed attestation fails; a second wallet using the same nullifier fails.
+- **SDK parity:** TS and Rust math agree on 10k random inputs.
+
+---
+
+## 16. Security checklist
+
+- Every account is constrained with `has_one` / `seeds` / `owner`; no unchecked `AccountInfo` without a written justification.
+- Every mint and token account is validated against `Config.usdc_mint` or the market's own mints.
+- `remaining_accounts` are validated in order (key and owner) before use in health checks.
+- Oracle checks: feed id, publish-time window, confidence; staleness rejected.
+- No `unwrap()` and no float math on-chain; overflow → `MathOverflow`.
+- Every state change that affects health re-checks health in the same instruction.
+- Admin powers are limited to params, pausing and arbiter rotation; no instruction lets the admin move user funds.

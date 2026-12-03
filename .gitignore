@@ -1,0 +1,35 @@
+# env / secrets
+.env
+.env.*
+!.env.example
+*.pem
+*-keypair.json
+id.json
+keys/
+verifier-signing-key*
+
+# deps / build
+node_modules/
+.next/
+out/
+dist/
+build/
+coverage/
+*.tsbuildinfo
+next-env.d.ts
+
+# anchor / rust
+target/
+.anchor/
+test-ledger/
+
+# sync / mirror scripts stay local
+*sync-push*
+*sync-public*
+
+# misc
+.DS_Store
+*.log
+.vercel/
+.vscode/
+.idea/
