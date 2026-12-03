@@ -4,12 +4,12 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { useWallet } from "@solana/wallet-adapter-react";
 import { WalletReadyState, type WalletName } from "@solana/wallet-adapter-base";
-import { Logo, LogoMark } from "@/components/brand/Logo";
+import { Logo, LogoMark, Wordmark } from "@/components/brand/Logo";
 import { Chip } from "@/components/objects/Chip";
 import { Orb, OrbScene } from "@/components/three/OrbScene";
 import { CATEGORIES } from "@/content/categories";
 
-const PROFILE_KEY = "thesis:profile";
+const PROFILE_KEY = "percsmarket:profile";
 const short = (a: string) => `${a.slice(0, 4)}…${a.slice(-4)}`;
 
 /**
@@ -90,9 +90,9 @@ export function SignUp({ mode, onBack, onToggleMode }: { mode: "signup" | "signi
           </div>
 
           <div className="mx-auto flex w-full max-w-[440px] flex-1 flex-col justify-center py-8 min-[960px]:py-0">
-            <Link href="/" aria-label="Thesis home" className="inline-flex w-fit flex-col items-start gap-1">
+            <Link href="/" aria-label="Percsmarket home" className="inline-flex w-fit flex-col items-start gap-1">
               <LogoMark size={40} />
-              <span className="font-display text-[22px] font-bold tracking-[-0.04em]">thesis</span>
+              <Wordmark className="text-[22px]" />
             </Link>
             <h1 className="mt-7 font-display text-[clamp(30px,3vw,40px)] leading-none font-bold tracking-[-0.03em]">{signin ? "Welcome back" : "Create your account"}</h1>
             <p className="mt-2 text-[15px] text-ink/60">
@@ -159,7 +159,7 @@ export function SignUp({ mode, onBack, onToggleMode }: { mode: "signup" | "signi
 
                 <div className="grid gap-1 text-[15px]">
                   <span className="text-ink/55">
-                    {signin ? "New to Thesis? " : "Already have an account? "}
+                    {signin ? "New to Percsmarket? " : "Already have an account? "}
                     <button type="button" onClick={onToggleMode} className="cursor-pointer font-medium text-ink hover:underline">
                       {signin ? "Create an account" : "Sign in"}
                     </button>
@@ -245,7 +245,7 @@ function Connected({ address, walletName, walletIcon, name, onDisconnect }: { ad
         href="/"
         className="flex h-[52px] items-center justify-center rounded-[14px] bg-ink text-[16px] font-semibold text-white transition-transform hover:scale-[1.01]"
       >
-        Enter Thesis
+        Enter Percsmarket
       </Link>
     </div>
   );
@@ -285,7 +285,7 @@ function Showcase() {
 
       <div className="absolute inset-x-[12%] top-[50%]">
         <Logo className="text-[17px]" size={22} />
-        <h2 className="mt-6 font-display text-[clamp(32px,2.8vw,44px)] leading-none font-bold tracking-[-0.03em]">Welcome to Thesis</h2>
+        <h2 className="mt-6 font-display text-[clamp(32px,2.8vw,44px)] leading-none font-bold tracking-[-0.03em]">Welcome to Percsmarket</h2>
         <p className="mt-4 max-w-[520px] text-[14px] leading-relaxed text-white/75">
           Launch prediction markets, trade them with leverage that decays to 1x before resolution, and stack live positions as collateral.
         </p>

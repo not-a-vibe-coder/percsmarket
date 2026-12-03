@@ -92,7 +92,7 @@ export function InfoPage({
 
       {/* top bar */}
       <header className="relative z-10 flex items-center justify-between px-[clamp(18px,4vw,56px)] pt-[max(18px,env(safe-area-inset-top))]">
-        <Link href="/" aria-label="Thesis home" className="text-ink/90">
+        <Link href="/" aria-label="Percsmarket home" className="text-ink/90">
           <LogoMark size={30} />
         </Link>
         <div className="flex items-center gap-1.5" role="tablist" aria-label="Onboarding progress">
