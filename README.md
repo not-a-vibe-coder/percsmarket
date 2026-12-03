@@ -23,7 +23,17 @@ tests/             integration and scenario tests
 
 ## Getting started
 
-Requires [Bun](https://bun.sh) 1.4+. Copy `.env.example` to `app/.env.local` once the app is scaffolded.
+Requires [Bun](https://bun.sh) 1.4+.
+
+```sh
+bun install
+cp .env.example app/.env.local   # PowerShell: Copy-Item .env.example app/.env.local
+bun run dev                      # http://localhost:3000
+bun run test                     # SDK math tests
+bun run check                    # tests + production build
+```
+
+Routes: `/` landing, `/onboarding` (two info pages, then sign-up with Solflare).
 
 ## License
 
