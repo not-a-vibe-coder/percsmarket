@@ -1,6 +1,7 @@
 import { Grain } from "@/components/fx/Grain";
 import { Hero } from "@/components/landing/Hero";
 import { HowItWorks } from "@/components/landing/HowItWorks";
+import { Manifesto } from "@/components/landing/Manifesto";
 import { MarketsGrid } from "@/components/landing/MarketsGrid";
 import { ParlayStory } from "@/components/landing/ParlayStory";
 import { Intro } from "@/components/landing/Intro";
@@ -19,6 +20,7 @@ export default function Home() {
         <HowItWorks />
         <MarketsGrid />
         <ParlayStory />
+        <Manifesto />
         <div className="h-[100vh]" />
       </main>
       <Grain />
