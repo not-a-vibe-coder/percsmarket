@@ -2,7 +2,7 @@
  * Risk parameters. On-chain these live in `Config`; these are the
  * BACKEND.md §9 defaults, used for previews until Config is read from chain.
  */
-import { USDC_UNIT } from "./fixed.ts";
+import { USDC_UNIT } from "./fixed";
 
 const HOUR = 3600n;
 

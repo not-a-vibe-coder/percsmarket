@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { PRICE_SCALE, bpsToScale, divCeil, divFloor, sidePrice } from "../src/math/fixed.ts";
+import { PRICE_SCALE, bpsToScale, divCeil, divFloor, sidePrice } from "../src/math/fixed";
 
 describe("fixed", () => {
   test("divFloor rounds toward -inf", () => {

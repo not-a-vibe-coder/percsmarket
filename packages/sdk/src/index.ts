@@ -1,1 +1,1 @@
-export * from "./math/index.ts";
+export * from "./math/index";

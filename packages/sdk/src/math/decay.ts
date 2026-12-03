@@ -11,8 +11,8 @@
  *
  * Rounding favors the protocol: r, IM and MM round up; cap rounds down.
  */
-import { MathError, PRICE_SCALE, bpsToScale, divCeil } from "./fixed.ts";
-import type { RiskParams } from "./params.ts";
+import { MathError, PRICE_SCALE, bpsToScale, divCeil } from "./fixed";
+import type { RiskParams } from "./params";
 
 export type DecayParams = Pick<RiskParams, "lMax" | "mmBaseBps" | "tauRamp" | "tauCut">;
 

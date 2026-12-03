@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
-import { PRICE_SCALE } from "../src/math/fixed.ts";
-import { DEFAULT_PARAMS as P } from "../src/math/params.ts";
-import { decayPhase, decayProgress, imFrac, leverageCap, mmFrac, sampleCapCurve } from "../src/math/decay.ts";
+import { PRICE_SCALE } from "../src/math/fixed";
+import { DEFAULT_PARAMS as P } from "../src/math/params";
+import { decayPhase, decayProgress, imFrac, leverageCap, mmFrac, sampleCapCurve } from "../src/math/decay";
 
 const H = 3600n;
 

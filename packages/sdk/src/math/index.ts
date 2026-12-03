@@ -1,3 +1,3 @@
-export * from "./fixed.ts";
-export * from "./params.ts";
-export * from "./decay.ts";
+export * from "./fixed";
+export * from "./params";
+export * from "./decay";
