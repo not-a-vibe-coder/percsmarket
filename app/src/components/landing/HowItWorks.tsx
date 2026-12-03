@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { DEFAULT_PARAMS } from "@thesis/sdk";
+import { DEFAULT_PARAMS } from "@percsmarket/sdk";
 import { CATEGORIES } from "@/content/categories";
 import { Chip } from "@/components/objects/Chip";
 import { Ticket } from "@/components/objects/Ticket";
@@ -174,7 +174,7 @@ export function HowItWorks() {
     <section
       ref={sectionRef}
       id="how"
-      aria-label="How Thesis works"
+      aria-label="How Percsmarket works"
       className="relative h-[500vh] transition-[background-color] duration-700"
       style={{ backgroundColor: "var(--flood, #5b3fd6)", ["--k" as string]: "1" }}
     >

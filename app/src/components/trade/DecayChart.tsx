@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo } from "react";
-import { DEFAULT_PARAMS, PRICE_SCALE, decayPhase, leverageCap, sampleCapCurve, toNumber, type DecayParams } from "@thesis/sdk";
+import { DEFAULT_PARAMS, PRICE_SCALE, decayPhase, leverageCap, sampleCapCurve, toNumber, type DecayParams } from "@percsmarket/sdk";
 
 const HOUR = 3600n;
 
@@ -24,7 +24,7 @@ const fmtHours = (s: bigint) => {
 
 /**
  * Leverage cap over time (BACKEND.md §7.1), with a live "now" marker.
- * Every point comes from @thesis/sdk; this component only draws.
+ * Every point comes from @percsmarket/sdk; this component only draws.
  */
 export function DecayChart({ tau, horizon, params = DEFAULT_PARAMS, accent = "#ec4899", className = "", compact }: DecayChartProps) {
   const H = horizon ?? params.tauCut + params.tauRamp + 24n * HOUR;

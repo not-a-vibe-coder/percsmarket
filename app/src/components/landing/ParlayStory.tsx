@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { DEFAULT_PARAMS, USDC_UNIT, legEntryPrice } from "@thesis/sdk";
+import { DEFAULT_PARAMS, USDC_UNIT, legEntryPrice } from "@percsmarket/sdk";
 import { Aurora } from "@/components/fx/Aurora";
 import { Chip } from "@/components/objects/Chip";
 import { LegCard } from "@/components/objects/LegCard";

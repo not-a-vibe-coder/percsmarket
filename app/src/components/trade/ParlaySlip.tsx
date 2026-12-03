@@ -12,7 +12,7 @@ import {
   toNumber,
   type LegInput,
   type ParlayParams,
-} from "@thesis/sdk";
+} from "@percsmarket/sdk";
 
 export interface SlipLeg extends LegInput {
   label: string;
@@ -47,7 +47,7 @@ const cents = (p: bigint) => `${Math.round(toNumber(p) * 100)}¢`;
 /**
  * Parlay slip: stacked glass leg cards, combined odds that animate as legs
  * change, and a live cash-out meter that pulses with every mark update.
- * All values come from @thesis/sdk.
+ * All values come from @percsmarket/sdk.
  */
 export function ParlaySlip({
   legs,
