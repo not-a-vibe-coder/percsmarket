@@ -157,6 +157,7 @@ export function Hero() {
       const A = slideRefs.current[from]!;
       const B = slideRefs.current[to]!;
       setActive(to);
+      document.documentElement.style.setProperty("--flood", CATEGORIES[to]!.flood);
       moveUnderline(to);
       spinCoin(to, dir);
 
@@ -209,6 +210,7 @@ export function Hero() {
   useEffect(() => {
     layout();
     moveUnderline(0);
+    document.documentElement.style.setProperty("--flood", CATEGORIES[0]!.flood);
     document.fonts.ready.then(() => {
       layout();
       moveUnderline(current.current);
