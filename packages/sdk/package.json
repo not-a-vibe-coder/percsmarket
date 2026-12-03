@@ -1,5 +1,5 @@
 {
-  "name": "@thesis/sdk",
+  "name": "@percsmarket/sdk",
   "version": "0.0.0",
   "private": true,
   "type": "module",

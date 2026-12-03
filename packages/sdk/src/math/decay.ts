@@ -1,5 +1,5 @@
 /**
- * Leverage-cap decay schedule. Mirrors programs/thesis/src/math/decay.rs.
+ * Leverage-cap decay schedule. Mirrors programs/percsmarket/src/math/decay.rs.
  * See BACKEND.md §7.1. Fractions are in PRICE_SCALE units.
  *
  *   r(τ) = 0                          τ ≥ τ_cut + τ_ramp

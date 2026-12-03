@@ -1,5 +1,5 @@
 /**
- * Parlay pricing. Mirrors programs/thesis/src/math/parlay.rs. See BACKEND.md §10.
+ * Parlay pricing. Mirrors programs/percsmarket/src/math/parlay.rs. See BACKEND.md §10.
  * Rounding favors the protocol (payouts round down).
  */
 import { BPS, MathError, PRICE_SCALE, bpsToScale, min, sidePrice, type Side } from "./fixed";

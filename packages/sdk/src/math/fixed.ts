@@ -1,5 +1,5 @@
 /**
- * Fixed-point primitives. Mirrors programs/thesis/src/math/fixed.rs.
+ * Fixed-point primitives. Mirrors programs/percsmarket/src/math/fixed.rs.
  * All protocol values are bigint; no floats. See BACKEND.md §2.
  */
 
