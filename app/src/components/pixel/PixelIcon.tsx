@@ -15,11 +15,9 @@ export function PixelIcon({
   return (
     <svg
       viewBox="0 0 9 9"
-      width={size}
-      height={size}
       shapeRendering="crispEdges"
       className={className}
-      style={style}
+      style={{ width: size, height: size, ...style }}
       aria-hidden
     >
       {rows.flatMap((row, y) =>
