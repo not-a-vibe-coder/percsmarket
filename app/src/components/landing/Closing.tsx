@@ -28,7 +28,7 @@ export function Closing() {
         <div className="relative text-center">
           <p className="font-mono text-[12px] tracking-[0.18em] text-white/70 uppercase">Your move</p>
           <h2 className="mx-auto mt-4 max-w-[12ch] font-display text-[clamp(52px,9vw,148px)] leading-[0.88] font-bold tracking-[-0.055em] text-white">
-            Put your thesis on chain.
+            Put your call on chain.
           </h2>
           <p className="mx-auto mt-6 max-w-[520px] text-[clamp(15px,1.3vw,18px)] text-white/70">
             Launch a market in seconds, trade it with leverage that knows when to stop, and turn every live position into collateral.
@@ -50,7 +50,7 @@ export function Closing() {
               <li key={s}>{s}</li>
             ))}
           </ul>
-          <span className="num">© 2026 Thesis</span>
+          <span className="num">© 2026 Percsmarket</span>
         </footer>
       </div>
       <style>{`.closing-bob{animation:closing-bob 4s ease-in-out infinite alternate;transform:rotate(var(--rot))}@keyframes closing-bob{from{transform:translateY(-8px) rotate(calc(var(--rot) - 3deg))}to{transform:translateY(8px) rotate(calc(var(--rot) + 3deg))}}`}</style>

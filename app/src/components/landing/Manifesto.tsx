@@ -122,7 +122,7 @@ export function Manifesto() {
   }, []);
 
   return (
-    <section ref={sectionRef} id="manifesto" aria-label="Why Thesis" className="relative h-[950vh] bg-ink">
+    <section ref={sectionRef} id="manifesto" aria-label="Why Percsmarket" className="relative h-[950vh] bg-ink">
       <div className="sticky top-0 h-[100svh] overflow-hidden">
         <div
           ref={trackRef}
