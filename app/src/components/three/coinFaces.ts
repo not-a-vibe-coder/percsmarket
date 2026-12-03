@@ -95,7 +95,7 @@ export function drawCoinFace(spec: CoinFaceSpec, size = 1024): HTMLCanvasElement
   // brand line
   g.font = `600 ${size * 0.045}px ${mono}`;
   g.globalAlpha = 0.85;
-  g.fillText("θ  THESIS", 0, -r * 0.43);
+  g.fillText("PERCSMARKET", 0, -r * 0.43);
   g.globalAlpha = 1;
 
   // side
