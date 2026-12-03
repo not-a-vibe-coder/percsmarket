@@ -1,3 +1,4 @@
+import { LogoMark } from "@/components/brand/Logo";
 /**
  * A parlay ticket stub: glass slip with punched side notches, a perforation
  * line and mono odds. Width-driven; inner type scales in em.
@@ -43,7 +44,7 @@ export function Ticket({
       >
         <span className="flex items-center justify-between font-mono text-[0.78em] tracking-[0.12em] opacity-80">
           <span>{leg}</span>
-          <span>θ</span>
+          <LogoMark size="1.3em" />
         </span>
         <span className="mt-[0.45em] block font-display text-[1.25em] leading-[1.05] font-semibold tracking-[-0.02em]">{title}</span>
         <span

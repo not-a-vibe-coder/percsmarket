@@ -1,3 +1,4 @@
+import { LogoMark } from "@/components/brand/Logo";
 import { PixelIcon } from "@/components/pixel/PixelIcon";
 import type { PixelIconName } from "@/components/pixel/icons";
 
@@ -33,7 +34,7 @@ export function LegCard({
     >
       <div className="flex items-center justify-between font-mono tracking-[0.12em] uppercase opacity-80" style={{ fontSize: "6.5cqw" }}>
         <span>{category}</span>
-        <span>θ</span>
+        <LogoMark size="1.3em" />
       </div>
       <div className="grid flex-1 place-items-center">
         <PixelIcon name={icon} size="46cqw" style={{ filter: "drop-shadow(0 3cqw 4cqw rgba(0,0,0,.3))" }} />

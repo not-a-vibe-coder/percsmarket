@@ -1,5 +1,7 @@
+import { LogoMark } from "@/components/brand/Logo";
+
 /**
- * A betting chip drawn in CSS: striped conic rim, inner disc, θ stamp and a
+ * A betting chip drawn in CSS: striped conic rim, inner disc, pill stamp and a
  * stacked-edge shadow so it reads as a thick 3D token. Size it with `size`
  * (any CSS length); everything inside scales in em.
  */
@@ -7,7 +9,7 @@ export function Chip({
   size = "6rem",
   color,
   deep,
-  label = "θ",
+  label,
   tilt = 52,
   className = "",
   style,
@@ -15,6 +17,7 @@ export function Chip({
   size?: string;
   color: string;
   deep: string;
+  /** Centre text; defaults to the pill mark. */
   label?: string;
   /** rotateX in degrees; 0 = face-on. */
   tilt?: number;
@@ -46,7 +49,7 @@ export function Chip({
             textShadow: "0 0.04em 0.1em rgba(0,0,0,.3)",
           }}
         >
-          {label}
+          {label ?? <LogoMark size="1.6em" />}
         </span>
       </span>
     </span>
