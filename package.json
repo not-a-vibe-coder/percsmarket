@@ -2,6 +2,16 @@
   "name": "percsmarket",
   "private": true,
   "type": "module",
-  "workspaces": ["app", "packages/*", "services/*"],
-  "packageManager": "bun@1.4.2"
+  "workspaces": [
+    "app",
+    "packages/*",
+    "services/*"
+  ],
+  "packageManager": "bun@1.4.2",
+  "scripts": {
+    "dev": "bun --filter @thesis/app dev",
+    "build": "bun --filter @thesis/app build",
+    "test": "bun --filter @thesis/sdk test",
+    "check": "bun run test && bun run build"
+  }
 }
