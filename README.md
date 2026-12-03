@@ -1,6 +1,4 @@
-# Thesis
-
-> Working name. Repo: `percsmarket`.
+# Percsmarket
 
 A Solana launchpad for prediction markets where every belief you hold is capital: trade it with leverage, use it as collateral, stack it into parlays and cash it out live.
 
@@ -14,11 +12,11 @@ Read [`OVERVIEW.md`](./OVERVIEW.md) for the product and [`BACKEND.md`](./BACKEND
 ## Repo layout
 
 ```
-app/               Next.js frontend
-packages/sdk/      TS mirror of on-chain math (+ PDA helpers, ix builders)
-programs/thesis/   Anchor program
-services/          verifier/ keeper/ indexer/
-tests/             integration and scenario tests
+app/                  Next.js frontend
+packages/sdk/         TS mirror of on-chain math (+ PDA helpers, ix builders)
+programs/percsmarket/  Anchor program
+services/             verifier/ keeper/ indexer/
+tests/                integration and scenario tests
 ```
 
 ## Getting started

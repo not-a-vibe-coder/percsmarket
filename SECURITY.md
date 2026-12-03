@@ -2,7 +2,7 @@
 
 ## Scope
 
-This policy covers the Thesis Anchor program, the TypeScript SDK, the verifier/keeper/indexer services and the frontend. Pyth, World ID, Helius, Supabase and wallets are outside the project's control.
+This policy covers the Percsmarket Anchor program, the TypeScript SDK, the verifier/keeper/indexer services and the frontend. Pyth, World ID, Helius, Supabase and wallets are outside the project's control.
 
 ## Reporting
 

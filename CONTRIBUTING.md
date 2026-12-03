@@ -7,11 +7,11 @@ Read [`CLAUDE.md`](./CLAUDE.md) first, then [`OVERVIEW.md`](./OVERVIEW.md) and [
 | Area | Path |
 |---|---|
 | Frontend | `app/` |
-| SDK math (mirrors `programs/thesis/src/math`) | `packages/sdk/` |
-| On-chain program | `programs/thesis/` |
+| SDK math (mirrors `programs/percsmarket/src/math`) | `packages/sdk/` |
+| On-chain program | `programs/percsmarket/` |
 | Services | `services/` |
 
-Any change to `programs/thesis/src/math/*` must land with the matching change in `packages/sdk/src/math/*` in the same commit.
+Any change to `programs/percsmarket/src/math/*` must land with the matching change in `packages/sdk/src/math/*` in the same commit.
 
 ## Workflow
 

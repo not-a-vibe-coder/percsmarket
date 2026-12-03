@@ -19,7 +19,7 @@ Append a short note at the end of each session: what changed, what's half-done, 
 
 **Next**
 - App shell: markets list, market page with trade panel (leverage slider + `DecayChart`), `CollateralStack`, parlay builder.
-- SDK: AMM, position, haircut, margin math (mirror programs/thesis/src/math once Skipp lands it; add parity test).
+- SDK: AMM, position, haircut, margin math (mirror programs/percsmarket/src/math once Skipp lands it; add parity test).
 
 **Open questions**
 - `entry = mark ± open_spread` (§7.2): absolute spread on the side price (as §10.1) or relative? SDK parlay uses absolute.
