@@ -1,0 +1,20 @@
+[package]
+name = "percsmarket"
+version = "0.1.0"
+description = "Percsmarket Solana prediction markets program"
+edition = "2021"
+
+[lib]
+crate-type = ["cdylib", "lib"]
+name = "percsmarket"
+
+[features]
+no-entrypoint = []
+cpi = ["no-entrypoint"]
+no-idl = []
+no-log-ix-name = []
+idl-build = ["anchor-lang/idl-build"]
+
+[dependencies]
+anchor-lang = { version = "0.31.1", features = ["init-if-needed"] }
+anchor-spl = { version = "0.31.1", features = ["associated_token", "token"] }

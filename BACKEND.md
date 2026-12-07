@@ -252,7 +252,8 @@ cash_out_value = stake · (1 − parlay_edge) · Π (cur_i / entry_i) · (1 − 
 ## 13. Off-chain services
 
 ### 13.1 Verifier
-- `POST /verify { proof, merkle_root, nullifier_hash, verification_level, wallet }` → `{ signature, message }`
+- `POST /verify { proof, merkle_root, nullifier_hash, verification_level, wallet }` → `{ signature, message, valid_until, verifier_pubkey }`
+- Canonical attestation bytes are UTF-8 `wallet:nullifier_hash:valid_until` (Unix seconds); the ed25519 instruction and `register_human` must verify these exact bytes.
 - It is stateless; the on-chain `HumanPass` PDA is what enforces uniqueness.
 
 ### 13.2 Keeper (one loop, several jobs)
@@ -270,12 +271,19 @@ The keeper never trusts its own math for authorization; the program re-checks ev
 
 ### 13.3 Indexer and read API
 - Ingests Anchor events via Helius webhooks and writes them to Postgres/Supabase.
+- Webhook deliveries are decoded from transaction `meta.logMessages` with the generated Anchor IDL; durable events are idempotent on `(signature, event_index)`.
 - Tables: `markets`, `trades`, `price_points`, `positions`, `margin_accounts`, `pledges`, `parlays`, `parlay_legs`, `resolutions`, `vault_flows`.
-- Endpoints:
-  - `GET /markets`, `GET /markets/:id`, `GET /markets/:id/candles?tf=`
-  - `GET /accounts/:owner` (positions, pledges, health computed with SDK math)
-  - `GET /parlays/:owner`, `GET /vault`, `GET /keeper/queue` (internal)
+- Endpoints (service routes are prefixed with `/api`):
+  - `GET /api/markets`, `GET /api/markets/:id`, `GET /api/markets/:id/candles?tf=`
+  - `GET /api/accounts/:owner` (positions and pledges; health remains pending until SDK account-health math is implemented)
+  - `GET /api/parlays/:owner`, `GET /api/vault`, `GET /api/keeper/queue` (internal)
 - Realtime: Supabase channels on `trades` and `price_points` drive the live decay chart and the cash-out meters.
+
+### 13.4 Service contract status
+- Shared request/response types live in `packages/sdk/src/contracts.ts`; Postgres schema and Helius ingestion live under `services/indexer/`.
+- Helius sends raw transactions; the indexer decodes Anchor events using `target/idl/percsmarket.json`. The generated IDL must match the deployed program version.
+- The current service scaffold projects markets, trades, marks, margin deposits, positions, pledges, parlays, resolutions, and vault flows. Account health and some aggregate vault exposure fields require the remaining on-chain events and SDK health math.
+- Keeper jobs are durable and claimed with row locking. The transaction adapter is intentionally incomplete until each protocol instruction has an implemented IDL entry and validated account builder.
 
 ---
 
@@ -317,3 +325,12 @@ tests/          integration (anchor/litesvm) + scenario tests
 - No `unwrap()` and no float math on-chain; overflow → `MathOverflow`.
 - Every state change that affects health re-checks health in the same instruction.
 - Admin powers are limited to params, pausing and arbiter rotation; no instruction lets the admin move user funds.
+
+## 17. Implementation handoff status (2026-12-07)
+
+- Service manifests and Bun entry points now exist for verifier, indexer, and keeper. API contracts are in `packages/sdk/src/contracts.ts`; the indexer migration is `services/indexer/migrations/001_initial.sql`.
+- The indexer decodes Anchor event logs against the generated IDL and persists events idempotently. Its first read models cover market/trade/mark, margin deposit, positions, pledges, parlays, resolutions, and vault flow data.
+- The verifier calls a configurable World ID verification URL and signs the documented canonical attestation. Validate the configured provider payload and match on-chain signature verification before production.
+- The keeper has durable job claiming, retries, health endpoint, and RPC/program configuration. Its generated-IDL instruction adapter is intentionally unfinished.
+- Anchor workspace, initial account layouts, risk defaults, protocol errors/events, and admin config initialization/update/pause instructions are scaffolded. Trading, collateral, resolution, identity, vault, and parlay instruction logic is not yet implemented; this repo is not deployable as a functioning market protocol.
+- `services/Dockerfile` provides generic Bun service images. Configure secrets, database, RPC, deployed program address, and include the generated matching IDL as part of deployment.

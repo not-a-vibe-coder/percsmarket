@@ -31,6 +31,8 @@ bun run test                     # SDK math tests
 bun run check                    # tests + production build
 ```
 
+Backend service setup and API contract: [`BACKEND.md`](./BACKEND.md), [`services/indexer/README.md`](./services/indexer/README.md), [`services/verifier/README.md`](./services/verifier/README.md), and [`services/keeper/README.md`](./services/keeper/README.md). Services can be containerized with `services/Dockerfile` using the repo root as build context and `--build-arg SERVICE=indexer|verifier|keeper`. The Anchor program and generated IDL must be built separately before deploying indexer/keeper workers.
+
 Routes: `/` landing, `/onboarding` (two info pages, then sign-up with Solflare).
 
 ## License

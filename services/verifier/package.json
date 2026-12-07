@@ -1,0 +1,7 @@
+{
+  "name": "@percsmarket/verifier",
+  "private": true,
+  "type": "module",
+  "scripts": { "dev": "bun --watch src/main.ts", "start": "bun src/main.ts" },
+  "dependencies": { "@percsmarket/sdk": "workspace:*", "hono": "^4.9.0" }
+}

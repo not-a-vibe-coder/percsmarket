@@ -1,0 +1,11 @@
+.git
+.next
+node_modules
+**/node_modules
+coverage
+*.log
+.env*
+!.env.example
+target/debug
+target/deploy
+.anchor

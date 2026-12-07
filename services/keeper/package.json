@@ -1,0 +1,8 @@
+{
+  "name": "@percsmarket/keeper",
+  "private": true,
+  "type": "module",
+  "scripts": { "dev": "bun --watch src/main.ts", "start": "bun src/main.ts" },
+  "dependencies": { "@coral-xyz/anchor": "^0.31.1", "@solana/web3.js": "^1.99.0", "pg": "^8.16.3" },
+  "devDependencies": { "@types/pg": "^8.15.5" }
+}

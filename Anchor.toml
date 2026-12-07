@@ -1,0 +1,13 @@
+[features]
+seeds = true
+skip-lint = false
+
+[programs.localnet]
+percsmarket = "Fg6PaFpoGXkYsidMpWxTWqkZ7FEfcYkgMQhgQ5LUp"
+
+[provider]
+cluster = "Localnet"
+wallet = "~/.config/solana/id.json"
+
+[workspace]
+members = ["programs/percsmarket"]

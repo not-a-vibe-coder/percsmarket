@@ -11,6 +11,12 @@
   "scripts": {
     "dev": "bun --filter @percsmarket/app dev",
     "build": "bun --filter @percsmarket/app build",
+    "dev:indexer": "bun --filter @percsmarket/indexer dev",
+    "dev:verifier": "bun --filter @percsmarket/verifier dev",
+    "dev:keeper": "bun --filter @percsmarket/keeper dev",
+    "start:indexer": "bun --filter @percsmarket/indexer start",
+    "start:verifier": "bun --filter @percsmarket/verifier start",
+    "start:keeper": "bun --filter @percsmarket/keeper start",
     "test": "bun --filter @percsmarket/sdk test",
     "check": "bun run test && bun run build"
   }
