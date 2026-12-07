@@ -2,9 +2,9 @@ name: Backend
 
 on:
   push:
-    paths: ["programs/**", "services/**", "packages/sdk/**", "Cargo.toml", "Cargo.lock", "package.json", "bun.lock", ".github/workflows/backend.yml"]
+    paths: ["programs/**", "services/**", "tests/**", "packages/sdk/**", "Cargo.toml", "Cargo.lock", "package.json", "bun.lock", ".github/workflows/backend.yml"]
   pull_request:
-    paths: ["programs/**", "services/**", "packages/sdk/**", "Cargo.toml", "Cargo.lock", "package.json", "bun.lock", ".github/workflows/backend.yml"]
+    paths: ["programs/**", "services/**", "tests/**", "packages/sdk/**", "Cargo.toml", "Cargo.lock", "package.json", "bun.lock", ".github/workflows/backend.yml"]
 
 permissions:
   contents: read
@@ -35,3 +35,31 @@ jobs:
       - name: Indexer
         run: bun test
         working-directory: services/indexer
+
+  integration:
+    # LiteSVM scenario tests (BACKEND.md §15) against the compiled program.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Cache Solana toolchain
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.local/share/solana
+            ~/.cache/solana
+          key: solana-stable-${{ runner.os }}-v1
+      - name: Install Solana
+        run: |
+          sh -c "$(curl -sSfL https://release.anza.xyz/stable/install)"
+          echo "$HOME/.local/share/solana/install/active_release/bin" >> "$GITHUB_PATH"
+      - name: Build program (SBF)
+        run: cargo build-sbf --manifest-path programs/percsmarket/Cargo.toml --sbf-out-dir target/deploy
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: "1.4.2"
+      - run: bun install --frozen-lockfile
+      - name: Scenario tests
+        run: bun test --timeout 120000
+        working-directory: tests
