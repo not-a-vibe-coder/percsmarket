@@ -1,0 +1,13 @@
+{
+  "name": "@percsmarket/tests",
+  "private": true,
+  "type": "module",
+  "scripts": { "test": "bun test --timeout 60000" },
+  "dependencies": {
+    "@coral-xyz/anchor": "^0.31.1",
+    "@percsmarket/sdk": "workspace:*",
+    "@solana/spl-token": "^0.4.9",
+    "@solana/web3.js": "^1.99.0",
+    "litesvm": "^0.3.3"
+  }
+}

@@ -5,7 +5,8 @@
   "workspaces": [
     "app",
     "packages/*",
-    "services/*"
+    "services/*",
+    "tests"
   ],
   "packageManager": "bun@1.4.2",
   "scripts": {
