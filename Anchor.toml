@@ -3,7 +3,7 @@ seeds = true
 skip-lint = false
 
 [programs.localnet]
-percsmarket = "Fg6PaFpoGXkYsidMpWxTWqkZ7FEfcYkgMQhgQ5LUp"
+percsmarket = "AEYmDZPNY6BwtZVJenpfpf3ctjYTGTsviQWNFNLSZqVi"
 
 [provider]
 cluster = "Localnet"
