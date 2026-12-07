@@ -8,7 +8,8 @@
   "exports": {
     ".": "./src/index.ts",
     "./math": "./src/math/index.ts",
-    "./pda": "./src/pda.ts"
+    "./pda": "./src/pda.ts",
+    "./idl": "./src/idl/percsmarket.json"
   },
   "scripts": {
     "test": "bun test",

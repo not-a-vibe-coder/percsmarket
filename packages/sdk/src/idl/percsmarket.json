@@ -1,0 +1,4655 @@
+{
+  "address": "AEYmDZPNY6BwtZVJenpfpf3ctjYTGTsviQWNFNLSZqVi",
+  "metadata": {
+    "name": "percsmarket",
+    "version": "0.1.0",
+    "spec": "0.1.0",
+    "description": "Percsmarket Solana prediction markets program"
+  },
+  "instructions": [
+    {
+      "name": "initialize_config",
+      "discriminator": [
+        208,
+        127,
+        21,
+        1,
+        194,
+        190,
+        196,
+        70
+      ],
+      "accounts": [
+        {
+          "name": "admin",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "config",
+          "writable": true
+        },
+        {
+          "name": "usdc_mint"
+        },
+        {
+          "name": "system_program"
+        }
+      ],
+      "args": [
+        {
+          "name": "verifier_pubkey",
+          "type": "pubkey"
+        },
+        {
+          "name": "arbiter",
+          "type": "pubkey"
+        }
+      ]
+    },
+    {
+      "name": "initialize_pools",
+      "discriminator": [
+        48,
+        75,
+        127,
+        251,
+        17,
+        111,
+        153,
+        216
+      ],
+      "accounts": [
+        {
+          "name": "admin",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "config"
+        },
+        {
+          "name": "usdc_mint"
+        },
+        {
+          "name": "vault",
+          "writable": true
+        },
+        {
+          "name": "vault_usdc",
+          "writable": true
+        },
+        {
+          "name": "insurance",
+          "writable": true
+        },
+        {
+          "name": "insurance_usdc",
+          "writable": true
+        },
+        {
+          "name": "collateral_usdc",
+          "writable": true
+        },
+        {
+          "name": "token_program"
+        },
+        {
+          "name": "system_program"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "set_paused",
+      "discriminator": [
+        91,
+        60,
+        125,
+        192,
+        176,
+        225,
+        166,
+        218
+      ],
+      "accounts": [
+        {
+          "name": "admin",
+          "signer": true
+        },
+        {
+          "name": "config",
+          "writable": true
+        }
+      ],
+      "args": [
+        {
+          "name": "paused",
+          "type": "bool"
+        }
+      ]
+    },
+    {
+      "name": "update_config",
+      "discriminator": [
+        29,
+        158,
+        252,
+        191,
+        10,
+        83,
+        219,
+        99
+      ],
+      "accounts": [
+        {
+          "name": "admin",
+          "signer": true
+        },
+        {
+          "name": "config",
+          "writable": true
+        }
+      ],
+      "args": [
+        {
+          "name": "risk",
+          "type": {
+            "defined": {
+              "name": "percsmarket::state::RiskParams"
+            }
+          }
+        },
+        {
+          "name": "arbiter",
+          "type": "pubkey"
+        },
+        {
+          "name": "verifier_pubkey",
+          "type": "pubkey"
+        }
+      ]
+    },
+    {
+      "name": "register_human",
+      "discriminator": [
+        17,
+        123,
+        215,
+        247,
+        115,
+        15,
+        14,
+        56
+      ],
+      "accounts": [
+        {
+          "name": "wallet",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "config"
+        },
+        {
+          "name": "human_pass",
+          "writable": true
+        },
+        {
+          "name": "instructions"
+        },
+        {
+          "name": "system_program"
+        }
+      ],
+      "args": [
+        {
+          "name": "nullifier_hash",
+          "type": {
+            "array": [
+              "u8",
+              32
+            ]
+          }
+        },
+        {
+          "name": "valid_until",
+          "type": "i64"
+        }
+      ]
+    },
+    {
+      "name": "create_market",
+      "discriminator": [
+        103,
+        226,
+        97,
+        235,
+        200,
+        188,
+        251,
+        254
+      ],
+      "accounts": [
+        {
+          "name": "creator",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "config"
+        },
+        {
+          "name": "human_pass",
+          "writable": true
+        },
+        {
+          "name": "market",
+          "writable": true
+        },
+        {
+          "name": "twap",
+          "writable": true
+        },
+        {
+          "name": "market_lp",
+          "writable": true
+        },
+        {
+          "name": "yes_mint",
+          "writable": true
+        },
+        {
+          "name": "no_mint",
+          "writable": true
+        },
+        {
+          "name": "market_usdc",
+          "writable": true
+        },
+        {
+          "name": "creator_usdc",
+          "writable": true
+        },
+        {
+          "name": "usdc_mint"
+        },
+        {
+          "name": "token_program"
+        },
+        {
+          "name": "system_program"
+        }
+      ],
+      "args": [
+        {
+          "name": "nonce",
+          "type": "u64"
+        },
+        {
+          "name": "question_uri",
+          "type": "string"
+        },
+        {
+          "name": "kind",
+          "type": {
+            "defined": {
+              "name": "percsmarket::state::MarketKind"
+            }
+          }
+        },
+        {
+          "name": "expiry",
+          "type": "i64"
+        },
+        {
+          "name": "seed_liquidity",
+          "type": "u64"
+        },
+        {
+          "name": "correlation_tag",
+          "type": {
+            "array": [
+              "u8",
+              32
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "add_liquidity",
+      "discriminator": [
+        181,
+        157,
+        89,
+        67,
+        143,
+        182,
+        52,
+        72
+      ],
+      "accounts": [
+        {
+          "name": "owner",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "config"
+        },
+        {
+          "name": "market",
+          "writable": true
+        },
+        {
+          "name": "market_lp",
+          "writable": true
+        },
+        {
+          "name": "yes_mint",
+          "writable": true
+        },
+        {
+          "name": "no_mint",
+          "writable": true
+        },
+        {
+          "name": "market_usdc",
+          "writable": true
+        },
+        {
+          "name": "owner_usdc",
+          "writable": true
+        },
+        {
+          "name": "owner_yes",
+          "writable": true
+        },
+        {
+          "name": "owner_no",
+          "writable": true
+        },
+        {
+          "name": "token_program"
+        },
+        {
+          "name": "associated_token_program"
+        },
+        {
+          "name": "system_program"
+        }
+      ],
+      "args": [
+        {
+          "name": "amount",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "remove_liquidity",
+      "discriminator": [
+        80,
+        85,
+        209,
+        72,
+        24,
+        206,
+        177,
+        108
+      ],
+      "accounts": [
+        {
+          "name": "owner",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "config"
+        },
+        {
+          "name": "market",
+          "writable": true
+        },
+        {
+          "name": "market_lp",
+          "writable": true
+        },
+        {
+          "name": "yes_mint",
+          "writable": true
+        },
+        {
+          "name": "no_mint",
+          "writable": true
+        },
+        {
+          "name": "market_usdc",
+          "writable": true
+        },
+        {
+          "name": "owner_usdc",
+          "writable": true
+        },
+        {
+          "name": "owner_yes",
+          "writable": true
+        },
+        {
+          "name": "owner_no",
+          "writable": true
+        },
+        {
+          "name": "token_program"
+        },
+        {
+          "name": "associated_token_program"
+        },
+        {
+          "name": "system_program"
+        }
+      ],
+      "args": [
+        {
+          "name": "shares",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "buy",
+      "discriminator": [
+        102,
+        6,
+        61,
+        18,
+        1,
+        218,
+        235,
+        234
+      ],
+      "accounts": [
+        {
+          "name": "trader",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "config"
+        },
+        {
+          "name": "market",
+          "writable": true
+        },
+        {
+          "name": "twap",
+          "writable": true
+        },
+        {
+          "name": "outcome_mint",
+          "writable": true
+        },
+        {
+          "name": "market_usdc",
+          "writable": true
+        },
+        {
+          "name": "trader_usdc",
+          "writable": true
+        },
+        {
+          "name": "trader_outcome",
+          "writable": true
+        },
+        {
+          "name": "token_program"
+        },
+        {
+          "name": "associated_token_program"
+        },
+        {
+          "name": "system_program"
+        }
+      ],
+      "args": [
+        {
+          "name": "side",
+          "type": {
+            "defined": {
+              "name": "percsmarket::state::Side"
+            }
+          }
+        },
+        {
+          "name": "usdc_in",
+          "type": "u64"
+        },
+        {
+          "name": "min_out",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "sell",
+      "discriminator": [
+        51,
+        230,
+        133,
+        164,
+        1,
+        127,
+        131,
+        173
+      ],
+      "accounts": [
+        {
+          "name": "trader",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "config"
+        },
+        {
+          "name": "market",
+          "writable": true
+        },
+        {
+          "name": "twap",
+          "writable": true
+        },
+        {
+          "name": "outcome_mint",
+          "writable": true
+        },
+        {
+          "name": "market_usdc",
+          "writable": true
+        },
+        {
+          "name": "trader_usdc",
+          "writable": true
+        },
+        {
+          "name": "trader_outcome",
+          "writable": true
+        },
+        {
+          "name": "token_program"
+        },
+        {
+          "name": "associated_token_program"
+        },
+        {
+          "name": "system_program"
+        }
+      ],
+      "args": [
+        {
+          "name": "side",
+          "type": {
+            "defined": {
+              "name": "percsmarket::state::Side"
+            }
+          }
+        },
+        {
+          "name": "shares",
+          "type": "u64"
+        },
+        {
+          "name": "min_out",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "mint_set",
+      "discriminator": [
+        91,
+        117,
+        1,
+        75,
+        201,
+        110,
+        110,
+        189
+      ],
+      "accounts": [
+        {
+          "name": "owner",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "config"
+        },
+        {
+          "name": "market"
+        },
+        {
+          "name": "yes_mint",
+          "writable": true
+        },
+        {
+          "name": "no_mint",
+          "writable": true
+        },
+        {
+          "name": "market_usdc",
+          "writable": true
+        },
+        {
+          "name": "owner_usdc",
+          "writable": true
+        },
+        {
+          "name": "owner_yes",
+          "writable": true
+        },
+        {
+          "name": "owner_no",
+          "writable": true
+        },
+        {
+          "name": "token_program"
+        },
+        {
+          "name": "associated_token_program"
+        },
+        {
+          "name": "system_program"
+        }
+      ],
+      "args": [
+        {
+          "name": "amount",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "redeem_set",
+      "discriminator": [
+        167,
+        80,
+        14,
+        7,
+        40,
+        75,
+        188,
+        216
+      ],
+      "accounts": [
+        {
+          "name": "owner",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "config"
+        },
+        {
+          "name": "market"
+        },
+        {
+          "name": "yes_mint",
+          "writable": true
+        },
+        {
+          "name": "no_mint",
+          "writable": true
+        },
+        {
+          "name": "market_usdc",
+          "writable": true
+        },
+        {
+          "name": "owner_usdc",
+          "writable": true
+        },
+        {
+          "name": "owner_yes",
+          "writable": true
+        },
+        {
+          "name": "owner_no",
+          "writable": true
+        },
+        {
+          "name": "token_program"
+        },
+        {
+          "name": "associated_token_program"
+        },
+        {
+          "name": "system_program"
+        }
+      ],
+      "args": [
+        {
+          "name": "amount",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "update_twap",
+      "discriminator": [
+        208,
+        240,
+        203,
+        120,
+        123,
+        76,
+        222,
+        188
+      ],
+      "accounts": [
+        {
+          "name": "config"
+        },
+        {
+          "name": "market",
+          "writable": true
+        },
+        {
+          "name": "twap",
+          "writable": true
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "resolve_feed_market",
+      "discriminator": [
+        235,
+        24,
+        190,
+        217,
+        12,
+        151,
+        112,
+        216
+      ],
+      "accounts": [
+        {
+          "name": "config"
+        },
+        {
+          "name": "resolve",
+          "accounts": [
+            {
+              "name": "market",
+              "writable": true
+            },
+            {
+              "name": "human_pass",
+              "writable": true
+            },
+            {
+              "name": "market_usdc",
+              "writable": true
+            },
+            {
+              "name": "creator_usdc",
+              "writable": true
+            },
+            {
+              "name": "insurance_usdc",
+              "writable": true
+            },
+            {
+              "name": "token_program"
+            }
+          ]
+        },
+        {
+          "name": "price_update"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "propose_outcome",
+      "discriminator": [
+        147,
+        78,
+        55,
+        89,
+        179,
+        236,
+        26,
+        248
+      ],
+      "accounts": [
+        {
+          "name": "creator",
+          "signer": true
+        },
+        {
+          "name": "config"
+        },
+        {
+          "name": "market",
+          "writable": true
+        }
+      ],
+      "args": [
+        {
+          "name": "outcome",
+          "type": {
+            "defined": {
+              "name": "percsmarket::state::Outcome"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "dispute_outcome",
+      "discriminator": [
+        15,
+        64,
+        50,
+        164,
+        253,
+        143,
+        219,
+        208
+      ],
+      "accounts": [
+        {
+          "name": "disputer",
+          "signer": true
+        },
+        {
+          "name": "config"
+        },
+        {
+          "name": "market",
+          "writable": true
+        },
+        {
+          "name": "market_usdc",
+          "writable": true
+        },
+        {
+          "name": "disputer_usdc",
+          "writable": true
+        },
+        {
+          "name": "token_program"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "arbitrate",
+      "discriminator": [
+        105,
+        91,
+        110,
+        150,
+        216,
+        11,
+        142,
+        142
+      ],
+      "accounts": [
+        {
+          "name": "arbiter",
+          "signer": true
+        },
+        {
+          "name": "config"
+        },
+        {
+          "name": "resolve",
+          "accounts": [
+            {
+              "name": "market",
+              "writable": true
+            },
+            {
+              "name": "human_pass",
+              "writable": true
+            },
+            {
+              "name": "market_usdc",
+              "writable": true
+            },
+            {
+              "name": "creator_usdc",
+              "writable": true
+            },
+            {
+              "name": "insurance_usdc",
+              "writable": true
+            },
+            {
+              "name": "token_program"
+            }
+          ]
+        },
+        {
+          "name": "disputer_usdc",
+          "writable": true
+        }
+      ],
+      "args": [
+        {
+          "name": "outcome",
+          "type": {
+            "defined": {
+              "name": "percsmarket::state::Outcome"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "finalize_market",
+      "discriminator": [
+        16,
+        225,
+        38,
+        28,
+        213,
+        217,
+        1,
+        247
+      ],
+      "accounts": [
+        {
+          "name": "config"
+        },
+        {
+          "name": "resolve",
+          "accounts": [
+            {
+              "name": "market",
+              "writable": true
+            },
+            {
+              "name": "human_pass",
+              "writable": true
+            },
+            {
+              "name": "market_usdc",
+              "writable": true
+            },
+            {
+              "name": "creator_usdc",
+              "writable": true
+            },
+            {
+              "name": "insurance_usdc",
+              "writable": true
+            },
+            {
+              "name": "token_program"
+            }
+          ]
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "redeem",
+      "discriminator": [
+        184,
+        12,
+        86,
+        149,
+        70,
+        196,
+        97,
+        225
+      ],
+      "accounts": [
+        {
+          "name": "owner",
+          "signer": true
+        },
+        {
+          "name": "market"
+        },
+        {
+          "name": "yes_mint",
+          "writable": true
+        },
+        {
+          "name": "no_mint",
+          "writable": true
+        },
+        {
+          "name": "market_usdc",
+          "writable": true
+        },
+        {
+          "name": "owner_usdc",
+          "writable": true
+        },
+        {
+          "name": "owner_yes",
+          "writable": true
+        },
+        {
+          "name": "owner_no",
+          "writable": true
+        },
+        {
+          "name": "token_program"
+        }
+      ],
+      "args": [
+        {
+          "name": "yes_amount",
+          "type": "u64"
+        },
+        {
+          "name": "no_amount",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "vault_deposit",
+      "discriminator": [
+        231,
+        150,
+        41,
+        113,
+        180,
+        104,
+        162,
+        120
+      ],
+      "accounts": [
+        {
+          "name": "owner",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "config"
+        },
+        {
+          "name": "vault",
+          "writable": true
+        },
+        {
+          "name": "vault_usdc",
+          "writable": true
+        },
+        {
+          "name": "vault_lp",
+          "writable": true
+        },
+        {
+          "name": "owner_usdc",
+          "writable": true
+        },
+        {
+          "name": "token_program"
+        },
+        {
+          "name": "system_program"
+        }
+      ],
+      "args": [
+        {
+          "name": "amount",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "vault_request_withdraw",
+      "discriminator": [
+        101,
+        225,
+        161,
+        20,
+        123,
+        23,
+        117,
+        123
+      ],
+      "accounts": [
+        {
+          "name": "owner",
+          "signer": true
+        },
+        {
+          "name": "vault_lp",
+          "writable": true
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "vault_withdraw",
+      "discriminator": [
+        98,
+        28,
+        187,
+        98,
+        87,
+        69,
+        46,
+        64
+      ],
+      "accounts": [
+        {
+          "name": "owner",
+          "signer": true
+        },
+        {
+          "name": "config"
+        },
+        {
+          "name": "vault",
+          "writable": true
+        },
+        {
+          "name": "vault_usdc",
+          "writable": true
+        },
+        {
+          "name": "vault_lp",
+          "writable": true
+        },
+        {
+          "name": "owner_usdc",
+          "writable": true
+        },
+        {
+          "name": "token_program"
+        }
+      ],
+      "args": [
+        {
+          "name": "shares",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "open_margin_account",
+      "discriminator": [
+        251,
+        54,
+        54,
+        233,
+        180,
+        125,
+        203,
+        107
+      ],
+      "accounts": [
+        {
+          "name": "owner",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "margin",
+          "writable": true
+        },
+        {
+          "name": "system_program"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "deposit",
+      "discriminator": [
+        242,
+        35,
+        198,
+        137,
+        82,
+        225,
+        242,
+        182
+      ],
+      "accounts": [
+        {
+          "name": "owner",
+          "signer": true
+        },
+        {
+          "name": "config"
+        },
+        {
+          "name": "margin",
+          "writable": true
+        },
+        {
+          "name": "collateral_usdc",
+          "writable": true
+        },
+        {
+          "name": "vault_usdc",
+          "writable": true
+        },
+        {
+          "name": "owner_usdc",
+          "writable": true
+        },
+        {
+          "name": "token_program"
+        }
+      ],
+      "args": [
+        {
+          "name": "amount",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "withdraw",
+      "discriminator": [
+        183,
+        18,
+        70,
+        156,
+        148,
+        109,
+        161,
+        34
+      ],
+      "accounts": [
+        {
+          "name": "owner",
+          "signer": true
+        },
+        {
+          "name": "config"
+        },
+        {
+          "name": "margin",
+          "writable": true
+        },
+        {
+          "name": "collateral_usdc",
+          "writable": true
+        },
+        {
+          "name": "owner_usdc",
+          "writable": true
+        },
+        {
+          "name": "token_program"
+        }
+      ],
+      "args": [
+        {
+          "name": "amount",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "pledge_tokens",
+      "discriminator": [
+        250,
+        11,
+        169,
+        228,
+        173,
+        197,
+        223,
+        84
+      ],
+      "accounts": [
+        {
+          "name": "owner",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "config"
+        },
+        {
+          "name": "margin",
+          "writable": true
+        },
+        {
+          "name": "market"
+        },
+        {
+          "name": "outcome_mint"
+        },
+        {
+          "name": "escrow",
+          "writable": true
+        },
+        {
+          "name": "owner_tokens",
+          "writable": true
+        },
+        {
+          "name": "token_program"
+        },
+        {
+          "name": "system_program"
+        }
+      ],
+      "args": [
+        {
+          "name": "side",
+          "type": {
+            "defined": {
+              "name": "percsmarket::state::Side"
+            }
+          }
+        },
+        {
+          "name": "amount",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "unpledge_tokens",
+      "discriminator": [
+        39,
+        139,
+        2,
+        32,
+        137,
+        41,
+        251,
+        109
+      ],
+      "accounts": [
+        {
+          "name": "owner",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "config"
+        },
+        {
+          "name": "margin",
+          "writable": true
+        },
+        {
+          "name": "market"
+        },
+        {
+          "name": "outcome_mint"
+        },
+        {
+          "name": "escrow",
+          "writable": true
+        },
+        {
+          "name": "owner_tokens",
+          "writable": true
+        },
+        {
+          "name": "token_program"
+        },
+        {
+          "name": "system_program"
+        }
+      ],
+      "args": [
+        {
+          "name": "side",
+          "type": {
+            "defined": {
+              "name": "percsmarket::state::Side"
+            }
+          }
+        },
+        {
+          "name": "amount",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "pledge_parlay",
+      "discriminator": [
+        241,
+        23,
+        254,
+        115,
+        213,
+        175,
+        214,
+        255
+      ],
+      "accounts": [
+        {
+          "name": "owner",
+          "signer": true
+        },
+        {
+          "name": "config"
+        },
+        {
+          "name": "margin",
+          "writable": true
+        },
+        {
+          "name": "ticket",
+          "writable": true
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "unpledge_parlay",
+      "discriminator": [
+        129,
+        163,
+        121,
+        115,
+        73,
+        83,
+        237,
+        142
+      ],
+      "accounts": [
+        {
+          "name": "owner",
+          "signer": true
+        },
+        {
+          "name": "config"
+        },
+        {
+          "name": "margin",
+          "writable": true
+        },
+        {
+          "name": "ticket",
+          "writable": true
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "open_position",
+      "discriminator": [
+        135,
+        128,
+        47,
+        77,
+        15,
+        152,
+        240,
+        49
+      ],
+      "accounts": [
+        {
+          "name": "owner",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "config"
+        },
+        {
+          "name": "margin",
+          "writable": true
+        },
+        {
+          "name": "market",
+          "writable": true
+        },
+        {
+          "name": "position",
+          "writable": true
+        },
+        {
+          "name": "vault"
+        },
+        {
+          "name": "vault_usdc",
+          "writable": true
+        },
+        {
+          "name": "collateral_usdc",
+          "writable": true
+        },
+        {
+          "name": "token_program"
+        },
+        {
+          "name": "system_program"
+        }
+      ],
+      "args": [
+        {
+          "name": "side",
+          "type": {
+            "defined": {
+              "name": "percsmarket::state::Side"
+            }
+          }
+        },
+        {
+          "name": "notional",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "modify_position",
+      "discriminator": [
+        48,
+        249,
+        6,
+        139,
+        14,
+        95,
+        106,
+        88
+      ],
+      "accounts": [
+        {
+          "name": "owner",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "config"
+        },
+        {
+          "name": "margin",
+          "writable": true
+        },
+        {
+          "name": "market",
+          "writable": true
+        },
+        {
+          "name": "position",
+          "writable": true
+        },
+        {
+          "name": "vault"
+        },
+        {
+          "name": "vault_usdc",
+          "writable": true
+        },
+        {
+          "name": "collateral_usdc",
+          "writable": true
+        },
+        {
+          "name": "token_program"
+        }
+      ],
+      "args": [
+        {
+          "name": "shares",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "close_position",
+      "discriminator": [
+        123,
+        134,
+        81,
+        0,
+        49,
+        68,
+        98,
+        98
+      ],
+      "accounts": [
+        {
+          "name": "owner",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "config"
+        },
+        {
+          "name": "margin",
+          "writable": true
+        },
+        {
+          "name": "market",
+          "writable": true
+        },
+        {
+          "name": "position",
+          "writable": true
+        },
+        {
+          "name": "vault"
+        },
+        {
+          "name": "vault_usdc",
+          "writable": true
+        },
+        {
+          "name": "collateral_usdc",
+          "writable": true
+        },
+        {
+          "name": "token_program"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "accrue_borrow",
+      "discriminator": [
+        160,
+        204,
+        241,
+        102,
+        191,
+        150,
+        63,
+        125
+      ],
+      "accounts": [
+        {
+          "name": "config"
+        },
+        {
+          "name": "market",
+          "writable": true
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "deleverage",
+      "discriminator": [
+        158,
+        127,
+        27,
+        222,
+        183,
+        178,
+        35,
+        194
+      ],
+      "accounts": [
+        {
+          "name": "config"
+        },
+        {
+          "name": "margin",
+          "writable": true
+        },
+        {
+          "name": "owner",
+          "writable": true
+        },
+        {
+          "name": "market",
+          "writable": true
+        },
+        {
+          "name": "position",
+          "writable": true
+        },
+        {
+          "name": "vault"
+        },
+        {
+          "name": "vault_usdc",
+          "writable": true
+        },
+        {
+          "name": "collateral_usdc",
+          "writable": true
+        },
+        {
+          "name": "token_program"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "liquidate",
+      "discriminator": [
+        223,
+        179,
+        226,
+        125,
+        48,
+        46,
+        39,
+        74
+      ],
+      "accounts": [
+        {
+          "name": "keeper",
+          "signer": true
+        },
+        {
+          "name": "close",
+          "accounts": [
+            {
+              "name": "config"
+            },
+            {
+              "name": "margin",
+              "writable": true
+            },
+            {
+              "name": "owner",
+              "writable": true
+            },
+            {
+              "name": "market",
+              "writable": true
+            },
+            {
+              "name": "position",
+              "writable": true
+            },
+            {
+              "name": "vault"
+            },
+            {
+              "name": "vault_usdc",
+              "writable": true
+            },
+            {
+              "name": "collateral_usdc",
+              "writable": true
+            },
+            {
+              "name": "token_program"
+            }
+          ]
+        },
+        {
+          "name": "keeper_usdc",
+          "writable": true
+        },
+        {
+          "name": "insurance_usdc",
+          "writable": true
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "liquidate_pledge_tokens",
+      "discriminator": [
+        137,
+        102,
+        73,
+        107,
+        31,
+        191,
+        59,
+        105
+      ],
+      "accounts": [
+        {
+          "name": "keeper",
+          "signer": true
+        },
+        {
+          "name": "config"
+        },
+        {
+          "name": "margin",
+          "writable": true
+        },
+        {
+          "name": "market",
+          "writable": true
+        },
+        {
+          "name": "twap",
+          "writable": true
+        },
+        {
+          "name": "outcome_mint",
+          "writable": true
+        },
+        {
+          "name": "escrow",
+          "writable": true
+        },
+        {
+          "name": "market_usdc",
+          "writable": true
+        },
+        {
+          "name": "vault_usdc",
+          "writable": true
+        },
+        {
+          "name": "collateral_usdc",
+          "writable": true
+        },
+        {
+          "name": "token_program"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "cover_shortfall",
+      "discriminator": [
+        202,
+        37,
+        136,
+        35,
+        146,
+        139,
+        172,
+        239
+      ],
+      "accounts": [
+        {
+          "name": "keeper",
+          "signer": true
+        },
+        {
+          "name": "margin",
+          "writable": true
+        },
+        {
+          "name": "insurance"
+        },
+        {
+          "name": "insurance_usdc",
+          "writable": true
+        },
+        {
+          "name": "vault_usdc",
+          "writable": true
+        },
+        {
+          "name": "token_program"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "settle_position",
+      "discriminator": [
+        33,
+        156,
+        74,
+        218,
+        215,
+        42,
+        112,
+        175
+      ],
+      "accounts": [
+        {
+          "name": "config"
+        },
+        {
+          "name": "margin",
+          "writable": true
+        },
+        {
+          "name": "owner",
+          "writable": true
+        },
+        {
+          "name": "market",
+          "writable": true
+        },
+        {
+          "name": "position",
+          "writable": true
+        },
+        {
+          "name": "vault"
+        },
+        {
+          "name": "vault_usdc",
+          "writable": true
+        },
+        {
+          "name": "collateral_usdc",
+          "writable": true
+        },
+        {
+          "name": "token_program"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "place_parlay",
+      "discriminator": [
+        205,
+        82,
+        209,
+        90,
+        228,
+        10,
+        86,
+        250
+      ],
+      "accounts": [
+        {
+          "name": "owner",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "config"
+        },
+        {
+          "name": "ticket",
+          "writable": true
+        },
+        {
+          "name": "vault",
+          "writable": true
+        },
+        {
+          "name": "vault_usdc",
+          "writable": true
+        },
+        {
+          "name": "owner_usdc",
+          "writable": true
+        },
+        {
+          "name": "token_program"
+        },
+        {
+          "name": "system_program"
+        }
+      ],
+      "args": [
+        {
+          "name": "nonce",
+          "type": "u64"
+        },
+        {
+          "name": "stake",
+          "type": "u64"
+        },
+        {
+          "name": "legs",
+          "type": {
+            "vec": {
+              "defined": {
+                "name": "percsmarket::instructions::parlay::LegInput"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "cash_out_parlay",
+      "discriminator": [
+        159,
+        222,
+        251,
+        18,
+        229,
+        89,
+        182,
+        4
+      ],
+      "accounts": [
+        {
+          "name": "owner",
+          "signer": true
+        },
+        {
+          "name": "config"
+        },
+        {
+          "name": "ticket",
+          "writable": true
+        },
+        {
+          "name": "vault",
+          "writable": true
+        },
+        {
+          "name": "vault_usdc",
+          "writable": true
+        },
+        {
+          "name": "owner_usdc",
+          "writable": true
+        },
+        {
+          "name": "token_program"
+        }
+      ],
+      "args": [
+        {
+          "name": "min_out",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "settle_parlay_leg",
+      "discriminator": [
+        187,
+        44,
+        61,
+        81,
+        51,
+        33,
+        226,
+        129
+      ],
+      "accounts": [
+        {
+          "name": "ticket",
+          "writable": true
+        },
+        {
+          "name": "market",
+          "writable": true
+        },
+        {
+          "name": "vault",
+          "writable": true
+        }
+      ],
+      "args": [
+        {
+          "name": "leg_index",
+          "type": "u8"
+        }
+      ]
+    },
+    {
+      "name": "claim_parlay",
+      "discriminator": [
+        47,
+        40,
+        30,
+        204,
+        201,
+        172,
+        97,
+        250
+      ],
+      "accounts": [
+        {
+          "name": "owner",
+          "signer": true
+        },
+        {
+          "name": "config"
+        },
+        {
+          "name": "ticket",
+          "writable": true
+        },
+        {
+          "name": "vault",
+          "writable": true
+        },
+        {
+          "name": "vault_usdc",
+          "writable": true
+        },
+        {
+          "name": "owner_usdc",
+          "writable": true
+        },
+        {
+          "name": "token_program"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "liquidate_pledge_parlay",
+      "discriminator": [
+        72,
+        104,
+        161,
+        14,
+        81,
+        148,
+        99,
+        27
+      ],
+      "accounts": [
+        {
+          "name": "keeper",
+          "signer": true
+        },
+        {
+          "name": "config"
+        },
+        {
+          "name": "margin",
+          "writable": true
+        },
+        {
+          "name": "ticket",
+          "writable": true
+        },
+        {
+          "name": "vault",
+          "writable": true
+        },
+        {
+          "name": "vault_usdc",
+          "writable": true
+        },
+        {
+          "name": "collateral_usdc",
+          "writable": true
+        },
+        {
+          "name": "token_program"
+        }
+      ],
+      "args": []
+    }
+  ],
+  "accounts": [
+    {
+      "name": "percsmarket::state::Config",
+      "discriminator": [
+        155,
+        12,
+        170,
+        224,
+        30,
+        250,
+        204,
+        130
+      ]
+    },
+    {
+      "name": "percsmarket::state::HumanPass",
+      "discriminator": [
+        137,
+        44,
+        32,
+        180,
+        35,
+        253,
+        203,
+        2
+      ]
+    },
+    {
+      "name": "percsmarket::state::InsuranceFund",
+      "discriminator": [
+        43,
+        134,
+        170,
+        87,
+        102,
+        16,
+        142,
+        147
+      ]
+    },
+    {
+      "name": "percsmarket::state::LiquidityVault",
+      "discriminator": [
+        221,
+        166,
+        52,
+        46,
+        13,
+        174,
+        181,
+        99
+      ]
+    },
+    {
+      "name": "percsmarket::state::MarginAccount",
+      "discriminator": [
+        133,
+        220,
+        173,
+        213,
+        179,
+        211,
+        43,
+        238
+      ]
+    },
+    {
+      "name": "percsmarket::state::Market",
+      "discriminator": [
+        219,
+        190,
+        213,
+        55,
+        0,
+        227,
+        198,
+        154
+      ]
+    },
+    {
+      "name": "percsmarket::state::MarketLp",
+      "discriminator": [
+        199,
+        214,
+        7,
+        183,
+        166,
+        228,
+        82,
+        53
+      ]
+    },
+    {
+      "name": "percsmarket::state::MarketTwap",
+      "discriminator": [
+        198,
+        36,
+        11,
+        240,
+        173,
+        67,
+        132,
+        178
+      ]
+    },
+    {
+      "name": "percsmarket::state::ParlayTicket",
+      "discriminator": [
+        119,
+        158,
+        115,
+        228,
+        52,
+        0,
+        122,
+        28
+      ]
+    },
+    {
+      "name": "percsmarket::state::PerpPosition",
+      "discriminator": [
+        49,
+        27,
+        181,
+        207,
+        128,
+        154,
+        176,
+        45
+      ]
+    },
+    {
+      "name": "percsmarket::state::VaultLp",
+      "discriminator": [
+        23,
+        196,
+        88,
+        18,
+        40,
+        191,
+        119,
+        77
+      ]
+    }
+  ],
+  "types": [
+    {
+      "name": "percsmarket::instructions::parlay::LegInput",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "side",
+            "type": {
+              "defined": {
+                "name": "percsmarket::state::Side"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "percsmarket::state::Cmp",
+      "type": {
+        "kind": "enum",
+        "variants": [
+          {
+            "name": "Gt"
+          },
+          {
+            "name": "Gte"
+          },
+          {
+            "name": "Lt"
+          },
+          {
+            "name": "Lte"
+          }
+        ]
+      }
+    },
+    {
+      "name": "percsmarket::state::Config",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "admin",
+            "type": "pubkey"
+          },
+          {
+            "name": "arbiter",
+            "type": "pubkey"
+          },
+          {
+            "name": "verifier_pubkey",
+            "type": "pubkey"
+          },
+          {
+            "name": "usdc_mint",
+            "type": "pubkey"
+          },
+          {
+            "name": "risk",
+            "type": {
+              "defined": {
+                "name": "percsmarket::state::RiskParams"
+              }
+            }
+          },
+          {
+            "name": "paused",
+            "type": "bool"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "percsmarket::state::HumanPass",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "wallet",
+            "type": "pubkey"
+          },
+          {
+            "name": "nullifier_hash",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "created_at",
+            "type": "i64"
+          },
+          {
+            "name": "open_markets_count",
+            "type": "u8"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "percsmarket::state::InsuranceFund",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "usdc_vault",
+            "type": "pubkey"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "percsmarket::state::Leg",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "market",
+            "type": "pubkey"
+          },
+          {
+            "name": "side",
+            "type": {
+              "defined": {
+                "name": "percsmarket::state::Side"
+              }
+            }
+          },
+          {
+            "name": "entry_price",
+            "type": "u64"
+          },
+          {
+            "name": "state",
+            "type": {
+              "defined": {
+                "name": "percsmarket::state::LegState"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "percsmarket::state::LegState",
+      "type": {
+        "kind": "enum",
+        "variants": [
+          {
+            "name": "Open"
+          },
+          {
+            "name": "Won"
+          },
+          {
+            "name": "Lost"
+          },
+          {
+            "name": "Void"
+          }
+        ]
+      }
+    },
+    {
+      "name": "percsmarket::state::LiquidityVault",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "usdc_vault",
+            "type": "pubkey"
+          },
+          {
+            "name": "total_shares",
+            "type": "u64"
+          },
+          {
+            "name": "reserved_payouts",
+            "type": "u64"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "percsmarket::state::MarginAccount",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "owner",
+            "type": "pubkey"
+          },
+          {
+            "name": "usdc_balance",
+            "type": "u64"
+          },
+          {
+            "name": "debt",
+            "docs": [
+              "Realized losses not yet covered; owed to the liquidity vault."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "positions",
+            "type": {
+              "array": [
+                "pubkey",
+                8
+              ]
+            }
+          },
+          {
+            "name": "pledges",
+            "type": {
+              "array": [
+                {
+                  "defined": {
+                    "name": "percsmarket::state::Pledge"
+                  }
+                },
+                8
+              ]
+            }
+          },
+          {
+            "name": "over_levered_since",
+            "docs": [
+              "First time the account was seen over-levered; 0 when it isn't."
+            ],
+            "type": "i64"
+          },
+          {
+            "name": "flags",
+            "type": "u8"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "percsmarket::state::Market",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "creator",
+            "type": "pubkey"
+          },
+          {
+            "name": "human_pass",
+            "type": "pubkey"
+          },
+          {
+            "name": "nonce",
+            "type": "u64"
+          },
+          {
+            "name": "question_uri",
+            "type": "string"
+          },
+          {
+            "name": "kind",
+            "type": {
+              "defined": {
+                "name": "percsmarket::state::MarketKind"
+              }
+            }
+          },
+          {
+            "name": "expiry",
+            "type": "i64"
+          },
+          {
+            "name": "tau_ramp",
+            "type": "i64"
+          },
+          {
+            "name": "tau_cut",
+            "type": "i64"
+          },
+          {
+            "name": "yes_mint",
+            "type": "pubkey"
+          },
+          {
+            "name": "no_mint",
+            "type": "pubkey"
+          },
+          {
+            "name": "usdc_vault",
+            "type": "pubkey"
+          },
+          {
+            "name": "r_yes",
+            "type": "u64"
+          },
+          {
+            "name": "r_no",
+            "type": "u64"
+          },
+          {
+            "name": "amm_fee_bps",
+            "type": "u16"
+          },
+          {
+            "name": "lp_shares",
+            "type": "u64"
+          },
+          {
+            "name": "lp_fees",
+            "docs": [
+              "USDC fees owed to LPs, held in `usdc_vault`."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "acc_fee_per_share",
+            "docs": [
+              "Fees per LP share, scaled by FEE_SCALE."
+            ],
+            "type": "u128"
+          },
+          {
+            "name": "mark_price",
+            "type": "u64"
+          },
+          {
+            "name": "oi_yes",
+            "docs": [
+              "Leveraged open interest, in USDC notional at entry."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "oi_no",
+            "type": "u64"
+          },
+          {
+            "name": "borrow_index",
+            "type": "u128"
+          },
+          {
+            "name": "borrow_updated_at",
+            "type": "i64"
+          },
+          {
+            "name": "parlay_exposure",
+            "docs": [
+              "Vault USDC reserved for parlay payouts with a leg in this market."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "status",
+            "type": {
+              "defined": {
+                "name": "percsmarket::state::MarketStatus"
+              }
+            }
+          },
+          {
+            "name": "outcome",
+            "type": {
+              "option": {
+                "defined": {
+                  "name": "percsmarket::state::Outcome"
+                }
+              }
+            }
+          },
+          {
+            "name": "proposed_at",
+            "type": "i64"
+          },
+          {
+            "name": "resolved_at",
+            "type": "i64"
+          },
+          {
+            "name": "creator_bond",
+            "type": "u64"
+          },
+          {
+            "name": "disputer",
+            "type": "pubkey"
+          },
+          {
+            "name": "dispute_bond",
+            "type": "u64"
+          },
+          {
+            "name": "correlation_tag",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "percsmarket::state::MarketKind",
+      "type": {
+        "kind": "enum",
+        "variants": [
+          {
+            "name": "Feed",
+            "fields": [
+              {
+                "name": "feed_id",
+                "type": {
+                  "array": [
+                    "u8",
+                    32
+                  ]
+                }
+              },
+              {
+                "name": "strike",
+                "type": "i64"
+              },
+              {
+                "name": "expo",
+                "type": "i32"
+              },
+              {
+                "name": "cmp",
+                "type": {
+                  "defined": {
+                    "name": "percsmarket::state::Cmp"
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "name": "Creator"
+          }
+        ]
+      }
+    },
+    {
+      "name": "percsmarket::state::MarketLp",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "market",
+            "type": "pubkey"
+          },
+          {
+            "name": "owner",
+            "type": "pubkey"
+          },
+          {
+            "name": "shares",
+            "type": "u64"
+          },
+          {
+            "name": "fee_debt",
+            "docs": [
+              "shares \u00b7 acc_fee_per_share already paid out or owed to earlier holders."
+            ],
+            "type": "u128"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "percsmarket::state::MarketStatus",
+      "type": {
+        "kind": "enum",
+        "variants": [
+          {
+            "name": "Trading"
+          },
+          {
+            "name": "Expired"
+          },
+          {
+            "name": "Proposed"
+          },
+          {
+            "name": "Disputed"
+          },
+          {
+            "name": "Resolved"
+          }
+        ]
+      }
+    },
+    {
+      "name": "percsmarket::state::MarketTwap",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "market",
+            "type": "pubkey"
+          },
+          {
+            "name": "last_mark",
+            "type": "u64"
+          },
+          {
+            "name": "last_spot",
+            "type": "u64"
+          },
+          {
+            "name": "last_update",
+            "type": "i64"
+          },
+          {
+            "name": "cumulative",
+            "type": "u128"
+          },
+          {
+            "name": "cursor",
+            "type": "u8"
+          },
+          {
+            "name": "len",
+            "type": "u8"
+          },
+          {
+            "name": "points",
+            "type": {
+              "array": [
+                {
+                  "defined": {
+                    "name": "percsmarket::state::TwapPoint"
+                  }
+                },
+                32
+              ]
+            }
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "percsmarket::state::Outcome",
+      "type": {
+        "kind": "enum",
+        "variants": [
+          {
+            "name": "Yes"
+          },
+          {
+            "name": "No"
+          },
+          {
+            "name": "Invalid"
+          }
+        ]
+      }
+    },
+    {
+      "name": "percsmarket::state::ParlayTicket",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "owner",
+            "type": "pubkey"
+          },
+          {
+            "name": "nonce",
+            "type": "u64"
+          },
+          {
+            "name": "stake",
+            "type": "u64"
+          },
+          {
+            "name": "legs",
+            "type": {
+              "array": [
+                {
+                  "defined": {
+                    "name": "percsmarket::state::Leg"
+                  }
+                },
+                5
+              ]
+            }
+          },
+          {
+            "name": "leg_count",
+            "type": "u8"
+          },
+          {
+            "name": "potential_payout",
+            "type": "u64"
+          },
+          {
+            "name": "reserved",
+            "docs": [
+              "Vault USDC held back for this ticket (potential_payout \u2212 stake at placement)."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "exposure",
+            "docs": [
+              "Exposure added to each leg's market at placement; released as each leg settles."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "status",
+            "type": {
+              "defined": {
+                "name": "percsmarket::state::TicketStatus"
+              }
+            }
+          },
+          {
+            "name": "pledged_to",
+            "type": {
+              "option": "pubkey"
+            }
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "percsmarket::state::PerpPosition",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "margin",
+            "type": "pubkey"
+          },
+          {
+            "name": "market",
+            "type": "pubkey"
+          },
+          {
+            "name": "side",
+            "type": {
+              "defined": {
+                "name": "percsmarket::state::Side"
+              }
+            }
+          },
+          {
+            "name": "shares",
+            "type": "u64"
+          },
+          {
+            "name": "entry_price",
+            "type": "u64"
+          },
+          {
+            "name": "open_notional",
+            "docs": [
+              "USDC notional at entry, counted in the market's open interest."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "borrow_index_snapshot",
+            "type": "u128"
+          },
+          {
+            "name": "opened_at",
+            "type": "i64"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "percsmarket::state::Pledge",
+      "type": {
+        "kind": "enum",
+        "variants": [
+          {
+            "name": "None"
+          },
+          {
+            "name": "Token",
+            "fields": [
+              {
+                "name": "market",
+                "type": "pubkey"
+              },
+              {
+                "name": "side",
+                "type": {
+                  "defined": {
+                    "name": "percsmarket::state::Side"
+                  }
+                }
+              },
+              {
+                "name": "amount",
+                "type": "u64"
+              }
+            ]
+          },
+          {
+            "name": "Parlay",
+            "fields": [
+              {
+                "name": "ticket",
+                "type": "pubkey"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "percsmarket::state::RiskParams",
+      "docs": [
+        "BACKEND.md \u00a79. All risk numbers live here, never in instructions."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "l_max_bps",
+            "docs": [
+              "Max leverage in bps (100_000 = 10x)."
+            ],
+            "type": "u32"
+          },
+          {
+            "name": "mm_base_bps",
+            "type": "u16"
+          },
+          {
+            "name": "tau_ramp",
+            "type": "i64"
+          },
+          {
+            "name": "tau_cut",
+            "type": "i64"
+          },
+          {
+            "name": "twap_window",
+            "type": "i64"
+          },
+          {
+            "name": "max_dev_bps",
+            "type": "u16"
+          },
+          {
+            "name": "p_band_lo",
+            "docs": [
+              "Price band for opening leveraged positions, PRICE_SCALE units."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "p_band_hi",
+            "type": "u64"
+          },
+          {
+            "name": "open_spread_bps",
+            "type": "u16"
+          },
+          {
+            "name": "borrow_rate_bps",
+            "docs": [
+              "Per hour."
+            ],
+            "type": "u16"
+          },
+          {
+            "name": "liq_penalty_bps",
+            "type": "u16"
+          },
+          {
+            "name": "keeper_share_bps",
+            "type": "u16"
+          },
+          {
+            "name": "delever_grace",
+            "type": "i64"
+          },
+          {
+            "name": "h_base_bps",
+            "type": "u16"
+          },
+          {
+            "name": "h_vol_bps",
+            "type": "u16"
+          },
+          {
+            "name": "h_time_bps",
+            "type": "u16"
+          },
+          {
+            "name": "h_parlay_base_bps",
+            "type": "u16"
+          },
+          {
+            "name": "amm_fee_bps",
+            "type": "u16"
+          },
+          {
+            "name": "oi_cap_mult_bps",
+            "type": "u16"
+          },
+          {
+            "name": "skew_cap_bps",
+            "docs": [
+              "|oi_yes \u2212 oi_no| \u2264 skew_cap_bps \u00b7 pool depth."
+            ],
+            "type": "u16"
+          },
+          {
+            "name": "max_legs",
+            "type": "u8"
+          },
+          {
+            "name": "leg_price_lo",
+            "type": "u64"
+          },
+          {
+            "name": "leg_price_hi",
+            "type": "u64"
+          },
+          {
+            "name": "parlay_edge_bps",
+            "type": "u16"
+          },
+          {
+            "name": "cashout_spread_bps",
+            "type": "u16"
+          },
+          {
+            "name": "max_payout",
+            "type": "u64"
+          },
+          {
+            "name": "max_exposure_bps",
+            "type": "u16"
+          },
+          {
+            "name": "creator_bond",
+            "type": "u64"
+          },
+          {
+            "name": "min_seed_liquidity",
+            "type": "u64"
+          },
+          {
+            "name": "max_open_markets",
+            "type": "u8"
+          },
+          {
+            "name": "min_trading_window",
+            "type": "i64"
+          },
+          {
+            "name": "propose_window",
+            "type": "i64"
+          },
+          {
+            "name": "dispute_window",
+            "type": "i64"
+          },
+          {
+            "name": "dispute_bond",
+            "type": "u64"
+          },
+          {
+            "name": "insurance_cut_bps",
+            "docs": [
+              "Share of a losing bond that goes to the insurance fund."
+            ],
+            "type": "u16"
+          },
+          {
+            "name": "vault_withdraw_cooldown",
+            "type": "i64"
+          },
+          {
+            "name": "max_publish_lag",
+            "type": "i64"
+          },
+          {
+            "name": "max_conf_bps",
+            "type": "u16"
+          }
+        ]
+      }
+    },
+    {
+      "name": "percsmarket::state::Side",
+      "type": {
+        "kind": "enum",
+        "variants": [
+          {
+            "name": "Yes"
+          },
+          {
+            "name": "No"
+          }
+        ]
+      }
+    },
+    {
+      "name": "percsmarket::state::TicketStatus",
+      "type": {
+        "kind": "enum",
+        "variants": [
+          {
+            "name": "Open"
+          },
+          {
+            "name": "Lost"
+          },
+          {
+            "name": "Won"
+          },
+          {
+            "name": "CashedOut"
+          },
+          {
+            "name": "Claimed"
+          }
+        ]
+      }
+    },
+    {
+      "name": "percsmarket::state::TwapPoint",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "ts",
+            "type": "i64"
+          },
+          {
+            "name": "cumulative_price",
+            "type": "u128"
+          }
+        ]
+      }
+    },
+    {
+      "name": "percsmarket::state::VaultLp",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "owner",
+            "type": "pubkey"
+          },
+          {
+            "name": "shares",
+            "type": "u64"
+          },
+          {
+            "name": "withdraw_requested_at",
+            "type": "i64"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "percsmarket::events::ConfigInitialized",
+      "type": {
+        "fields": [
+          {
+            "name": "admin",
+            "type": "pubkey"
+          },
+          {
+            "name": "usdc_mint",
+            "type": "pubkey"
+          },
+          {
+            "name": "verifier_pubkey",
+            "type": "pubkey"
+          },
+          {
+            "name": "arbiter",
+            "type": "pubkey"
+          }
+        ],
+        "kind": "struct"
+      }
+    },
+    {
+      "name": "percsmarket::events::ConfigUpdated",
+      "type": {
+        "fields": [
+          {
+            "name": "admin",
+            "type": "pubkey"
+          }
+        ],
+        "kind": "struct"
+      }
+    },
+    {
+      "name": "percsmarket::events::Deleveraged",
+      "type": {
+        "fields": [
+          {
+            "name": "owner",
+            "type": "pubkey"
+          },
+          {
+            "name": "market",
+            "type": "pubkey"
+          },
+          {
+            "name": "position",
+            "type": "pubkey"
+          },
+          {
+            "name": "closed_shares",
+            "type": "u64"
+          }
+        ],
+        "kind": "struct"
+      }
+    },
+    {
+      "name": "percsmarket::events::HumanRegistered",
+      "type": {
+        "fields": [
+          {
+            "name": "wallet",
+            "type": "pubkey"
+          },
+          {
+            "name": "human_pass",
+            "type": "pubkey"
+          }
+        ],
+        "kind": "struct"
+      }
+    },
+    {
+      "name": "percsmarket::events::Liquidated",
+      "type": {
+        "fields": [
+          {
+            "name": "owner",
+            "type": "pubkey"
+          },
+          {
+            "name": "keeper",
+            "type": "pubkey"
+          },
+          {
+            "name": "penalty",
+            "type": "u64"
+          }
+        ],
+        "kind": "struct"
+      }
+    },
+    {
+      "name": "percsmarket::events::LiquidityAdded",
+      "type": {
+        "fields": [
+          {
+            "name": "market",
+            "type": "pubkey"
+          },
+          {
+            "name": "owner",
+            "type": "pubkey"
+          },
+          {
+            "name": "amount",
+            "type": "u64"
+          },
+          {
+            "name": "shares",
+            "type": "u64"
+          }
+        ],
+        "kind": "struct"
+      }
+    },
+    {
+      "name": "percsmarket::events::LiquidityRemoved",
+      "type": {
+        "fields": [
+          {
+            "name": "market",
+            "type": "pubkey"
+          },
+          {
+            "name": "owner",
+            "type": "pubkey"
+          },
+          {
+            "name": "shares",
+            "type": "u64"
+          },
+          {
+            "name": "yes_out",
+            "type": "u64"
+          },
+          {
+            "name": "no_out",
+            "type": "u64"
+          },
+          {
+            "name": "fees",
+            "type": "u64"
+          }
+        ],
+        "kind": "struct"
+      }
+    },
+    {
+      "name": "percsmarket::events::MarginAccountOpened",
+      "type": {
+        "fields": [
+          {
+            "name": "owner",
+            "type": "pubkey"
+          },
+          {
+            "name": "margin",
+            "type": "pubkey"
+          }
+        ],
+        "kind": "struct"
+      }
+    },
+    {
+      "name": "percsmarket::events::MarginDeposit",
+      "type": {
+        "fields": [
+          {
+            "name": "owner",
+            "type": "pubkey"
+          },
+          {
+            "name": "margin",
+            "type": "pubkey"
+          },
+          {
+            "name": "amount",
+            "type": "u64"
+          }
+        ],
+        "kind": "struct"
+      }
+    },
+    {
+      "name": "percsmarket::events::MarginWithdrawal",
+      "type": {
+        "fields": [
+          {
+            "name": "owner",
+            "type": "pubkey"
+          },
+          {
+            "name": "margin",
+            "type": "pubkey"
+          },
+          {
+            "name": "amount",
+            "type": "u64"
+          }
+        ],
+        "kind": "struct"
+      }
+    },
+    {
+      "name": "percsmarket::events::MarketCreated",
+      "type": {
+        "fields": [
+          {
+            "name": "market",
+            "type": "pubkey"
+          },
+          {
+            "name": "creator",
+            "type": "pubkey"
+          },
+          {
+            "name": "question_uri",
+            "type": "string"
+          },
+          {
+            "name": "kind",
+            "type": "string"
+          },
+          {
+            "name": "expiry",
+            "type": "i64"
+          },
+          {
+            "name": "yes_mint",
+            "type": "pubkey"
+          },
+          {
+            "name": "no_mint",
+            "type": "pubkey"
+          },
+          {
+            "name": "correlation_tag",
+            "type": {
+              "option": {
+                "array": [
+                  "u8",
+                  32
+                ]
+              }
+            }
+          }
+        ],
+        "kind": "struct"
+      }
+    },
+    {
+      "name": "percsmarket::events::MarketResolved",
+      "type": {
+        "fields": [
+          {
+            "name": "market",
+            "type": "pubkey"
+          },
+          {
+            "name": "outcome",
+            "type": {
+              "defined": {
+                "name": "percsmarket::state::Outcome"
+              }
+            }
+          }
+        ],
+        "kind": "struct"
+      }
+    },
+    {
+      "name": "percsmarket::events::OutcomeDisputed",
+      "type": {
+        "fields": [
+          {
+            "name": "market",
+            "type": "pubkey"
+          },
+          {
+            "name": "disputer",
+            "type": "pubkey"
+          }
+        ],
+        "kind": "struct"
+      }
+    },
+    {
+      "name": "percsmarket::events::OutcomeProposed",
+      "type": {
+        "fields": [
+          {
+            "name": "market",
+            "type": "pubkey"
+          },
+          {
+            "name": "creator",
+            "type": "pubkey"
+          },
+          {
+            "name": "outcome",
+            "type": {
+              "defined": {
+                "name": "percsmarket::state::Outcome"
+              }
+            }
+          }
+        ],
+        "kind": "struct"
+      }
+    },
+    {
+      "name": "percsmarket::events::ParlayCashedOut",
+      "type": {
+        "fields": [
+          {
+            "name": "ticket",
+            "type": "pubkey"
+          },
+          {
+            "name": "owner",
+            "type": "pubkey"
+          },
+          {
+            "name": "amount",
+            "type": "u64"
+          }
+        ],
+        "kind": "struct"
+      }
+    },
+    {
+      "name": "percsmarket::events::ParlayClaimed",
+      "type": {
+        "fields": [
+          {
+            "name": "ticket",
+            "type": "pubkey"
+          },
+          {
+            "name": "owner",
+            "type": "pubkey"
+          },
+          {
+            "name": "amount",
+            "type": "u64"
+          }
+        ],
+        "kind": "struct"
+      }
+    },
+    {
+      "name": "percsmarket::events::ParlayLegSettled",
+      "type": {
+        "fields": [
+          {
+            "name": "ticket",
+            "type": "pubkey"
+          },
+          {
+            "name": "leg_index",
+            "type": "u8"
+          },
+          {
+            "name": "state",
+            "type": {
+              "defined": {
+                "name": "percsmarket::state::LegState"
+              }
+            }
+          }
+        ],
+        "kind": "struct"
+      }
+    },
+    {
+      "name": "percsmarket::events::ParlayPlaced",
+      "type": {
+        "fields": [
+          {
+            "name": "ticket",
+            "type": "pubkey"
+          },
+          {
+            "name": "owner",
+            "type": "pubkey"
+          },
+          {
+            "name": "stake",
+            "type": "u64"
+          },
+          {
+            "name": "potential_payout",
+            "type": "u64"
+          },
+          {
+            "name": "legs",
+            "type": {
+              "vec": {
+                "defined": {
+                  "name": "percsmarket::state::Leg"
+                }
+              }
+            }
+          }
+        ],
+        "kind": "struct"
+      }
+    },
+    {
+      "name": "percsmarket::events::PauseChanged",
+      "type": {
+        "fields": [
+          {
+            "name": "admin",
+            "type": "pubkey"
+          },
+          {
+            "name": "paused",
+            "type": "bool"
+          }
+        ],
+        "kind": "struct"
+      }
+    },
+    {
+      "name": "percsmarket::events::Pledged",
+      "type": {
+        "fields": [
+          {
+            "name": "owner",
+            "type": "pubkey"
+          },
+          {
+            "name": "margin",
+            "type": "pubkey"
+          },
+          {
+            "name": "asset",
+            "type": "pubkey"
+          },
+          {
+            "name": "pledge_kind",
+            "type": "string"
+          },
+          {
+            "name": "amount",
+            "type": "u64"
+          }
+        ],
+        "kind": "struct"
+      }
+    },
+    {
+      "name": "percsmarket::events::PositionClosed",
+      "type": {
+        "fields": [
+          {
+            "name": "owner",
+            "type": "pubkey"
+          },
+          {
+            "name": "market",
+            "type": "pubkey"
+          },
+          {
+            "name": "position",
+            "type": "pubkey"
+          },
+          {
+            "name": "pnl",
+            "type": "i64"
+          }
+        ],
+        "kind": "struct"
+      }
+    },
+    {
+      "name": "percsmarket::events::PositionModified",
+      "type": {
+        "fields": [
+          {
+            "name": "owner",
+            "type": "pubkey"
+          },
+          {
+            "name": "market",
+            "type": "pubkey"
+          },
+          {
+            "name": "position",
+            "type": "pubkey"
+          }
+        ],
+        "kind": "struct"
+      }
+    },
+    {
+      "name": "percsmarket::events::PositionOpened",
+      "type": {
+        "fields": [
+          {
+            "name": "owner",
+            "type": "pubkey"
+          },
+          {
+            "name": "margin",
+            "type": "pubkey"
+          },
+          {
+            "name": "market",
+            "type": "pubkey"
+          },
+          {
+            "name": "position",
+            "type": "pubkey"
+          },
+          {
+            "name": "side",
+            "type": {
+              "defined": {
+                "name": "percsmarket::state::Side"
+              }
+            }
+          },
+          {
+            "name": "shares",
+            "type": "u64"
+          },
+          {
+            "name": "entry_price",
+            "type": "u64"
+          },
+          {
+            "name": "opened_at",
+            "type": "i64"
+          }
+        ],
+        "kind": "struct"
+      }
+    },
+    {
+      "name": "percsmarket::events::Redeemed",
+      "type": {
+        "fields": [
+          {
+            "name": "market",
+            "type": "pubkey"
+          },
+          {
+            "name": "owner",
+            "type": "pubkey"
+          },
+          {
+            "name": "yes_burned",
+            "type": "u64"
+          },
+          {
+            "name": "no_burned",
+            "type": "u64"
+          },
+          {
+            "name": "usdc_out",
+            "type": "u64"
+          }
+        ],
+        "kind": "struct"
+      }
+    },
+    {
+      "name": "percsmarket::events::Trade",
+      "type": {
+        "fields": [
+          {
+            "name": "market",
+            "type": "pubkey"
+          },
+          {
+            "name": "trader",
+            "type": "pubkey"
+          },
+          {
+            "name": "side",
+            "type": {
+              "defined": {
+                "name": "percsmarket::state::Side"
+              }
+            }
+          },
+          {
+            "name": "direction",
+            "type": "string"
+          },
+          {
+            "name": "amount",
+            "type": "u64"
+          },
+          {
+            "name": "price",
+            "type": "u64"
+          },
+          {
+            "name": "mark_price",
+            "type": "u64"
+          }
+        ],
+        "kind": "struct"
+      }
+    },
+    {
+      "name": "percsmarket::events::TwapUpdated",
+      "type": {
+        "fields": [
+          {
+            "name": "market",
+            "type": "pubkey"
+          },
+          {
+            "name": "spot_price",
+            "type": "u64"
+          },
+          {
+            "name": "mark_price",
+            "type": "u64"
+          }
+        ],
+        "kind": "struct"
+      }
+    },
+    {
+      "name": "percsmarket::events::Unpledged",
+      "type": {
+        "fields": [
+          {
+            "name": "owner",
+            "type": "pubkey"
+          },
+          {
+            "name": "margin",
+            "type": "pubkey"
+          },
+          {
+            "name": "asset",
+            "type": "pubkey"
+          }
+        ],
+        "kind": "struct"
+      }
+    },
+    {
+      "name": "percsmarket::events::VaultDeposit",
+      "type": {
+        "fields": [
+          {
+            "name": "owner",
+            "type": "pubkey"
+          },
+          {
+            "name": "amount",
+            "type": "u64"
+          },
+          {
+            "name": "shares",
+            "type": "u64"
+          }
+        ],
+        "kind": "struct"
+      }
+    },
+    {
+      "name": "percsmarket::events::VaultWithdraw",
+      "type": {
+        "fields": [
+          {
+            "name": "owner",
+            "type": "pubkey"
+          },
+          {
+            "name": "amount",
+            "type": "u64"
+          },
+          {
+            "name": "shares",
+            "type": "u64"
+          }
+        ],
+        "kind": "struct"
+      }
+    }
+  ],
+  "events": [
+    {
+      "discriminator": [
+        181,
+        49,
+        200,
+        156,
+        19,
+        167,
+        178,
+        91
+      ],
+      "name": "percsmarket::events::ConfigInitialized"
+    },
+    {
+      "discriminator": [
+        40,
+        241,
+        230,
+        122,
+        11,
+        19,
+        198,
+        194
+      ],
+      "name": "percsmarket::events::ConfigUpdated"
+    },
+    {
+      "discriminator": [
+        34,
+        71,
+        31,
+        45,
+        212,
+        184,
+        131,
+        185
+      ],
+      "name": "percsmarket::events::Deleveraged"
+    },
+    {
+      "discriminator": [
+        90,
+        220,
+        102,
+        9,
+        235,
+        124,
+        198,
+        49
+      ],
+      "name": "percsmarket::events::HumanRegistered"
+    },
+    {
+      "discriminator": [
+        231,
+        57,
+        55,
+        75,
+        0,
+        170,
+        246,
+        68
+      ],
+      "name": "percsmarket::events::Liquidated"
+    },
+    {
+      "discriminator": [
+        154,
+        26,
+        221,
+        108,
+        238,
+        64,
+        217,
+        161
+      ],
+      "name": "percsmarket::events::LiquidityAdded"
+    },
+    {
+      "discriminator": [
+        225,
+        105,
+        216,
+        39,
+        124,
+        116,
+        169,
+        189
+      ],
+      "name": "percsmarket::events::LiquidityRemoved"
+    },
+    {
+      "discriminator": [
+        189,
+        250,
+        13,
+        160,
+        253,
+        205,
+        219,
+        251
+      ],
+      "name": "percsmarket::events::MarginAccountOpened"
+    },
+    {
+      "discriminator": [
+        143,
+        99,
+        32,
+        191,
+        244,
+        41,
+        179,
+        215
+      ],
+      "name": "percsmarket::events::MarginDeposit"
+    },
+    {
+      "discriminator": [
+        239,
+        96,
+        71,
+        21,
+        25,
+        7,
+        83,
+        31
+      ],
+      "name": "percsmarket::events::MarginWithdrawal"
+    },
+    {
+      "discriminator": [
+        88,
+        184,
+        130,
+        231,
+        226,
+        84,
+        6,
+        58
+      ],
+      "name": "percsmarket::events::MarketCreated"
+    },
+    {
+      "discriminator": [
+        89,
+        67,
+        230,
+        95,
+        143,
+        106,
+        199,
+        202
+      ],
+      "name": "percsmarket::events::MarketResolved"
+    },
+    {
+      "discriminator": [
+        245,
+        28,
+        241,
+        123,
+        136,
+        138,
+        136,
+        108
+      ],
+      "name": "percsmarket::events::OutcomeDisputed"
+    },
+    {
+      "discriminator": [
+        100,
+        79,
+        89,
+        60,
+        234,
+        81,
+        68,
+        43
+      ],
+      "name": "percsmarket::events::OutcomeProposed"
+    },
+    {
+      "discriminator": [
+        36,
+        204,
+        252,
+        61,
+        185,
+        64,
+        105,
+        93
+      ],
+      "name": "percsmarket::events::ParlayCashedOut"
+    },
+    {
+      "discriminator": [
+        56,
+        158,
+        46,
+        185,
+        146,
+        91,
+        152,
+        111
+      ],
+      "name": "percsmarket::events::ParlayClaimed"
+    },
+    {
+      "discriminator": [
+        127,
+        212,
+        181,
+        134,
+        121,
+        180,
+        168,
+        43
+      ],
+      "name": "percsmarket::events::ParlayLegSettled"
+    },
+    {
+      "discriminator": [
+        201,
+        205,
+        131,
+        219,
+        13,
+        107,
+        101,
+        71
+      ],
+      "name": "percsmarket::events::ParlayPlaced"
+    },
+    {
+      "discriminator": [
+        238,
+        188,
+        213,
+        78,
+        134,
+        209,
+        178,
+        218
+      ],
+      "name": "percsmarket::events::PauseChanged"
+    },
+    {
+      "discriminator": [
+        98,
+        154,
+        68,
+        227,
+        24,
+        48,
+        26,
+        16
+      ],
+      "name": "percsmarket::events::Pledged"
+    },
+    {
+      "discriminator": [
+        157,
+        163,
+        227,
+        228,
+        13,
+        97,
+        138,
+        121
+      ],
+      "name": "percsmarket::events::PositionClosed"
+    },
+    {
+      "discriminator": [
+        2,
+        251,
+        140,
+        65,
+        176,
+        78,
+        250,
+        126
+      ],
+      "name": "percsmarket::events::PositionModified"
+    },
+    {
+      "discriminator": [
+        237,
+        175,
+        243,
+        230,
+        147,
+        117,
+        101,
+        121
+      ],
+      "name": "percsmarket::events::PositionOpened"
+    },
+    {
+      "discriminator": [
+        14,
+        29,
+        183,
+        71,
+        31,
+        165,
+        107,
+        38
+      ],
+      "name": "percsmarket::events::Redeemed"
+    },
+    {
+      "discriminator": [
+        24,
+        254,
+        218,
+        152,
+        253,
+        43,
+        18,
+        81
+      ],
+      "name": "percsmarket::events::Trade"
+    },
+    {
+      "discriminator": [
+        197,
+        108,
+        17,
+        51,
+        54,
+        144,
+        244,
+        248
+      ],
+      "name": "percsmarket::events::TwapUpdated"
+    },
+    {
+      "discriminator": [
+        47,
+        161,
+        100,
+        63,
+        48,
+        165,
+        121,
+        136
+      ],
+      "name": "percsmarket::events::Unpledged"
+    },
+    {
+      "discriminator": [
+        4,
+        248,
+        234,
+        163,
+        99,
+        238,
+        140,
+        45
+      ],
+      "name": "percsmarket::events::VaultDeposit"
+    },
+    {
+      "discriminator": [
+        133,
+        90,
+        194,
+        198,
+        170,
+        52,
+        90,
+        180
+      ],
+      "name": "percsmarket::events::VaultWithdraw"
+    }
+  ],
+  "errors": [
+    {
+      "code": 6000,
+      "name": "Paused",
+      "msg": "Protocol is paused"
+    },
+    {
+      "code": 6001,
+      "name": "Unauthorized",
+      "msg": "Unauthorized"
+    },
+    {
+      "code": 6002,
+      "name": "InvalidRiskParams",
+      "msg": "Invalid risk parameter configuration"
+    },
+    {
+      "code": 6003,
+      "name": "NotHuman",
+      "msg": "Wallet has no HumanPass"
+    },
+    {
+      "code": 6004,
+      "name": "TooManyOpenMarkets",
+      "msg": "Creator has too many open markets"
+    },
+    {
+      "code": 6005,
+      "name": "MarketNotTrading",
+      "msg": "Market is not trading"
+    },
+    {
+      "code": 6006,
+      "name": "PastCutoff",
+      "msg": "Market cutoff has passed"
+    },
+    {
+      "code": 6007,
+      "name": "PriceOutOfBand",
+      "msg": "Price is outside the permitted band"
+    },
+    {
+      "code": 6008,
+      "name": "InsufficientMargin",
+      "msg": "Insufficient margin"
+    },
+    {
+      "code": 6009,
+      "name": "ExceedsLeverageCap",
+      "msg": "Position exceeds leverage cap"
+    },
+    {
+      "code": 6010,
+      "name": "OiCapExceeded",
+      "msg": "Market open-interest cap exceeded"
+    },
+    {
+      "code": 6011,
+      "name": "SkewCapExceeded",
+      "msg": "Market skew cap exceeded"
+    },
+    {
+      "code": 6012,
+      "name": "AccountHealthy",
+      "msg": "Account is healthy"
+    },
+    {
+      "code": 6013,
+      "name": "NotOverLevered",
+      "msg": "Account is not over-levered"
+    },
+    {
+      "code": 6014,
+      "name": "CorrelatedLegs",
+      "msg": "Parlay contains correlated legs"
+    },
+    {
+      "code": 6015,
+      "name": "DuplicateLeg",
+      "msg": "Duplicate parlay leg"
+    },
+    {
+      "code": 6016,
+      "name": "TooManyLegs",
+      "msg": "Too many parlay legs"
+    },
+    {
+      "code": 6017,
+      "name": "TooFewLegs",
+      "msg": "Too few parlay legs"
+    },
+    {
+      "code": 6018,
+      "name": "PayoutCapExceeded",
+      "msg": "Payout cap exceeded"
+    },
+    {
+      "code": 6019,
+      "name": "ExposureCapExceeded",
+      "msg": "Vault exposure cap exceeded"
+    },
+    {
+      "code": 6020,
+      "name": "TicketPledged",
+      "msg": "Parlay ticket is pledged"
+    },
+    {
+      "code": 6021,
+      "name": "StaleOracle",
+      "msg": "Oracle update is stale"
+    },
+    {
+      "code": 6022,
+      "name": "OracleConfidence",
+      "msg": "Oracle confidence interval is too wide"
+    },
+    {
+      "code": 6023,
+      "name": "WrongFeed",
+      "msg": "Oracle feed does not match market"
+    },
+    {
+      "code": 6024,
+      "name": "WindowClosed",
+      "msg": "Resolution window is closed"
+    },
+    {
+      "code": 6025,
+      "name": "MathOverflow",
+      "msg": "Arithmetic overflow"
+    },
+    {
+      "code": 6026,
+      "name": "InvalidAttestation",
+      "msg": "Invalid attestation"
+    },
+    {
+      "code": 6027,
+      "name": "AttestationExpired",
+      "msg": "Attestation has expired"
+    },
+    {
+      "code": 6028,
+      "name": "ExpiryTooSoon",
+      "msg": "Expiry is too soon"
+    },
+    {
+      "code": 6029,
+      "name": "SeedTooSmall",
+      "msg": "Seed liquidity is below the minimum"
+    },
+    {
+      "code": 6030,
+      "name": "QuestionTooLong",
+      "msg": "Question URI is too long"
+    },
+    {
+      "code": 6031,
+      "name": "ZeroAmount",
+      "msg": "Amount must be greater than zero"
+    },
+    {
+      "code": 6032,
+      "name": "MarketNotResolved",
+      "msg": "Market is not resolved"
+    },
+    {
+      "code": 6033,
+      "name": "InvalidMarketStatus",
+      "msg": "Market cannot move to that status now"
+    },
+    {
+      "code": 6034,
+      "name": "WindowOpen",
+      "msg": "Window has not elapsed yet"
+    },
+    {
+      "code": 6035,
+      "name": "InvalidRemainingAccounts",
+      "msg": "Remaining accounts do not match the margin account"
+    },
+    {
+      "code": 6036,
+      "name": "NoPositionSlot",
+      "msg": "All position slots are in use"
+    },
+    {
+      "code": 6037,
+      "name": "NoPledgeSlot",
+      "msg": "All pledge slots are in use"
+    },
+    {
+      "code": 6038,
+      "name": "PledgeNotFound",
+      "msg": "Pledge not found"
+    },
+    {
+      "code": 6039,
+      "name": "UnknownPosition",
+      "msg": "Position is not part of this account"
+    },
+    {
+      "code": 6040,
+      "name": "OpenPositionsRemain",
+      "msg": "Account still has open positions"
+    },
+    {
+      "code": 6041,
+      "name": "WrongTarget",
+      "msg": "Target is not the largest position"
+    },
+    {
+      "code": 6042,
+      "name": "CooldownActive",
+      "msg": "Withdrawal cooldown has not passed"
+    },
+    {
+      "code": 6043,
+      "name": "InsufficientLiquidity",
+      "msg": "Insufficient vault liquidity"
+    },
+    {
+      "code": 6044,
+      "name": "TicketNotOpen",
+      "msg": "Ticket is not open"
+    },
+    {
+      "code": 6045,
+      "name": "TicketNotClaimable",
+      "msg": "Ticket cannot be claimed yet"
+    },
+    {
+      "code": 6046,
+      "name": "LegSettled",
+      "msg": "Leg already settled"
+    },
+    {
+      "code": 6047,
+      "name": "SlippageExceeded",
+      "msg": "Trade would return less than the minimum"
+    },
+    {
+      "code": 6048,
+      "name": "NotFeedMarket",
+      "msg": "Not a feed market"
+    },
+    {
+      "code": 6049,
+      "name": "NotCreatorMarket",
+      "msg": "Not a creator market"
+    }
+  ]
+}
