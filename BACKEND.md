@@ -232,14 +232,14 @@ cash_out_value = stake · (1 − parlay_edge) · Π (cur_i / entry_i) · (1 − 
 
 | Group | Instructions |
 |---|---|
-| Admin | `initialize_config`, `update_config`, `set_paused` |
+| Admin | `initialize_config`, `initialize_pools`, `update_config`, `set_paused` |
 | Identity | `register_human` |
 | Market | `create_market`, `add_liquidity`, `remove_liquidity`, `buy`, `sell`, `mint_set`, `redeem_set`, `update_twap` |
 | Resolution | `resolve_feed_market`, `propose_outcome`, `dispute_outcome`, `arbitrate`, `finalize_market`, `redeem` |
 | Vault | `vault_deposit`, `vault_request_withdraw`, `vault_withdraw` |
 | Margin | `open_margin_account`, `deposit`, `withdraw`, `pledge_tokens`, `unpledge_tokens`, `pledge_parlay`, `unpledge_parlay` |
-| Perps | `open_position`, `modify_position`, `close_position`, `accrue_borrow`, `deleverage`, `liquidate`, `settle_position` |
-| Parlay | `place_parlay`, `cash_out_parlay`, `settle_parlay_leg`, `claim_parlay` |
+| Perps | `open_position`, `modify_position`, `close_position`, `accrue_borrow`, `deleverage`, `liquidate`, `liquidate_pledge_tokens`, `cover_shortfall`, `settle_position` |
+| Parlay | `place_parlay`, `cash_out_parlay`, `settle_parlay_leg`, `claim_parlay`, `liquidate_pledge_parlay` |
 
 ### Events
 `MarketCreated`, `Trade`, `TwapUpdated`, `PositionOpened`, `PositionModified`, `PositionClosed`, `Deleveraged`, `Liquidated`, `Pledged`, `Unpledged`, `ParlayPlaced`, `ParlayLegSettled`, `ParlayCashedOut`, `ParlayClaimed`, `OutcomeProposed`, `OutcomeDisputed`, `MarketResolved`, `VaultDeposit`, `VaultWithdraw`.
@@ -330,7 +330,32 @@ tests/          integration (anchor/litesvm) + scenario tests
 
 - Service manifests and Bun entry points now exist for verifier, indexer, and keeper. API contracts are in `packages/sdk/src/contracts.ts`; the indexer migration is `services/indexer/migrations/001_initial.sql`.
 - The indexer decodes Anchor event logs against the generated IDL and persists events idempotently. Its first read models cover market/trade/mark, margin deposit, positions, pledges, parlays, resolutions, and vault flow data.
+- **Superseded by §18** for the program, keeper and indexer.
 - The verifier calls a configurable World ID verification URL and signs the documented canonical attestation. Validate the configured provider payload and match on-chain signature verification before production.
 - The keeper has durable job claiming, retries, health endpoint, and RPC/program configuration. Its generated-IDL instruction adapter is intentionally unfinished.
 - Anchor workspace, initial account layouts, risk defaults, protocol errors/events, and admin config initialization/update/pause instructions are scaffolded. Trading, collateral, resolution, identity, vault, and parlay instruction logic is not yet implemented; this repo is not deployable as a functioning market protocol.
 - `services/Dockerfile` provides generic Bun service images. Configure secrets, database, RPC, deployed program address, and include the generated matching IDL as part of deployment.
+
+## 18. Implementation decisions (2026-12-07)
+
+The program now implements every instruction in §12. Where the spec was silent or the code had to choose, this is what it does:
+
+- **Program id:** `AEYmDZPNY6BwtZVJenpfpf3ctjYTGTsviQWNFNLSZqVi` (keypair at `target/deploy/`, never committed). The earlier placeholder decoded to 30 bytes and could not compile.
+- **Token accounts:** program USDC lives in PDA token accounts owned by their state PDA: `["market_usdc", market]` (authority market), `["vault_usdc"]` (vault), `["insurance_usdc"]` (insurance), `["collateral_usdc"]` (config, shared by all margin accounts), `["escrow", margin, mint]` (margin, pledged tokens). YES/NO mints are `["yes"|"no", market]`. `initialize_pools` creates the vault, insurance fund and collateral account once.
+- **AMM reserves are virtual:** the pool tracks `r_yes`/`r_no`; tokens are only minted to traders and LPs. The market's USDC always equals outstanding complete sets + LP fees + bonds.
+- **AMM sell rounding (open question):** `x'` is the smaller root of the quadratic with the square root rounded **up**, so `x'` rounds down and `r_yes·r_no` never decreases; the fee is then taken from `x'` rounded up.
+- **LP fees** accrue to a per-share accumulator (`acc_fee_per_share`, 1e12 scale), so late LPs can't take earlier fees. The creator's seed LP is locked until resolution.
+- **Borrow index (open question):** `BORROW_SCALE = 1e12` = 100% of notional. Per second it grows by `rate_bps/10_000/3_600`, multiplied by `1 + |oi_yes − oi_no| / (oi_yes + oi_no)`, so the skewed book pays up to 2×.
+- **New params:** `skew_cap_bps` (30% of pool depth), `max_open_markets` (3), `min_trading_window` (1h), `insurance_cut_bps` (10% of a forfeited bond), `max_publish_lag` (60s), `max_conf_bps` (1%). `l_max_bps` is `u32` (100_000 = 10x overflowed `u16`).
+- **Debt:** a realized loss larger than the account's USDC becomes `MarginAccount.debt`, owed to the vault. Equity subtracts it; deposits, seized pledges and later gains repay it first.
+- **Liquidation (§7.4) is split** to fit account limits: `liquidate` closes the largest-MM position with the penalty; once positions are gone, `liquidate_pledge_tokens` sells (or redeems) a pledged token and `liquidate_pledge_parlay` force-cashes a pledged ticket; `cover_shortfall` moves any remaining debt from insurance to the vault.
+- **Deleverage grace:** the first `deleverage` call on an over-levered account stamps `over_levered_since`; the close happens on a call after `delever_grace`. Any successful IM check resets the stamp.
+- **Pledged tickets** must be unpledged (subject to an IM check) before a voluntary cash-out or claim.
+- **Parlay exposure** is added to every leg market at placement and released as each leg settles, including legs of tickets that were already cashed out. Tickets are never closed, so they remain as history.
+- **Attestation bytes:** `"{wallet}:0x{64 lowercase hex}:{valid_until}"`. The verifier zero-pads the nullifier, and `register_human` rebuilds the string from the 32-byte nullifier.
+- **Pyth:** `PriceUpdateV2` is decoded directly (owner = receiver program, discriminator, `Full` verification only), and the update's exponent must equal the market's.
+- **IDL:** `scripts/build-idl.sh` builds it with cargo alone and copies it to `packages/sdk/src/idl/` (`@percsmarket/sdk/idl`), which the indexer and keeper import.
+- **Keeper queue:** only queued jobs are unique per `(kind, target)`; finished jobs are deleted; failures re-queue with backoff, up to 8 attempts.
+
+Still open: `resolve_feed_market` in the keeper (posting a Pyth update from Hermes first), and LiteSVM scenario tests against the compiled program.
+
