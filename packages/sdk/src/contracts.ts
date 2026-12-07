@@ -42,4 +42,13 @@ export type VerifyRequest = {
   wallet: string;
 };
 
-export type VerifyResponse = { signature: string; message: string; valid_until: number };
+export type VerifyResponse = {
+  /** base64 ed25519 signature over `message`. */
+  signature: string;
+  /** UTF-8 `wallet:0x<64 hex>:valid_until`, the exact bytes register_human checks. */
+  message: string;
+  /** Canonical nullifier (0x + 64 lowercase hex); its bytes seed the HumanPass PDA. */
+  nullifier_hash: string;
+  valid_until: number;
+  verifier_pubkey: string;
+};
