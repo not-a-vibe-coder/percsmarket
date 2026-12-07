@@ -2,6 +2,34 @@
 
 Append a short note at the end of each session: what changed, what's half-done, what's next, open questions.
 
+## 2026-12-07 (evening) — program, SDK parity, keeper, tests
+
+**Changed**
+- **Program:** every §12 instruction is implemented (43 total), plus `initialize_pools`, `liquidate_pledge_tokens`, `liquidate_pledge_parlay` and `cover_shortfall`. Math lives in `programs/percsmarket/src/math/` with unit and property tests; cross-margin health is in `src/health.rs`. Decisions the spec left open are listed in BACKEND.md §18.
+- **Scaffold fixes:** the placeholder program ID decoded to 30 bytes (the crate never compiled); `l_max_bps: 100_000` overflowed `u16`; `idl-build` was missing `anchor-spl/idl-build`.
+- **Program ID:** now `AEYmDZPNY6BwtZVJenpfpf3ctjYTGTsviQWNFNLSZqVi`. The keypair is at `target/deploy/percsmarket-keypair.json` on Jack's machine (gitignored). Ask for it before deploying, or generate a new one and update `declare_id!`, `Anchor.toml`, `.env.example` and `packages/sdk/src/pda.ts`.
+- **SDK:** new `amm`, `haircut`, `margin` and `pda` modules, and parlay rounding now matches the program step by step. Parity: `programs/percsmarket/tests/parity.rs` writes 10k vectors and `packages/sdk/test/parity.test.ts` replays them. Both pass.
+- **IDL:** `bun run idl` (or `scripts/build-idl.sh`) builds it with cargo alone and copies it to `@percsmarket/sdk/idl`, which the indexer and keeper import.
+- **Verifier:** zero-pads the nullifier so its signed bytes match what `register_human` rebuilds.
+- **Indexer:**
+  - Decoded events had snake_case fields and object enums (`{ yes: {} }`), which broke every projection; they are now normalized.
+  - Proposals and disputes are tracked, and `finalize_market` jobs are scheduled.
+  - Migration `002` fixes the `unique(kind,target,status)` collision that would fail the second finished TWAP job.
+- **Keeper:** real adapters for `update_twap` (self-rescheduling), `accrue_borrow`, `finalize_market`, `settle_positions` and `settle_parlay_legs`. Finished jobs are deleted; failures re-queue with backoff up to 8 attempts. It needs `KEEPER_KEYPAIR` (a JSON keypair path).
+- **Tests:** `tests/` has the LiteSVM scenarios from §15. CI (`Backend` → `integration`) builds the program to SBF and runs them.
+
+**Half-done**
+- The keeper's `resolve_feed_market` must post a Pyth update (Hermes → receiver) before calling the instruction.
+- Nothing is deployed to devnet yet.
+
+**Next**
+- Deploy to devnet. The admin must run `initialize_config` and `initialize_pools`, then seed the vault with `vault_deposit`.
+- For a live demo, call `update_config` with short `tau_ramp`/`tau_cut`/windows (see `FAST` in `tests/src/harness.ts`) so decay and resolution happen in minutes.
+
+**Open questions**
+- Who holds the arbiter key?
+- Which USDC mint on devnet (a protocol-owned test mint or Circle's devnet USDC)?
+
 ## 2026-12-07 — backend foundations
 
 **Changed**
