@@ -18,6 +18,9 @@
     "start:verifier": "bun --filter @percsmarket/verifier start",
     "start:keeper": "bun --filter @percsmarket/keeper start",
     "test": "bun --filter @percsmarket/sdk test",
-    "check": "bun run test && bun run build"
+    "check": "bun run test && bun run build",
+    "test:program": "cargo test -p percsmarket",
+    "test:services": "bun --filter @percsmarket/verifier --filter @percsmarket/indexer test",
+    "idl": "sh scripts/build-idl.sh"
   }
 }

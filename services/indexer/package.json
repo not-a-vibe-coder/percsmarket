@@ -2,7 +2,19 @@
   "name": "@percsmarket/indexer",
   "private": true,
   "type": "module",
-  "scripts": { "dev": "bun --watch src/main.ts", "start": "bun src/main.ts" },
-  "dependencies": { "@coral-xyz/anchor": "^0.31.1", "@percsmarket/sdk": "workspace:*", "@solana/web3.js": "^1.99.0", "hono": "^4.9.0", "pg": "^8.16.3" },
-  "devDependencies": { "@types/pg": "^8.15.5" }
+  "scripts": {
+    "dev": "bun --watch src/main.ts",
+    "start": "bun src/main.ts",
+    "test": "bun test"
+  },
+  "dependencies": {
+    "@coral-xyz/anchor": "^0.31.1",
+    "@percsmarket/sdk": "workspace:*",
+    "@solana/web3.js": "^1.99.0",
+    "hono": "^4.9.0",
+    "pg": "^8.16.3"
+  },
+  "devDependencies": {
+    "@types/pg": "^8.15.5"
+  }
 }

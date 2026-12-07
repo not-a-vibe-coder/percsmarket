@@ -1,0 +1,37 @@
+name: Backend
+
+on:
+  push:
+    paths: ["programs/**", "services/**", "packages/sdk/**", "Cargo.toml", "Cargo.lock", "package.json", "bun.lock", ".github/workflows/backend.yml"]
+  pull_request:
+    paths: ["programs/**", "services/**", "packages/sdk/**", "Cargo.toml", "Cargo.lock", "package.json", "bun.lock", ".github/workflows/backend.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  program:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Program unit, property and SDK parity tests
+        run: cargo test -p percsmarket --locked
+
+  services:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: "1.4.2"
+      - run: bun install --frozen-lockfile
+      - name: SDK (incl. parity replay)
+        run: bun run test
+      - name: Verifier
+        run: bun test
+        working-directory: services/verifier
+      - name: Indexer
+        run: bun test
+        working-directory: services/indexer
