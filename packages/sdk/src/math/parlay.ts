@@ -51,16 +51,17 @@ export function validateLegs(
   return null;
 }
 
-/** potential_payout = stake·(1 − edge) / Π entry_i, capped. Void legs excluded by the caller. */
+/**
+ * potential_payout = stake·(1 − edge) / Π entry_i, capped. Void legs excluded by the caller.
+ * Each step floors, exactly like the on-chain version.
+ */
 export function potentialPayout(stake: bigint, entries: bigint[], p: Pick<ParlayParams, "parlayEdgeBps" | "maxPayoutPerTicket">): bigint {
-  let num = stake * (BPS - p.parlayEdgeBps);
-  let den = BPS;
+  let v = (stake * (BPS - p.parlayEdgeBps)) / BPS;
   for (const e of entries) {
     if (e <= 0n) throw new MathError("entry must be > 0");
-    num *= PRICE_SCALE;
-    den *= e;
+    v = (v * PRICE_SCALE) / e;
   }
-  return min(num / den, p.maxPayoutPerTicket);
+  return min(v, p.maxPayoutPerTicket);
 }
 
 /** Combined decimal odds 1 / Π entry_i, PRICE_SCALE units. Display only. */
@@ -82,17 +83,17 @@ export function combinedOdds(entries: bigint[]): bigint {
  * Capped at the ticket's potential payout so cash-out ≤ payout always holds.
  */
 export function cashOutValue(stake: bigint, legs: LegInput[], p: ParlayParams): bigint {
-  let num = stake * (BPS - p.parlayEdgeBps) * (BPS - p.cashoutSpreadBps);
-  let den = BPS * BPS;
+  let v = (stake * (BPS - p.parlayEdgeBps)) / BPS;
   const live: bigint[] = [];
   for (const l of legs) {
     if (l.state === "void") continue;
     if (l.state === "lost") return 0n;
-    num *= l.state === "won" ? PRICE_SCALE : sidePrice(l.side, l.mark);
-    den *= l.entry;
+    if (l.entry <= 0n) throw new MathError("entry must be > 0");
+    v = (v * (l.state === "won" ? PRICE_SCALE : sidePrice(l.side, l.mark))) / l.entry;
     live.push(l.entry);
   }
-  return min(num / den, potentialPayout(stake, live, p));
+  v = (v * (BPS - p.cashoutSpreadBps)) / BPS;
+  return min(v, potentialPayout(stake, live, p));
 }
 
 export function ticketOutcome(legs: Array<Pick<LegInput, "state">>): "open" | "dead" | "claimable" {
