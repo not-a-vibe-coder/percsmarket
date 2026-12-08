@@ -1,0 +1,24 @@
+{
+  "name": "@percsmarket/api",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "bun --watch src/main.ts",
+    "start": "bun src/main.ts",
+    "test": "bun test"
+  },
+  "dependencies": {
+    "@coral-xyz/anchor": "^0.31.1",
+    "@percsmarket/indexer": "workspace:*",
+    "@percsmarket/keeper": "workspace:*",
+    "@percsmarket/sdk": "workspace:*",
+    "@percsmarket/verifier": "workspace:*",
+    "@solana/spl-token": "^0.4.9",
+    "@solana/web3.js": "^1.99.0",
+    "hono": "^4.9.0",
+    "pg": "^8.16.3"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.3.0"
+  }
+}
