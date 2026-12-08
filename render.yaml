@@ -11,7 +11,7 @@ services:
   - type: web
     name: percsmarket-api
     runtime: docker
-    dockerfilePath: ./services/api/Dockerfile
+    dockerfilePath: ./Dockerfile
     dockerContext: .
     # the keeper loop must stay awake; free instances sleep after 15 idle minutes
     plan: starter
