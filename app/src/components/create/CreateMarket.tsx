@@ -7,10 +7,10 @@ import type { CmpName } from "@percsmarket/sdk/client";
 import { api } from "@/lib/api";
 import { useChain } from "@/lib/chain/ChainProvider";
 import { useHumanPass, useWalletBalances } from "@/lib/chain/hooks";
-import { ENV } from "@/lib/env";
 import { parseUsd, usd } from "@/lib/format";
 import { FEEDS } from "@/lib/markets";
 import { AmountInput, Blocked, Button, Empty, Panel, Skeleton, Tabs } from "@/components/app/ui";
+import { WorldIdVerify } from "./WorldIdVerify";
 
 type Kind = "feed" | "creator";
 const CMP_LABEL: Record<CmpName, string> = { gt: "above", gte: "at or above", lt: "below", lte: "at or below" };
@@ -105,10 +105,8 @@ export function CreateMarket() {
               <Skeleton className="h-12" />
             ) : pass.data ? (
               <p className="text-[14px] text-yes">✓ Verified human. {pass.data.openMarkets} open market{pass.data.openMarkets === 1 ? "" : "s"} on this pass.</p>
-            ) : ENV.worldAppId ? (
-              <Blocked>World ID verification is being connected. Check back shortly.</Blocked>
             ) : (
-              <Blocked>World ID isn&apos;t configured on this deployment yet, so new creator passes can&apos;t be issued. Trading, parlays and the vault all work without it.</Blocked>
+              <WorldIdVerify onVerified={pass.reload} />
             )}
           </Panel>
 
