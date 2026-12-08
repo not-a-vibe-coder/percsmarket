@@ -185,7 +185,7 @@ export function HowItWorks() {
           <div
             ref={numRef}
             aria-hidden
-            className="absolute text-center font-display leading-none font-bold text-transparent max-[819px]:!top-[calc(var(--k)*230px)] max-[819px]:!left-0 max-[819px]:!w-full max-[819px]:!text-[calc(var(--k)*210px)]"
+            className="absolute text-center font-display leading-none font-bold text-transparent max-[819px]:!top-[calc(var(--k)*175px)] max-[819px]:!left-0 max-[819px]:!w-full max-[819px]:!text-[calc(var(--k)*290px)]"
             style={{ left: f(470), top: f(200), width: f(500), fontSize: f(430), WebkitTextStroke: "1.6px rgba(255,255,255,.85)", ...swapStyle }}
           >
             {st.n}
