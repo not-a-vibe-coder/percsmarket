@@ -10,6 +10,7 @@ import {
   decayPhase,
   leverageCap,
   imFrac,
+  legEntryPrice,
   sell as ammSell,
   sidePrice,
   toNumber,
@@ -44,9 +45,11 @@ export function TradePanel({ m, initialSide = "yes" }: { m: MarketView; initialS
   const decay = { ...risk, tauRamp: m.tauRamp, tauCut: m.tauCut };
   const capScaled = leverageCap(tau, decay); // PRICE_SCALE-scaled multiplier
   const cap = toNumber(capScaled);
-  // the open spread is booked as an immediate loss, so the reachable leverage is a bit below the cap
-  const spread = Number(risk.openSpreadBps) / Number(BPS);
-  const effCap = Math.max(1, Math.floor(((cap / (1 + spread * cap)) * 0.99) * 10) / 10);
+  // entry = side mark + open spread (absolute, as open_position computes it); the spread is booked
+  // as an immediate loss of spread/entry per $ of notional, so reachable leverage sits a bit below the cap
+  const entryEst = legEntryPrice(side, m.mark, risk.openSpreadBps);
+  const lossFrac = Number(risk.openSpreadBps) / Number(BPS) / toNumber(entryEst);
+  const effCap = Math.max(1, Math.floor(((cap / (1 + lossFrac * cap)) * 0.99) * 10) / 10);
   const levShown = Math.min(lev, effCap);
   const phase = decayPhase(tau, decay);
 
@@ -71,7 +74,7 @@ export function TradePanel({ m, initialSide = "yes" }: { m: MarketView; initialS
         return { kind: "sell" as const, out: f.out, fee: f.fee };
       }
       const notional = (value * BigInt(Math.round(levShown * 100))) / 100n;
-      const entry = (sidePrice(side, m.mark) * (BPS + risk.openSpreadBps)) / BPS;
+      const entry = entryEst;
       const shares = (notional * PRICE_SCALE) / entry;
       const im = (notional * imFrac(tau, decay)) / PRICE_SCALE;
       const deposit = value > marginUsdc ? value - marginUsdc : 0n;
@@ -80,7 +83,7 @@ export function TradePanel({ m, initialSide = "yes" }: { m: MarketView; initialS
       return null;
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [value, mode, side, m.rYes, m.rNo, m.mark, m.feeBps, levShown, tau, marginUsdc]);
+  }, [value, mode, side, m.rYes, m.rNo, m.mark, m.feeBps, levShown, tau, marginUsdc, entryEst]);
 
   // ── blocked states, always spelled out ──
   let blocked: string | undefined;
