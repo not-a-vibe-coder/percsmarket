@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { confOk, feedIdHex, planFeedResolution, type Fetcher } from "../src/pyth";
+import { confOk, feedIdHex, planFeedResolution, planSponsored, readPriceUpdate, type Fetcher } from "../src/pyth";
 
 const FEED = "ef0d8b6fda2ceba41da15d4095d1da392a0d2f8ed0c6c7bc0f4cfac8c280b56d"; // SOL/USD
 const EXPIRY = 1_900_000_000;
@@ -67,5 +67,43 @@ describe("feed resolution plan", () => {
     expect(confOk({ price: -10_000n, conf: 100n }, 100)).toBe(true);
     expect(confOk({ price: 10_000n, conf: 101n }, 100)).toBe(false);
     expect(feedIdHex([0, 255, 16])).toBe("00ff10");
+  });
+});
+
+describe("sponsored price account", () => {
+  /** PriceUpdateV2 bytes: disc(8) authority(32) Full(1) feed(32) price conf expo publish_time … */
+  function account(o: { publishTime: number; price?: bigint; conf?: bigint; expo?: number; partial?: boolean; feed?: string }) {
+    const b = Buffer.alloc(8 + 32 + 2 + 32 + 8 + 8 + 4 + 8 + 8 + 8 + 8 + 8);
+    let p = 40;
+    if (o.partial) (b[p++] = 0), (b[p++] = 5);
+    else b[p++] = 1;
+    Buffer.from(o.feed ?? FEED, "hex").copy(b, p);
+    p += 32;
+    b.writeBigInt64LE(o.price ?? 310_00000000n, p);
+    b.writeBigUInt64LE(o.conf ?? 1_000_000n, p + 8);
+    b.writeInt32LE(o.expo ?? -8, p + 16);
+    b.writeBigInt64LE(BigInt(o.publishTime), p + 20);
+    return b;
+  }
+  const read = (o: Parameters<typeof account>[0]) => readPriceUpdate(account(o));
+
+  test("decodes the account the way the program does", () => {
+    expect(read({ publishTime: EXPIRY + 3 })).toEqual({ verified: true, feedId: FEED, price: 310_00000000n, conf: 1_000_000n, expo: -8, publishTime: EXPIRY + 3 });
+    expect(read({ publishTime: 1, partial: true })!.verified).toBe(false);
+  });
+
+  test("polls until the first refresh at/after expiry, then resolves", () => {
+    expect(planSponsored(market, RISK, EXPIRY + 2, read({ publishTime: EXPIRY - 4 }))).toEqual({ action: "poll", seconds: 2 });
+    expect(planSponsored(market, RISK, EXPIRY + 9, read({ publishTime: EXPIRY + 7 }))).toEqual({ action: "resolve" });
+  });
+
+  test("skips to Hermes/backstop when it can't be used", () => {
+    expect(planSponsored(market, RISK, EXPIRY + 5, null).action).toBe("skip");
+    expect(planSponsored(market, RISK, EXPIRY + 5, read({ publishTime: EXPIRY + 1, partial: true })).action).toBe("skip");
+    expect(planSponsored(market, RISK, EXPIRY + 5, read({ publishTime: EXPIRY + 1, feed: "11".repeat(32) })).action).toBe("skip");
+    expect(planSponsored(market, RISK, EXPIRY + 90, read({ publishTime: EXPIRY + 75 })).action).toBe("skip"); // past expiry + lag
+    expect(planSponsored(market, RISK, EXPIRY + 90, read({ publishTime: EXPIRY - 10 })).action).toBe("skip"); // stalled
+    expect(planSponsored(market, RISK, EXPIRY + 58, read({ publishTime: EXPIRY + 57, conf: 9_00000000n })).action).toBe("skip"); // wide, no time left
+    expect(planSponsored(market, RISK, EXPIRY + 5, read({ publishTime: EXPIRY + 3, conf: 9_00000000n })).action).toBe("poll"); // wide, wait for next
   });
 });
