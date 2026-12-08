@@ -32,6 +32,8 @@ interface ChainCtx {
   send: (ixs: TransactionInstruction[], label: string) => Promise<string>;
   toast: TxToast | null;
   dismissToast: () => void;
+  /** Show a non-transaction message (e.g. faucet results) in the same toast. */
+  notify: (label: string, phase: "done" | "error", message?: string) => void;
 }
 
 const Ctx = createContext<ChainCtx | null>(null);
@@ -109,7 +111,7 @@ export function ChainProvider({ children }: { children: React.ReactNode }) {
   );
 
   const value = useMemo<ChainCtx>(
-    () => ({ connection, client, owner: connected ? publicKey : null, risk, configLoaded, version, refresh, send, toast, dismissToast: () => setToast(null) }),
+    () => ({ connection, client, owner: connected ? publicKey : null, risk, configLoaded, version, refresh, send, toast, dismissToast: () => setToast(null), notify: (label, phase, message) => setToast({ id: Date.now(), label, phase, error: message }) }),
     [connection, client, connected, publicKey, risk, configLoaded, version, refresh, send, toast],
   );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
