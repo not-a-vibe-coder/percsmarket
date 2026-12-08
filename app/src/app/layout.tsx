@@ -30,7 +30,7 @@ export const metadata: Metadata = {
     locale: "en_US",
   },
   twitter: { card: "summary_large_image", title: SITE_TITLE, description: SITE_DESCRIPTION },
-  icons: { icon: "/icon.svg" },
+  icons: { icon: "/icon.svg", apple: { url: "/apple-icon", sizes: "180x180", type: "image/png" } },
 };
 
 export const viewport: Viewport = {
