@@ -9,6 +9,15 @@ import { Intro } from "@/components/landing/Intro";
 import { SiteNav } from "@/components/landing/SiteNav";
 import { SmoothScroll } from "@/components/providers/SmoothScroll";
 import { CoinStage } from "@/components/three/CoinStage";
+import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
+
+const JSON_LD = {
+  "@context": "https://schema.org",
+  "@graph": [
+    { "@type": "WebSite", "@id": `${SITE_URL}/#website`, url: `${SITE_URL}/`, name: SITE_NAME, description: SITE_DESCRIPTION, inLanguage: "en" },
+    { "@type": "Organization", "@id": `${SITE_URL}/#org`, url: `${SITE_URL}/`, name: SITE_NAME, logo: `${SITE_URL}/apple-icon` },
+  ],
+};
 
 export default function Home() {
   return (
@@ -17,6 +26,7 @@ export default function Home() {
       <CoinStage />
       <SiteNav />
       <main>
+        <h1 className="sr-only">Percsmarket: launch and trade leveraged prediction markets on Solana</h1>
         <Hero />
         <HowItWorks />
         <MarketsGrid />
@@ -25,6 +35,7 @@ export default function Home() {
         <Closing />
       </main>
       <Grain />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(JSON_LD).replace(/</g, "\\u003c") }} />
     </SmoothScroll>
   );
 }
