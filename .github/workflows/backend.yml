@@ -55,7 +55,7 @@ jobs:
           sh -c "$(curl -sSfL https://release.anza.xyz/stable/install)"
           echo "$HOME/.local/share/solana/install/active_release/bin" >> "$GITHUB_PATH"
       - name: Build program (SBF)
-        run: cargo build-sbf --manifest-path programs/percsmarket/Cargo.toml --sbf-out-dir target/deploy
+        run: cargo build-sbf --arch v0 --manifest-path programs/percsmarket/Cargo.toml --sbf-out-dir target/deploy
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: "1.4.2"
