@@ -213,6 +213,7 @@ cash_out_value = stake · (1 − parlay_edge) · Π (cur_i / entry_i) · (1 − 
 `resolve_feed_market(price_update)` is permissionless once `now ≥ expiry`:
 - the update's feed id matches the market, `expiry ≤ publish_time ≤ expiry + max_publish_lag`, and the confidence interval is within `max_conf_bps`;
 - the outcome is `cmp(price, strike)` → Yes/No; the market moves straight to `Resolved`.
+- if no valid update has resolved it by `expiry + propose_window` (feed outage, confidence too wide), anyone can call `finalize_market`: the market resolves `Invalid` and the creator bond is **returned**, since an oracle failure isn't the creator's fault. Without this, positions, parlays and collateral would stay locked.
 
 ### 11.2 Creator markets
 1. `propose_outcome`: only the creator, within `propose_window` after expiry → `Proposed`.
