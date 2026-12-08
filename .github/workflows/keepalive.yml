@@ -1,0 +1,29 @@
+name: keepalive
+
+# Pings the Render API every 10 minutes so it never sleeps.
+# The service also pings itself (services/api/src/keepalive.ts); this is the
+# outside backup that wakes it up if it ever does go idle.
+# Set the repo variable API_URL to change the target.
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Ping /health
+        env:
+          API_URL: ${{ vars.API_URL || 'https://percsmarket.onrender.com' }}
+        run: |
+          for i in 1 2 3; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 60 "$API_URL/health") || code=000
+            echo "attempt $i: $code"
+            [ "$code" = "200" ] && exit 0
+            sleep 20
+          done
+          exit 1
