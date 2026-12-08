@@ -29,7 +29,7 @@ const STEPS: Step[] = [
   { n: "04", head: ["Stack it.", "Cash out live."], cap: ["2–5 legs priced from", "current odds, any second."], icon: "ticket", ry: 720 },
 ];
 
-const STORM = 20;
+const STORM = 10;
 const HOUR = 3600n;
 
 /** Frame unit helpers: desktop 1440×900, phone 390×780, scaled to fit. */
@@ -175,7 +175,7 @@ export function HowItWorks() {
       ref={sectionRef}
       id="how"
       aria-label="How Percsmarket works"
-      className="relative h-[500vh] transition-[background-color] duration-700"
+      className="relative h-[300vh] transition-[background-color] duration-700"
       style={{ backgroundColor: "var(--flood, #5b3fd6)", ["--k" as string]: "1" }}
     >
       {/* back layer: behind the WebGL coin */}
