@@ -44,10 +44,14 @@ services:
         sync: false # PEM, multi-line
       - key: ATTESTATION_TTL_SECONDS
         value: "300"
-      - key: WORLD_ID_VERIFY_URL
-        sync: false
       - key: WORLD_APP_ID
-        sync: false
+        sync: false # app_… from developer.world.org
+      - key: WORLD_RP_ID
+        sync: false # rp_…
+      - key: WORLD_RP_SIGNING_KEY
+        sync: false # 32-byte hex RP signing key (secret)
+      - key: WORLD_ENV
+        value: staging # staging = World ID simulator; production = real World App
       - key: WORLD_ACTION
         value: percsmarket-creator
       - key: CORS_ORIGIN
