@@ -10,7 +10,7 @@ export function canonicalNullifier(value: string): string | null {
   return `0x${hex.padStart(64, "0")}`;
 }
 
-const app = new Hono();
+export const app = new Hono();
 app.use("/*", cors({ origin: Bun.env.CORS_ORIGIN?.split(",") ?? ["http://localhost:3000"], allowMethods:["GET","POST"], allowHeaders:["content-type"] }));
 app.get("/health", c => c.json({ok:true,service:"verifier"}));
 
