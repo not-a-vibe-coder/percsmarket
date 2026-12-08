@@ -29,15 +29,17 @@ describe.skipIf(!hasProgram)("leveraged positions", () => {
     }
   }
 
-  test("10x opens; anything above the cap is rejected", async () => {
+  test("near-10x opens (the entry spread counts against margin); anything above the cap is rejected", async () => {
     const { market } = await launch();
     const trader = env.user();
     await openMargin(env, trader, 100n * USDC);
     expect(openPosition(env, trader, market, "yes", 1_100n * USDC)).rejects.toThrow();
-    const pos = await openPosition(env, trader, market, "yes", 990n * USDC);
+    // exactly 10x fails: the 0.3% spread is an instant loss, leaving equity just under IM
+    expect(openPosition(env, trader, market, "yes", 1_000n * USDC)).rejects.toThrow(/ExceedsLeverageCap/);
+    const pos = await openPosition(env, trader, market, "yes", 930n * USDC);
     const p = env.fetch("perpPosition", pos);
     expect(big(p.entryPrice)).toBe(503_000n); // mark 0.5 + 0.3% spread
-    expect(big(env.fetch("market", market).oiYes)).toBe(990n * USDC);
+    expect(big(env.fetch("market", market).oiYes)).toBe(930n * USDC);
   });
 
   test("withdrawing below initial margin is blocked; closing realizes PnL", async () => {
@@ -64,9 +66,9 @@ describe.skipIf(!hasProgram)("leveraged positions", () => {
     const keeper = env.user(0n);
     // healthy now: deleverage refuses
     expect(deleverage(env, keeper, trader.publicKey, pos)).rejects.toThrow();
-    // halfway down the ramp IM is ~55%: over-levered but above MM
+    // 3% into the ramp: IM ≈ 12.7% (> equity ≈ 94.6 on ~895 notional) but MM ≈ 7.9%: over-levered, not liquidatable
     const risk = env.fetch("config", pda.config()).risk;
-    env.warp(expiry - env.now() - Number(risk.tauCut) - Number(risk.tauRamp) / 2);
+    env.warp(expiry - env.now() - Number(risk.tauCut) - Number(risk.tauRamp) + Math.floor(Number(risk.tauRamp) * 0.03));
     await deleverage(env, keeper, trader.publicKey, pos); // stamps the grace clock
     expect(env.exists(pos)).toBe(true);
     expect(deleverage(env, keeper, trader.publicKey, pos)).rejects.toThrow(); // still in grace
@@ -104,7 +106,7 @@ describe.skipIf(!hasProgram)("leveraged positions", () => {
     const { creator, market, expiry } = await launch();
     const trader = env.user();
     await openMargin(env, trader, 100n * USDC);
-    const pos = await openPosition(env, trader, market, "yes", 990n * USDC);
+    const pos = await openPosition(env, trader, market, "yes", 930n * USDC);
     const keeper = env.user(0n);
     const vaultBefore = env.tokenBalance(pda.vaultUsdc());
     const risk = env.fetch("config", pda.config()).risk;
