@@ -20,7 +20,7 @@ describe("indexer API", () => {
   test("migrations are applied once", async () => {
     expect(await migrate(pg, undefined, () => {})).toEqual([]);
     const r = await pg.query<{ name: string }>(`select name from schema_migrations order by name`);
-    expect(r.rows.map((x) => x.name)).toEqual(["001_initial.sql", "002_keeper_queue.sql", "003_questions.sql"]);
+    expect(r.rows.map((x) => x.name)).toEqual(["001_initial.sql", "002_keeper_queue.sql", "003_questions.sql", "004_faucet.sql"]);
   });
 
   test("POST /api/questions stores the body under its hash and is idempotent", async () => {
