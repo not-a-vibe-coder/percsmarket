@@ -18,7 +18,8 @@ export const DEFAULT_FAUCET: FaucetConfig = {
   usdcPerClaim: 1_000n * 1_000_000n,
   solPerClaim: BigInt(0.05 * LAMPORTS_PER_SOL),
   cooldownHours: 24,
-  maxClaimsPerIpPerDay: 5,
+  // mobile carriers put many phones behind one IP (CGNAT), so keep this generous
+  maxClaimsPerIpPerDay: 25,
 };
 
 export interface Dispenser {
