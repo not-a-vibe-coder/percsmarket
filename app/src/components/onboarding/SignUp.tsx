@@ -242,7 +242,7 @@ function Connected({ address, walletName, walletIcon, name, onDisconnect }: { ad
       </div>
 
       <Link
-        href="/"
+        href="/markets"
         className="flex h-[52px] items-center justify-center rounded-[14px] bg-ink text-[16px] font-semibold text-white transition-transform hover:scale-[1.01]"
       >
         Enter Percsmarket
