@@ -28,7 +28,7 @@ export function Aurora({ intensity = 0.55, className = "" }: { intensity?: numbe
         />
       ))}
       <style>{`
-        .aurora-blob{position:absolute;border-radius:50%;filter:blur(40px);mix-blend-mode:screen;will-change:transform;animation:aurora-a 28s ease-in-out infinite alternate}
+        .aurora-blob{position:absolute;border-radius:50%;mix-blend-mode:screen;will-change:transform;animation:aurora-a 28s ease-in-out infinite alternate}
         .aurora-b{animation-name:aurora-b}.aurora-c{animation-name:aurora-c}.aurora-d{animation-name:aurora-d}
         @keyframes aurora-a{0%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(14vw,8vh,0) scale(1.15)}100%{transform:translate3d(-6vw,16vh,0) scale(.92)}}
         @keyframes aurora-b{0%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(-18vw,12vh,0) scale(.9)}100%{transform:translate3d(-4vw,-6vh,0) scale(1.12)}}
