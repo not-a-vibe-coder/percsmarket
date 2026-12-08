@@ -37,7 +37,7 @@ export function CoinStage() {
 
     const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
     renderer.outputColorSpace = THREE.SRGBColorSpace;
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, mobile ? 1.75 : 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, mobile ? 1.25 : 1.5));
 
     const scene = new THREE.Scene();
     const pmrem = new THREE.PMREMGenerator(renderer);

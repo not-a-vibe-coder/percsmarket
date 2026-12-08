@@ -37,7 +37,7 @@ export function OrbScene({ variant, className = "", startSkin = 0 }: { variant: 
     const reduced = prefersReducedMotion();
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
     renderer.outputColorSpace = THREE.SRGBColorSpace;
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
     renderer.domElement.style.cssText = "display:block;width:100%;height:100%";
     host.appendChild(renderer.domElement);
 
