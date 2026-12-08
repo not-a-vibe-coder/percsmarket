@@ -20,7 +20,7 @@ export function timeLeft(seconds: number) {
   const m = Math.floor((seconds % 3_600) / 60);
   if (d) return `${d}d ${h}h`;
   if (h) return `${h}h ${m}m`;
-  if (m) return `${m}m ${seconds % 60}s`;
+  if (m) return seconds % 60 ? `${m}m ${seconds % 60}s` : `${m}m`;
   return `${seconds}s`;
 }
 
