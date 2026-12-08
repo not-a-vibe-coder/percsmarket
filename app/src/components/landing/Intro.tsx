@@ -24,8 +24,8 @@ const PATH: Array<[number, number, number]> = [
 ];
 const LAND_T = 1.12;
 const MORPH_START = 1.65;
-const STEP = 0.11;
-const EXIT_T = MORPH_START + LETTERS.length * STEP + 1.25;
+const STEP = 0.06;
+const EXIT_T = MORPH_START + LETTERS.length * STEP + 0.8;
 
 function catmull(p0: number, p1: number, p2: number, p3: number, t: number) {
   const t2 = t * t, t3 = t2 * t;
