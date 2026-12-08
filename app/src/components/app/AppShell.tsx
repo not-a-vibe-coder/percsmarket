@@ -83,6 +83,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               </span>
             )}
             {owner && usdc < 50_000_000n && <FaucetButton className="hidden sm:inline-flex" />}
+            {owner && usdc < 50_000_000n && <FaucetButton compact className="sm:hidden" />}
             <WalletButton />
             <button onClick={() => setMenu((m) => !m)} className="glass inline-flex size-10 cursor-pointer items-center justify-center rounded-full min-[960px]:hidden" aria-label="Menu" aria-expanded={menu}>
               <svg width="18" height="18" viewBox="0 0 18 18" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden>
