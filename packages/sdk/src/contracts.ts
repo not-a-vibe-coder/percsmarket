@@ -34,12 +34,20 @@ export type IndexedEvent<T = Record<string, unknown>> = {
   data: T;
 };
 
+/** POST /verifier/verify: the IDKit (World ID 4.0) result, bound to `wallet` via its signal. */
 export type VerifyRequest = {
-  proof: unknown;
-  merkle_root: string;
-  nullifier_hash: string;
-  verification_level: string;
   wallet: string;
+  /** IDKitResult from @worldcoin/idkit, forwarded unchanged. */
+  result: unknown;
+};
+
+/** POST /verifier/rp-context: the signed RP context IDKit needs before it opens. */
+export type RpContextResponse = {
+  rp_id: string;
+  nonce: string;
+  created_at: number;
+  expires_at: number;
+  signature: string;
 };
 
 export type VerifyResponse = {
