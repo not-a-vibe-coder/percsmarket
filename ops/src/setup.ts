@@ -9,12 +9,12 @@
  *   bun run setup:devnet -- --demo
  */
 import { BN } from "@coral-xyz/anchor";
-import { createMint, getOrCreateAssociatedTokenAccount, mintTo } from "@solana/spl-token";
+import { AuthorityType, createMint, getMint, getOrCreateAssociatedTokenAccount, mintTo, setAuthority } from "@solana/spl-token";
 import { PublicKey } from "@solana/web3.js";
 import { pda } from "@percsmarket/sdk/pda";
 import { existsSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { context, writeRecord } from "./env";
+import { context, loadKeypair, writeRecord } from "./env";
 
 const USDC = 1_000_000n;
 const demo = Bun.argv.includes("--demo");
@@ -74,21 +74,40 @@ if (demo) {
   log("demo risk params set (30 min decay ramp, 5 min cutoff, 30/10 min propose/dispute)");
 }
 
-// 4. vault liquidity
+// 4. vault liquidity (minted by whoever holds the mint authority: deployer before step 5, faucet after)
+const mintAuthority = async () => {
+  const a = (await getMint(connection, usdcMint)).mintAuthority;
+  const f = join(ctx.keyDir, "devnet-faucet.json");
+  return a && !a.equals(deployer.publicKey) && existsSync(f) ? loadKeypair(f) : deployer;
+};
 const assets = BigInt((await connection.getTokenAccountBalance(pda.vaultUsdc())).value.amount);
 if (assets < vaultSeed) {
   const need = vaultSeed - assets;
   const ata = await getOrCreateAssociatedTokenAccount(connection, deployer, usdcMint, deployer.publicKey);
-  await mintTo(connection, deployer, usdcMint, ata.address, deployer, need);
+  await mintTo(connection, deployer, usdcMint, ata.address, await mintAuthority(), need);
   await ctx.send(client.vaultDeposit(deployer.publicKey, need));
   log(`seeded the vault with ${need / USDC} USDC`);
 } else log(`vault already holds ${assets / USDC} USDC`);
 
-// 5. record + env
+// 5. hand USDC minting to the faucet wallet so the hosted service never needs the deployer key
+const faucetPath = join(ctx.keyDir, "devnet-faucet.json");
+let faucetAddress: string | undefined;
+if (existsSync(faucetPath)) {
+  const faucet = loadKeypair(faucetPath);
+  faucetAddress = faucet.publicKey.toBase58();
+  const mintInfo = await getMint(connection, usdcMint);
+  if (mintInfo.mintAuthority?.equals(deployer.publicKey)) {
+    await setAuthority(connection, deployer, usdcMint, deployer, AuthorityType.MintTokens, faucet.publicKey);
+    log(`USDC mint authority → faucet ${faucetAddress}`);
+  } else log(`USDC mint authority is ${mintInfo.mintAuthority?.toBase58()}`);
+}
+
+// 6. record + env
 record.usdcMint = usdcMint.toBase58();
 record.admin = deployer.publicKey.toBase58();
 record.arbiter = arbiter.toBase58();
 record.verifier = verifier.publicKey.toBase58();
+if (faucetAddress) (record as any).faucet = faucetAddress;
 record.params = demo ? "demo" : (record.params ?? "default");
 writeRecord(record);
 
