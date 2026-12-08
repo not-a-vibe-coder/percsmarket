@@ -19,8 +19,8 @@ export interface OrderReceipt {
 export interface OrderTicketProps {
   /** "YES" / "NO" / "PARLAY" … */
   code: string;
-  /** 0–100, shown on the chip. */
-  percent: number;
+  /** 0–100, shown on the chip; omit to hide. */
+  percent?: number;
   tint: string;
   /** Total in dollars (display only). */
   total: number;
@@ -158,7 +158,7 @@ export function OrderTicket({ code, percent, tint, total, note, noteTone = "good
                 <span className="cdc-chip" ref={chipRef} style={{ background: `linear-gradient(135deg, ${tint}, color-mix(in srgb, ${tint} 55%, #000))` }}>
                   <span className="cdc-cline">
                     <span className="cdc-cc">{code}</span>
-                    <span className="cdc-cp">{Math.round(percent)}%</span>
+                    {percent !== undefined && <span className="cdc-cp">{Math.round(percent)}%</span>}
                   </span>
                 </span>
               </span>

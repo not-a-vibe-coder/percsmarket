@@ -125,7 +125,7 @@ export function ParlayBuilder() {
             <div className="mt-4">
               <OrderTicket
                 code="PARLAY"
-                percent={toNumber(prob) * 100}
+                percent={legs.length ? toNumber(prob) * 100 : undefined}
                 tint="#ec4899"
                 total={toNumber(stakeValue ?? 0n, USDC_UNIT)}
                 note={legs.length ? `Pays ${usd(payout)} · ${toNumber(odds).toFixed(2)}x` : "Add legs to see the payout"}
