@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
-import { jetbrainsMono, spaceGrotesk } from "./fonts";
+import { bricolage, jetbrainsMono } from "./fonts";
 
 export const metadata: Metadata = {
   title: "Percsmarket — Every belief is capital",
@@ -18,7 +18,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${spaceGrotesk.variable} ${jetbrainsMono.variable}`}>
+    <html lang="en" className={`${bricolage.variable} ${jetbrainsMono.variable}`}>
       <body>{children}</body>
     </html>
   );

@@ -100,7 +100,7 @@ export function Hero() {
     // fit each word: widest allowed is the visible frame width
     const visible = mobile ? Math.min(FRAME_W, W / unit) * 0.92 : 1330;
     const ctx = document.createElement("canvas").getContext("2d")!;
-    const family = getComputedStyle(document.documentElement).getPropertyValue("--font-space-grotesk") || "sans-serif";
+    const family = getComputedStyle(document.documentElement).getPropertyValue("--font-bricolage") || "sans-serif";
     ctx.font = `700 100px ${family}`;
     CATEGORIES.forEach((c, i) => {
       const el = wordRefs.current[i];

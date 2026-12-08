@@ -21,7 +21,7 @@ function fontFamily(varName: string, fallback: string) {
 
 export async function ensureCoinFonts() {
   if (typeof document === "undefined") return;
-  const display = fontFamily("--font-space-grotesk", "Space Grotesk");
+  const display = fontFamily("--font-bricolage", "Bricolage Grotesque");
   const mono = fontFamily("--font-jetbrains-mono", "JetBrains Mono");
   await Promise.allSettled([
     document.fonts.load(`700 100px ${display}`),
@@ -34,7 +34,7 @@ export function drawCoinFace(spec: CoinFaceSpec, size = 1024): HTMLCanvasElement
   c.width = c.height = size;
   const g = c.getContext("2d")!;
   const r = size / 2;
-  const display = fontFamily("--font-space-grotesk", "Space Grotesk");
+  const display = fontFamily("--font-bricolage", "Bricolage Grotesque");
   const mono = fontFamily("--font-jetbrains-mono", "JetBrains Mono");
   const isYes = spec.side === "YES";
 

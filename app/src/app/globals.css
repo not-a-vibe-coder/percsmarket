@@ -16,9 +16,9 @@
   --color-yes: #4ade80;
   --color-no: #fb7185;
 
-  --font-display: var(--font-space-grotesk), "Space Grotesk", system-ui, sans-serif;
+  --font-display: var(--font-bricolage), "Bricolage Grotesque", system-ui, sans-serif;
   --font-mono: var(--font-jetbrains-mono), "JetBrains Mono", ui-monospace, monospace;
-  --font-sans: var(--font-space-grotesk), "Space Grotesk", system-ui, sans-serif;
+  --font-sans: var(--font-bricolage), "Bricolage Grotesque", system-ui, sans-serif;
 
   --ease-glide: cubic-bezier(0.25, 0.75, 0.2, 1);
   --ease-out-soft: cubic-bezier(0.22, 0.8, 0.3, 1);
