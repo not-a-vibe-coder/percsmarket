@@ -5,8 +5,8 @@
 import { AnchorProvider, Program, Wallet, type Idl } from "@coral-xyz/anchor";
 import { getAssociatedTokenAddressSync, TOKEN_PROGRAM_ID } from "@solana/spl-token";
 import { Connection, Keypair, PublicKey } from "@solana/web3.js";
-import { PythSolanaReceiver } from "@pythnetwork/pyth-solana-receiver";
-import { feedIdHex, planFeedResolution } from "./pyth";
+import { PythSolanaReceiver, getPriceFeedAccountForProgram } from "@pythnetwork/pyth-solana-receiver";
+import { PYTH_API_KEY, feedIdHex, planFeedResolution, planSponsored, readPriceUpdate } from "./pyth";
 import { pda } from "@percsmarket/sdk/pda";
 import type { Pool } from "pg";
 
@@ -79,10 +79,11 @@ async function chainNow(k: Keeper) {
 }
 
 /**
- * Post Pyth's update at expiry (fully verified through Wormhole) and resolve in
- * the same bundle; the update and VAA accounts are closed afterwards for rent.
- * If no acceptable update exists, wait out the propose window and finalize
- * the market Invalid (BACKEND.md §11.1 backstop).
+ * Resolve a feed market (BACKEND.md §11.1), cheapest source first:
+ *  1. Pyth's sponsored PriceUpdateV2 account for the feed (free, no API key):
+ *     wait for its first refresh at/after expiry and resolve against it;
+ *  2. Hermes (needs PYTH_API_KEY): post the update at expiry, fully verified;
+ *  3. otherwise finalize Invalid once the propose window has passed (§11.1 backstop).
  */
 async function resolveFeedMarket(k: Keeper, market: PublicKey) {
   const { m, resolve } = await resolveAccounts(k, market);
@@ -92,11 +93,43 @@ async function resolveFeedMarket(k: Keeper, market: PublicKey) {
   const config = await acct(k).config.fetch(pda.config());
   const risk = { maxPublishLag: Number(config.risk.maxPublishLag), maxConfBps: Number(config.risk.maxConfBps) };
   const expiry = Number(m.expiry);
-  const now = await chainNow(k);
-  const plan = await planFeedResolution({ feedId: feedIdHex(feed.feedId), expo: feed.expo, expiry }, risk, now);
+  const target = { feedId: feedIdHex(feed.feedId), expo: feed.expo as number, expiry };
+  const connection = k.program.provider.connection;
+  const resolveWith = (priceUpdate: PublicKey) => methods(k).resolveFeedMarket().accountsPartial({ config: pda.config(), resolve, priceUpdate });
 
+  let now = await chainNow(k);
+  if (now < expiry) {
+    if (expiry - now > 20) throw new Reschedule(expiry - now);
+    await Bun.sleep((expiry - now) * 1000);
+  }
+
+  // 1. sponsored account
+  const sponsored = getPriceFeedAccountForProgram(0, target.feedId);
+  for (;;) {
+    const info = await connection.getAccountInfo(sponsored, "confirmed");
+    now = await chainNow(k);
+    const plan = planSponsored(target, risk, now, info ? readPriceUpdate(info.data) : null);
+    if (plan.action === "poll") {
+      await Bun.sleep(plan.seconds * 1000);
+      continue;
+    }
+    if (plan.action === "resolve") {
+      try {
+        await resolveWith(sponsored).rpc();
+        console.log(`resolved feed market ${market.toBase58()} from sponsored account ${sponsored.toBase58()}`);
+        return;
+      } catch (e) {
+        console.warn(`sponsored resolution of ${market.toBase58()} failed: ${(e as Error).message}`);
+      }
+    } else console.warn(`feed market ${market.toBase58()}: ${plan.reason}`);
+    break;
+  }
+
+  // 2. Hermes (paid API key)
+  const plan = PYTH_API_KEY ? await planFeedResolution(target, risk, now) : ({ action: "fallback", reason: "no PYTH_API_KEY for Hermes" } as const);
   if (plan.action === "wait") throw new Reschedule(plan.seconds);
   if (plan.action === "fallback") {
+    // 3. backstop: Invalid after the propose window
     const after = expiry + Number(config.risk.proposeWindow);
     console.warn(`feed market ${market.toBase58()}: ${plan.reason}; finalizing Invalid after ${new Date(after * 1000).toISOString()}`);
     if (now <= after) throw new Reschedule(after - now + 5);
@@ -104,18 +137,11 @@ async function resolveFeedMarket(k: Keeper, market: PublicKey) {
     return;
   }
 
-  const connection = k.program.provider.connection;
   const receiver = new PythSolanaReceiver({ connection, wallet: (k.program.provider as AnchorProvider).wallet as any });
   const builder = receiver.newTransactionBuilder({ closeUpdateAccounts: true });
   await builder.addPostPriceUpdates([plan.update.data]);
   await builder.addPriceConsumerInstructions(async (getPriceUpdateAccount) => [
-    {
-      instruction: await methods(k)
-        .resolveFeedMarket()
-        .accountsPartial({ config: pda.config(), resolve, priceUpdate: getPriceUpdateAccount(`0x${plan.update.feedId}`) })
-        .instruction(),
-      signers: [],
-    },
+    { instruction: await resolveWith(getPriceUpdateAccount(`0x${plan.update.feedId}`)).instruction(), signers: [] },
   ]);
   const txs = await builder.buildVersionedTransactions({ computeUnitPriceMicroLamports: 50_000, tightComputeBudget: true });
   // in order: init + write + verify the VAA, post the update, resolve, close accounts
@@ -125,7 +151,7 @@ async function resolveFeedMarket(k: Keeper, market: PublicKey) {
     const res = await connection.confirmTransaction(sig, "confirmed");
     if (res.value.err) throw new Error(`feed resolution tx ${sig} failed: ${JSON.stringify(res.value.err)}`);
   }
-  console.log(`resolved feed market ${market.toBase58()} at price ${plan.update.price}e${plan.update.expo} (published ${plan.update.publishTime})`);
+  console.log(`resolved feed market ${market.toBase58()} via Hermes at ${plan.update.price}e${plan.update.expo} (published ${plan.update.publishTime})`);
 }
 
 async function settlePositions(k: Keeper, market: PublicKey) {
