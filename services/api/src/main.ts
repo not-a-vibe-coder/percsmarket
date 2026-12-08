@@ -9,7 +9,6 @@
  *   /verifier/verify        World ID proof → Ed25519 attestation
  */
 import { Hono } from "hono";
-import { cors } from "hono/cors";
 import { Connection, PublicKey } from "@solana/web3.js";
 import { db } from "@percsmarket/indexer/src/db";
 import { config as indexerConfig } from "@percsmarket/indexer/src/config";
@@ -18,17 +17,20 @@ import { ingestEvent } from "@percsmarket/indexer/src/events";
 import { migrate } from "@percsmarket/indexer/src/migrate";
 import { app as verifierApp } from "@percsmarket/verifier/src/main";
 import { keypairFromEnv, startKeeper, type KeeperHandle } from "@percsmarket/keeper/src/runner";
+import { cors } from "hono/cors";
+import { originMatcher, parseOrigins } from "@percsmarket/sdk/cors";
 import { faucetRoutes, solanaDispenser } from "./faucet";
+import { startKeepAlive } from "./keepalive";
 
 const env = (k: string) => Bun.env[k]?.trim() || undefined;
 const rpcUrl = env("SOLANA_RPC_URL") ?? "https://api.devnet.solana.com";
-const corsOrigins = env("CORS_ORIGIN")?.split(",").map((s) => s.trim()) ?? ["http://localhost:3000"];
+const corsOrigins = parseOrigins(env("CORS_ORIGIN"));
 const connection = new Connection(rpcUrl, "confirmed");
 
 await migrate(db);
 
 const app = new Hono();
-app.use("/api/*", cors({ origin: corsOrigins }));
+app.use("/api/*", cors({ origin: originMatcher(corsOrigins) }));
 
 // faucet (only when its key and the USDC mint are configured)
 const faucetKey = env("FAUCET_KEYPAIR");
@@ -72,10 +74,12 @@ app.route(
 
 const port = Number(env("PORT") ?? 8787);
 const server = Bun.serve({ port, fetch: app.fetch });
+const keepAlive = startKeepAlive(env("KEEPALIVE_URL") ?? env("RENDER_EXTERNAL_URL"));
 console.info(`percsmarket api on :${server.port} (program ${indexerConfig.programId}, rpc ${new URL(rpcUrl).host})`);
 
 const stop = () => {
   keeper?.stop();
+  keepAlive?.stop();
   server.stop();
   void db.end();
 };
