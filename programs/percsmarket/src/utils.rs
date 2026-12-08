@@ -71,25 +71,24 @@ pub fn update_twap(market: &mut Market, twap: &mut MarketTwap, risk: &RiskParams
     if dt <= 0 {
         return Ok(false);
     }
-    twap.cumulative = tmath::accumulate(twap.cumulative, twap.last_spot, dt)?;
-    let cursor = twap.cursor as usize;
-    twap.points[cursor] = TwapPoint { ts: now, cumulative_price: twap.cumulative };
-    twap.cursor = ((cursor + 1) % TWAP_POINTS) as u8;
-    twap.len = (twap.len as usize + 1).min(TWAP_POINTS) as u8;
-    twap.last_update = now;
-
-    // oldest point still inside the window, else the oldest we have
+    // Base point: the newest stored point at or before the window start, else the
+    // oldest one we have, else the pre-update state (the market's first update).
     let cutoff = now - risk.twap_window;
-    let mut then = TwapPoint { ts: now, cumulative_price: twap.cumulative };
-    for i in 0..twap.len as usize {
+    let cursor = twap.cursor as usize;
+    let mut then = TwapPoint { ts: twap.last_update, cumulative_price: twap.cumulative };
+    for i in 1..=twap.len as usize {
         let p = twap.points[(cursor + TWAP_POINTS - i) % TWAP_POINTS];
-        if p.ts < now {
-            then = p;
-        }
+        then = p;
         if p.ts <= cutoff {
             break;
         }
     }
+
+    twap.cumulative = tmath::accumulate(twap.cumulative, twap.last_spot, dt)?;
+    twap.points[cursor] = TwapPoint { ts: now, cumulative_price: twap.cumulative };
+    twap.cursor = ((cursor + 1) % TWAP_POINTS) as u8;
+    twap.len = (twap.len as usize + 1).min(TWAP_POINTS) as u8;
+    twap.last_update = now;
     if let Some(avg) = tmath::twap(then.cumulative_price, then.ts, twap.cumulative, now)? {
         let mark = tmath::clamp_mark(avg, twap.last_mark, risk.max_dev_bps)?;
         twap.last_mark = mark;
