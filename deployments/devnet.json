@@ -1,0 +1,11 @@
+{
+  "cluster": "devnet",
+  "programId": "AEYmDZPNY6BwtZVJenpfpf3ctjYTGTsviQWNFNLSZqVi",
+  "usdcMint": "F22bM75zDvdiLHBmxsvME1z4ZU88mkcgVJZBxUpEFAyV",
+  "admin": "FTfhfgAqNGNYbTLgtmiQn2Kp6xCY8GM3pJ4Zh2gbPFfD",
+  "arbiter": "FTfhfgAqNGNYbTLgtmiQn2Kp6xCY8GM3pJ4Zh2gbPFfD",
+  "verifier": "FPFADU2kh1x5PW4pTprK4UV4tbsLg56y1EP8QpAPY7fu",
+  "faucet": "CUqAtLW4GqgwF3CFt5ctn1nP5DLc9gG7ik4EfVHZz3R6",
+  "params": "demo",
+  "updatedAt": "2026-12-08T10:52:33.877Z"
+}
