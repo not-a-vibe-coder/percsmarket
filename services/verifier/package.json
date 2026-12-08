@@ -9,6 +9,8 @@
   },
   "dependencies": {
     "@percsmarket/sdk": "workspace:*",
+    "@solana/web3.js": "^1.99.0",
+    "@worldcoin/idkit-core": "^4.6.0",
     "hono": "^4.9.0"
   }
 }
