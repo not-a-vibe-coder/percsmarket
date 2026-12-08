@@ -96,7 +96,8 @@ export function VaultView() {
             </Panel>
           </div>
 
-          <aside className="glass rounded-[26px] p-5 lg:sticky lg:top-24 lg:self-start">
+          <aside className="lg:sticky lg:top-24 lg:self-start">
+          <div className="glass rounded-[26px] p-5">
             <Tabs value={tab} onChange={(v) => (setTab(v), setAmount(""))} items={[{ id: "deposit", label: "Deposit" }, { id: "withdraw", label: "Withdraw" }]} />
             {tab === "withdraw" && s.lpShares > 0n && !ready && (
               <div className="mt-4 rounded-2xl bg-black/25 p-4 text-[14px]">
@@ -139,6 +140,7 @@ export function VaultView() {
             >
               {tab === "deposit" ? "Deposit" : ready ? "Withdraw" : "Withdraw (after cooldown)"}
             </Button>
+          </div>
           </aside>
         </div>
       )}

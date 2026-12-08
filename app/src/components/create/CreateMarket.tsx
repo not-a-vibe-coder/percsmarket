@@ -50,6 +50,7 @@ export function CreateMarket() {
   const question: QuestionMeta = useMemo(() => {
     if (kind === "feed") {
       const when = new Date(expiryTs * 1000).toLocaleString("en-US", { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit", timeZoneName: "short" });
+      if (!(strikeNum > 0)) return { title: "", category: "crypto" };
       return { title: `Will ${f.symbol} be ${CMP_LABEL[cmp]} $${strikeNum.toLocaleString("en-US")} at ${when}?`, category: "crypto", resolutionSource: `Pyth ${f.symbol} price feed` };
     }
     return { title: title.trim(), category, ...(description.trim() && { description: description.trim() }), ...(source.trim() && { resolutionSource: source.trim() }) };
@@ -161,12 +162,13 @@ export function CreateMarket() {
             )}
             <label className="mt-4 block text-[12px] text-white/60">
               Expiry
-              <input type="datetime-local" value={expiry} onChange={(e) => setExpiry(e.target.value)} className="mt-1.5 w-full rounded-2xl border border-white/12 bg-black/30 px-4 py-3 text-[15px] text-white [color-scheme:dark] sm:w-auto" />
+              <input type="datetime-local" value={expiry} onChange={(e) => setExpiry(e.target.value)} className="mt-1.5 w-full rounded-2xl border border-white/12 bg-black/30 px-4 py-3 text-[15px] text-white [color-scheme:dark] sm:block sm:w-auto" />
             </label>
           </Panel>
         </div>
 
-        <aside className="glass space-y-4 rounded-[26px] p-5 lg:sticky lg:top-24 lg:self-start">
+        <aside className="lg:sticky lg:top-24 lg:self-start">
+          <div className="glass space-y-4 rounded-[26px] p-5">
           <AmountInput label="Seed liquidity" value={seed} onChange={setSeed} hint={<span className="num">min {usd(risk.minSeedLiquidity, 0)}</span>} />
           <div className="num space-y-1.5 rounded-2xl bg-black/25 p-4 text-[13px] text-white/65">
             <div className="flex justify-between"><span>Seed (you own the LP)</span><span>{usd(seedValue ?? 0n)}</span></div>
@@ -179,6 +181,7 @@ export function CreateMarket() {
           <Button className="w-full" disabled={!!blocked} busy={busy} onClick={submit}>
             Launch market
           </Button>
+          </div>
         </aside>
       </div>
     </div>
