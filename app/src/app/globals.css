@@ -56,9 +56,14 @@ body {
   letter-spacing: -0.01em;
 }
 
-/* Glass panel (CLAUDE.md §5). */
+/* Glass panel (CLAUDE.md §5). Its default position sits in a layer so
+   absolute/sticky/fixed utilities on a glass element still win. */
+@layer components {
+  .glass {
+    position: relative;
+  }
+}
 .glass {
-  position: relative;
   background: rgba(255, 255, 255, 0.06);
   -webkit-backdrop-filter: blur(12px) saturate(140%);
   backdrop-filter: blur(12px) saturate(140%);
