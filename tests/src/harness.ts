@@ -6,6 +6,7 @@
 import { AnchorProvider, BN, Program, Wallet, type Idl } from "@coral-xyz/anchor";
 import { ACCOUNT_SIZE, AccountLayout, MINT_SIZE, MintLayout, TOKEN_PROGRAM_ID, getAssociatedTokenAddressSync, ASSOCIATED_TOKEN_PROGRAM_ID } from "@solana/spl-token";
 import { Clock, FailedTransactionMetadata, LiteSVM } from "litesvm";
+import { address as kitAddress, getTransactionDecoder, lamports as kitLamports } from "@solana/kit";
 import { Connection, Ed25519Program, Keypair, PublicKey, SYSVAR_INSTRUCTIONS_PUBKEY, SystemProgram, Transaction, type TransactionInstruction } from "@solana/web3.js";
 import idl from "@percsmarket/sdk/idl";
 import { pda } from "@percsmarket/sdk/pda";
@@ -16,6 +17,8 @@ export const SO_PATH = new URL("../../target/deploy/percsmarket.so", import.meta
 export const hasProgram = existsSync(SO_PATH);
 export const USDC = 1_000_000n;
 export const PYTH_RECEIVER = new PublicKey("rec5EKMGg6MxZYaMdyBfgwp4d5rB9T1VQH5pJv5LtFJ");
+
+const addr = (k: PublicKey) => kitAddress(k.toBase58());
 
 export class Env {
   svm: LiteSVM;
@@ -30,15 +33,15 @@ export class Env {
   constructor() {
     this.svm = new LiteSVM();
     const id = new PublicKey((idl as Idl).address);
-    this.svm.addProgramFromFile(id, SO_PATH);
+    this.svm.addProgramFromFile(addr(id), SO_PATH);
     // the Anchor client is only used to encode instructions and decode accounts
     const provider = new AnchorProvider(new Connection("http://127.0.0.1:1"), new Wallet(this.admin), {});
     this.program = new Program(idl as Idl, provider);
     this.client = new PercsmarketClient(this.program, this.usdcMint, async (name: AccountName, address: PublicKey) =>
       this.exists(address) ? this.fetch(name, address) : null,
     );
-    this.svm.airdrop(this.admin.publicKey, 100_000_000_000n);
-    this.svm.airdrop(this.arbiter.publicKey, 1_000_000_000n);
+    this.airdrop(this.admin.publicKey, 100_000_000_000n);
+    this.airdrop(this.arbiter.publicKey, 1_000_000_000n);
     this.setMint(this.usdcMint, this.admin.publicKey);
     const c = this.svm.getClock();
     this.svm.setClock(new Clock(c.slot, c.epochStartTimestamp, c.epoch, c.leaderScheduleEpoch, 1_800_000_000n));
@@ -65,7 +68,8 @@ export class Env {
     tx.feePayer = signers[0]!.publicKey;
     tx.add(...ixs);
     tx.sign(...signers);
-    const r = this.svm.sendTransaction(tx);
+    // LiteSVM 1.x takes @solana/kit transactions: decode the signed wire bytes
+    const r = this.svm.sendTransaction(getTransactionDecoder().decode(tx.serialize()));
     this.svm.expireBlockhash();
     if (r instanceof FailedTransactionMetadata) {
       const err = new Error(`tx failed: ${r.toString()}\n${r.meta().logs().join("\n")}`);
@@ -84,22 +88,44 @@ export class Env {
     return this.send([await builder.instruction()], signers);
   }
 
+  airdrop(to: PublicKey, amount: bigint) {
+    this.svm.airdrop(addr(to), kitLamports(amount));
+  }
+
+  /** Raw account, or null when it doesn't exist. */
+  account(address: PublicKey): { data: Uint8Array; lamports: bigint; owner: PublicKey; executable: boolean } | null {
+    const a = this.svm.getAccount(addr(address));
+    if (!a.exists) return null;
+    return { data: Uint8Array.from(a.data), lamports: BigInt(a.lamports), owner: new PublicKey(a.programAddress), executable: a.executable };
+  }
+
+  setAccount(address: PublicKey, a: { data: Uint8Array; lamports: bigint | number; owner: PublicKey; executable?: boolean }) {
+    this.svm.setAccount({
+      address: addr(address),
+      data: Uint8Array.from(a.data),
+      lamports: kitLamports(BigInt(a.lamports)),
+      programAddress: addr(a.owner),
+      executable: a.executable ?? false,
+      space: BigInt(a.data.length),
+    });
+  }
+
   fetch<T = any>(name: string, address: PublicKey): T {
-    const acc = this.svm.getAccount(address);
+    const acc = this.account(address);
     if (!acc) throw new Error(`missing ${name} ${address.toBase58()}`);
     return this.program.coder.accounts.decode(name, Buffer.from(acc.data)) as T;
   }
 
   exists(address: PublicKey) {
-    const a = this.svm.getAccount(address);
-    return !!a && a.lamports > 0;
+    const a = this.account(address);
+    return !!a && a.lamports > 0n;
   }
 
   // ── SPL helpers (written directly into the SVM) ──────────────────────────
   setMint(address: PublicKey, authority: PublicKey) {
     const data = Buffer.alloc(MINT_SIZE);
     MintLayout.encode({ mintAuthorityOption: 1, mintAuthority: authority, supply: 0n, decimals: 6, isInitialized: true, freezeAuthorityOption: 0, freezeAuthority: PublicKey.default }, data);
-    this.svm.setAccount(address, { lamports: 1_000_000_000, data, owner: TOKEN_PROGRAM_ID, executable: false });
+    this.setAccount(address, { lamports: 1_000_000_000, data, owner: TOKEN_PROGRAM_ID });
   }
 
   /** Create (or overwrite) owner's USDC ATA with `amount`. */
@@ -110,12 +136,12 @@ export class Env {
       { mint: this.usdcMint, owner, amount, delegateOption: 0, delegate: PublicKey.default, state: 1, isNativeOption: 0, isNative: 0n, delegatedAmount: 0n, closeAuthorityOption: 0, closeAuthority: PublicKey.default },
       data,
     );
-    this.svm.setAccount(ata, { lamports: 1_000_000_000, data, owner: TOKEN_PROGRAM_ID, executable: false });
+    this.setAccount(ata, { lamports: 1_000_000_000, data, owner: TOKEN_PROGRAM_ID });
     return ata;
   }
 
   tokenBalance(account: PublicKey): bigint {
-    const a = this.svm.getAccount(account);
+    const a = this.account(account);
     if (!a) return 0n;
     return AccountLayout.decode(Buffer.from(a.data)).amount;
   }
@@ -126,7 +152,7 @@ export class Env {
 
   user(usdc = 10_000n * USDC) {
     const kp = Keypair.generate();
-    this.svm.airdrop(kp.publicKey, 10_000_000_000n);
+    this.airdrop(kp.publicKey, 10_000_000_000n);
     this.fundUsdc(kp.publicKey, usdc);
     return kp;
   }
@@ -305,7 +331,7 @@ export class Env {
     body.writeInt32LE(expo, 48);
     body.writeBigInt64LE(BigInt(publishTime), 52);
     parts.push(body);
-    this.svm.setAccount(address, { lamports: 1_000_000_000, data: Buffer.concat(parts), owner: PYTH_RECEIVER, executable: false });
+    this.setAccount(address, { lamports: 1_000_000_000, data: Buffer.concat(parts), owner: PYTH_RECEIVER });
   }
 }
 

@@ -120,8 +120,8 @@ describe.skipIf(!hasProgram)("resolution", () => {
       env.warp(expiry - env.now() + 5);
       const u = Keypair.generate();
       env.setPriceUpdate(u.publicKey, feedId, 310_00000000n, 1_000_000n, -8, expiry + 2);
-      const acc = env.svm.getAccount(u.publicKey)!;
-      env.svm.setAccount(u.publicKey, { ...acc, owner: Keypair.generate().publicKey });
+      const acc = env.account(u.publicKey)!;
+      env.setAccount(u.publicKey, { ...acc, owner: Keypair.generate().publicKey });
       expect(resolveWith(market, u)).rejects.toThrow();
     });
   });
