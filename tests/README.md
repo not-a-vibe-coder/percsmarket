@@ -16,7 +16,7 @@ LiteSVM scenario tests for the BACKEND.md §15 must-pass list. The compiled prog
 SDK parity runs separately (`cargo test -p percsmarket --test parity` + `packages/sdk/test/parity.test.ts`).
 
 ```sh
-cargo build-sbf --arch v0 --manifest-path programs/percsmarket/Cargo.toml --sbf-out-dir target/deploy
+cargo build-sbf --manifest-path programs/percsmarket/Cargo.toml --sbf-out-dir target/deploy
 cd tests && bun test --timeout 120000
 ```
 
