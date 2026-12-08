@@ -28,9 +28,8 @@ function explain(e: unknown) {
 
 /** One tap: 1,000 test USDC (+ a little SOL for fees) from the devnet faucet. */
 export function FaucetButton({ className = "", compact = false, onDone }: { className?: string; compact?: boolean; onDone?: () => void }) {
-  const { owner, refresh } = useChain();
+  const { owner, refresh, notify } = useChain();
   const [state, setState] = useState<State>("idle");
-  const [msg, setMsg] = useState("");
   const timer = useRef<number | undefined>(undefined);
   useEffect(() => () => window.clearTimeout(timer.current), []);
   if (!owner) return null;
@@ -39,44 +38,33 @@ export function FaucetButton({ className = "", compact = false, onDone }: { clas
     if (state === "busy") return;
     window.clearTimeout(timer.current);
     setState("busy");
-    setMsg("");
     try {
       await claimWithRetry(owner.toBase58());
       setState("ok");
-      setMsg("1,000 test USDC sent");
+      notify("Test USDC sent", "done", "1,000 USDC is in your wallet.");
       refresh();
       onDone?.();
       timer.current = window.setTimeout(() => setState("idle"), 5000);
     } catch (e) {
       console.warn("faucet", e);
       setState("error");
-      setMsg(explain(e));
-      timer.current = window.setTimeout(() => setState("idle"), 9000);
+      notify("Faucet failed", "error", explain(e));
+      timer.current = window.setTimeout(() => setState("idle"), 5000);
     }
   };
 
   const label = state === "busy" ? "Sending…" : state === "ok" ? "✓ USDC sent" : state === "error" ? "Try again" : compact ? "+ USDC" : "Get test USDC";
 
   return (
-    <span className={`relative inline-flex flex-col ${className}`}>
-      <button
-        type="button"
-        onClick={claim}
-        disabled={state === "busy"}
-        aria-busy={state === "busy"}
-        title="Get 1,000 test USDC"
-        className={`inline-flex h-10 cursor-pointer touch-manipulation items-center gap-2 rounded-full border border-white/15 bg-white/8 px-4 text-[13px] font-semibold whitespace-nowrap text-white transition hover:bg-white/14 active:scale-95 disabled:opacity-60 ${state === "ok" ? "border-yes/40 text-yes" : ""} ${className.includes("w-full") ? "w-full justify-center" : ""}`}
-      >
-        {label}
-      </button>
-      {msg && state !== "busy" && (
-        <span
-          role="status"
-          className={`${!className.includes("w-full") ? "absolute top-full right-0 mt-2 w-60 rounded-xl border border-white/12 bg-ink/95 p-2.5 shadow-lg" : "mt-2"} text-[12px] leading-snug ${state === "error" ? "text-no" : "text-yes"}`}
-        >
-          {msg}
-        </span>
-      )}
-    </span>
+    <button
+      type="button"
+      onClick={claim}
+      disabled={state === "busy"}
+      aria-busy={state === "busy"}
+      title="Get 1,000 test USDC"
+      className={`inline-flex h-10 cursor-pointer touch-manipulation items-center justify-center gap-2 rounded-full border border-white/15 bg-white/8 px-4 text-[13px] font-semibold whitespace-nowrap text-white transition hover:bg-white/14 active:scale-95 disabled:opacity-60 ${state === "ok" ? "border-yes/40 text-yes" : ""} ${className}`}
+    >
+      {label}
+    </button>
   );
 }
