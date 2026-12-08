@@ -1,0 +1,56 @@
+# Render Blueprint: Dashboard → New → Blueprint → pick this repo.
+# Creates Postgres + one Docker web service (indexer API, verifier, faucet, keeper).
+# `sync: false` values are secrets you paste in the dashboard on first deploy.
+databases:
+  - name: percsmarket-db
+    plan: free
+    databaseName: percsmarket
+    user: percsmarket
+
+services:
+  - type: web
+    name: percsmarket-api
+    runtime: docker
+    dockerfilePath: ./services/api/Dockerfile
+    dockerContext: .
+    # the keeper loop must stay awake; free instances sleep after 15 idle minutes
+    plan: starter
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: percsmarket-db
+          property: connectionString
+      - key: PGSSL
+        value: disable # internal Render network
+      - key: PERCSMARKET_PROGRAM_ID
+        value: AEYmDZPNY6BwtZVJenpfpf3ctjYTGTsviQWNFNLSZqVi
+      - key: SOLANA_RPC_URL
+        sync: false # Helius devnet RPC URL
+      - key: USDC_MINT
+        sync: false # from deployments/devnet.json
+      - key: HELIUS_WEBHOOK_SECRET
+        generateValue: true
+      - key: KEEPER_QUEUE_TOKEN
+        generateValue: true
+      - key: KEEPER_KEYPAIR
+        sync: false # JSON byte array of the keeper wallet
+      - key: FAUCET_KEYPAIR
+        sync: false # JSON byte array of the faucet wallet (USDC mint authority)
+      - key: VERIFIER_PUBLIC_KEY
+        sync: false
+      - key: VERIFIER_PRIVATE_KEY
+        sync: false # PEM, multi-line
+      - key: ATTESTATION_TTL_SECONDS
+        value: "300"
+      - key: WORLD_ID_VERIFY_URL
+        sync: false
+      - key: WORLD_APP_ID
+        sync: false
+      - key: WORLD_ACTION
+        value: percsmarket-creator
+      - key: CORS_ORIGIN
+        sync: false # the frontend origin(s), comma-separated
+      - key: PYTH_API_KEY
+        sync: false # optional: Hermes fallback for feeds Pyth doesn't sponsor
