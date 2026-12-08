@@ -76,3 +76,18 @@ Append a short note at the end of each session: what changed, what's half-done, 
 **Open questions**
 - `entry = mark ± open_spread` (§7.2): absolute spread on the side price (as §10.1) or relative? SDK parlay uses absolute.
 - Borrow index scale isn't specified in BACKEND.md.
+
+## 2026-12-08 — devnet live, hosted backend, app pages wired
+
+**Changed**
+- Program deployed to devnet (`AEYmDZPNY6BwtZVJenpfpf3ctjYTGTsviQWNFNLSZqVi`), demo params, test USDC mint `F22bM75z…` (mint authority = faucet wallet), vault seeded with 250k.
+- `services/api`: one Render service (indexer + webhook + verifier + faucet + keeper + keepalive) at https://percsmarket.onrender.com. Root `Dockerfile`; wildcard CORS (`percsmarket-*.vercel.app`).
+- App: `(app)` route group with wallet/chain/slip providers and shell. Pages: `/markets`, `/markets/[address]` (buy/sell/leverage via `OrderTicket`, decay chart, resolution, your stake), `/parlay`, `/portfolio` (CollateralStack, margin, pledges, tickets), `/vault`, `/create`. Reads come straight from chain; the API is used for questions, candles and the faucet.
+
+**Half-done**
+- World ID: IDKit v4 needs an RP-signed `rp_context` and returns a new proof format; the verifier still speaks the v2 API. `/create` shows a clear "not configured" state until the World app exists.
+- The order container is rebuilt from the partial cdc-* snippet; swap in the full original if it differs.
+
+**Next**
+- Seed demo markets on devnet (needs a creator pass for the deployer).
+- World ID 4.0 wiring (verifier + IDKit), then live end-to-end smoke test of create → trade → resolve.
