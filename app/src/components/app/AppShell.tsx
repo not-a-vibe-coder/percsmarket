@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Logo } from "@/components/brand/Logo";
 import { Aurora } from "@/components/fx/Aurora";
 import { Grain } from "@/components/fx/Grain";
@@ -29,6 +29,19 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const balances = useWalletBalances();
   const [menu, setMenu] = useState(false);
   const usdc = balances.data?.usdc ?? 0n;
+
+  // drawer: close on Escape, lock page scroll while open
+  useEffect(() => {
+    if (!menu) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setMenu(false);
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = prev;
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [menu]);
 
   const link = (n: (typeof NAV)[number], mobile = false) => {
     const active = path === n.href || path.startsWith(n.href + "/");
@@ -78,13 +91,41 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </button>
           </div>
         </div>
-        {menu && (
-          <nav aria-label="App" className="grid gap-1 border-t border-white/8 px-4 py-3 min-[960px]:hidden">
-            {NAV.map((n) => link(n, true))}
-            {owner && <FaucetButton className="mt-2 w-full justify-center" />}
-          </nav>
-        )}
       </header>
+
+      {/* Mobile drawer: outside the header, whose backdrop-filter would trap position:fixed */}
+      <div className={`fixed inset-0 z-50 min-[960px]:hidden ${menu ? "" : "pointer-events-none"}`} aria-hidden={!menu}>
+        <button
+          tabIndex={-1}
+          aria-label="Close menu"
+          onClick={() => setMenu(false)}
+          className={`absolute inset-0 cursor-default bg-black/55 backdrop-blur-[2px] transition-opacity duration-300 ${menu ? "opacity-100" : "opacity-0"}`}
+        />
+        <aside
+          inert={!menu}
+          className={`absolute inset-y-0 right-0 flex w-[65vw] flex-col border-l border-white/12 bg-ink/90 shadow-[-20px_0_60px_-20px_rgba(0,0,0,.8)] backdrop-blur-xl transition-transform duration-300 ease-[cubic-bezier(.22,1,.36,1)] ${menu ? "translate-x-0" : "translate-x-full"}`}
+        >
+          <div className="flex h-16 items-center justify-end px-4">
+            <button onClick={() => setMenu(false)} className="glass inline-flex size-10 cursor-pointer items-center justify-center rounded-full" aria-label="Close menu" tabIndex={menu ? 0 : -1}>
+              <svg width="18" height="18" viewBox="0 0 18 18" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden>
+                <path d="M4 4l10 10M14 4L4 14" />
+              </svg>
+            </button>
+          </div>
+          <nav aria-label="App menu" className="grid gap-1 px-4 font-medium">
+            {NAV.map((n) => link(n, true))}
+          </nav>
+          {owner && (
+            <div className="mt-auto space-y-2 border-t border-white/8 p-4">
+              <div className="num flex items-center justify-between text-[13px] text-white/60">
+                <span>Wallet USDC</span>
+                <span className="font-semibold text-white">{usd(usdc)}</span>
+              </div>
+              <FaucetButton className="w-full justify-center" />
+            </div>
+          )}
+        </aside>
+      </div>
 
       <main className="relative z-10 mx-auto max-w-[1280px] px-4 pt-6 pb-24 sm:px-6">{children}</main>
       <TxToast />
