@@ -79,3 +79,48 @@ export const DEFAULT_PARAMS: RiskParams = {
   disputeBond: 50n * USDC_UNIT,
   vaultWithdrawCooldown: 24n * HOUR,
 };
+
+type ChainNum = { toString(): string } | number | bigint;
+const big = (v: ChainNum) => BigInt(v.toString());
+
+/**
+ * Config.risk as decoded by Anchor (camelCase, BN/number fields) → RiskParams.
+ * Price-scaled bands (p_band_lo, leg_price_lo, …) become bps.
+ */
+export function riskParamsFromChain(r: Record<string, ChainNum>): RiskParams {
+  const toBps = (price: ChainNum) => big(price) / 100n;
+  return {
+    lMax: big(r.lMaxBps!) / 10_000n,
+    mmBaseBps: big(r.mmBaseBps!),
+    tauRamp: big(r.tauRamp!),
+    tauCut: big(r.tauCut!),
+    twapWindow: big(r.twapWindow!),
+    maxDevBps: big(r.maxDevBps!),
+    pBandLoBps: toBps(r.pBandLo!),
+    pBandHiBps: toBps(r.pBandHi!),
+    openSpreadBps: big(r.openSpreadBps!),
+    borrowRateBpsPerHour: big(r.borrowRateBps!),
+    liqPenaltyBps: big(r.liqPenaltyBps!),
+    keeperShareBps: big(r.keeperShareBps!),
+    deleverGrace: big(r.deleverGrace!),
+    hBaseBps: big(r.hBaseBps!),
+    hVolBps: big(r.hVolBps!),
+    hTimeBps: big(r.hTimeBps!),
+    hParlayBaseBps: big(r.hParlayBaseBps!),
+    ammFeeBps: big(r.ammFeeBps!),
+    oiCapMultBps: big(r.oiCapMultBps!),
+    maxLegs: Number(r.maxLegs!),
+    legBandLoBps: toBps(r.legPriceLo!),
+    legBandHiBps: toBps(r.legPriceHi!),
+    parlayEdgeBps: big(r.parlayEdgeBps!),
+    cashoutSpreadBps: big(r.cashoutSpreadBps!),
+    maxPayoutPerTicket: big(r.maxPayout!),
+    maxExposurePerMarketBps: big(r.maxExposureBps!),
+    creatorBond: big(r.creatorBond!),
+    minSeedLiquidity: big(r.minSeedLiquidity!),
+    proposeWindow: big(r.proposeWindow!),
+    disputeWindow: big(r.disputeWindow!),
+    disputeBond: big(r.disputeBond!),
+    vaultWithdrawCooldown: big(r.vaultWithdrawCooldown!),
+  };
+}
