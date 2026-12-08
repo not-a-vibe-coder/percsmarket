@@ -5,6 +5,8 @@
 import { AnchorProvider, Program, Wallet, type Idl } from "@coral-xyz/anchor";
 import { getAssociatedTokenAddressSync, TOKEN_PROGRAM_ID } from "@solana/spl-token";
 import { Connection, Keypair, PublicKey } from "@solana/web3.js";
+import { PythSolanaReceiver } from "@pythnetwork/pyth-solana-receiver";
+import { feedIdHex, planFeedResolution } from "./pyth";
 import { pda } from "@percsmarket/sdk/pda";
 import type { Pool } from "pg";
 
@@ -70,6 +72,62 @@ async function finalizeMarket(k: Keeper, market: PublicKey) {
   await methods(k).finalizeMarket().accountsPartial({ config: pda.config(), resolve }).rpc();
 }
 
+/** Cluster time (what the program's Clock sees), not this machine's clock. */
+async function chainNow(k: Keeper) {
+  const c = k.program.provider.connection;
+  return (await c.getBlockTime(await c.getSlot("confirmed"))) ?? Math.floor(Date.now() / 1000);
+}
+
+/**
+ * Post Pyth's update at expiry (fully verified through Wormhole) and resolve in
+ * the same bundle; the update and VAA accounts are closed afterwards for rent.
+ * If no acceptable update exists, wait out the propose window and finalize
+ * the market Invalid (BACKEND.md §11.1 backstop).
+ */
+async function resolveFeedMarket(k: Keeper, market: PublicKey) {
+  const { m, resolve } = await resolveAccounts(k, market);
+  if (!("trading" in m.status)) return; // already resolved
+  const feed = m.kind.feed;
+  if (!feed) throw new Error(`${market.toBase58()} is not a feed market`);
+  const config = await acct(k).config.fetch(pda.config());
+  const risk = { maxPublishLag: Number(config.risk.maxPublishLag), maxConfBps: Number(config.risk.maxConfBps) };
+  const expiry = Number(m.expiry);
+  const now = await chainNow(k);
+  const plan = await planFeedResolution({ feedId: feedIdHex(feed.feedId), expo: feed.expo, expiry }, risk, now);
+
+  if (plan.action === "wait") throw new Reschedule(plan.seconds);
+  if (plan.action === "fallback") {
+    const after = expiry + Number(config.risk.proposeWindow);
+    console.warn(`feed market ${market.toBase58()}: ${plan.reason}; finalizing Invalid after ${new Date(after * 1000).toISOString()}`);
+    if (now <= after) throw new Reschedule(after - now + 5);
+    await methods(k).finalizeMarket().accountsPartial({ config: pda.config(), resolve }).rpc();
+    return;
+  }
+
+  const connection = k.program.provider.connection;
+  const receiver = new PythSolanaReceiver({ connection, wallet: (k.program.provider as AnchorProvider).wallet as any });
+  const builder = receiver.newTransactionBuilder({ closeUpdateAccounts: true });
+  await builder.addPostPriceUpdates([plan.update.data]);
+  await builder.addPriceConsumerInstructions(async (getPriceUpdateAccount) => [
+    {
+      instruction: await methods(k)
+        .resolveFeedMarket()
+        .accountsPartial({ config: pda.config(), resolve, priceUpdate: getPriceUpdateAccount(`0x${plan.update.feedId}`) })
+        .instruction(),
+      signers: [],
+    },
+  ]);
+  const txs = await builder.buildVersionedTransactions({ computeUnitPriceMicroLamports: 50_000, tightComputeBudget: true });
+  // in order: init + write + verify the VAA, post the update, resolve, close accounts
+  for (const { tx, signers } of txs) {
+    tx.sign([k.payer, ...signers]);
+    const sig = await connection.sendRawTransaction(tx.serialize(), { skipPreflight: true, maxRetries: 5 });
+    const res = await connection.confirmTransaction(sig, "confirmed");
+    if (res.value.err) throw new Error(`feed resolution tx ${sig} failed: ${JSON.stringify(res.value.err)}`);
+  }
+  console.log(`resolved feed market ${market.toBase58()} at price ${plan.update.price}e${plan.update.expo} (published ${plan.update.publishTime})`);
+}
+
 async function settlePositions(k: Keeper, market: PublicKey) {
   const { rows } = await k.db.query(`select address, margin_account, owner from positions where market=$1 and status='open'`, [market.toBase58()]);
   for (const p of rows) {
@@ -103,10 +161,11 @@ const handlers: Record<string, (k: Keeper, target: PublicKey) => Promise<void>> 
   finalize_market: finalizeMarket,
   settle_positions: settlePositions,
   settle_parlay_legs: settleParlayLegs,
+  resolve_feed_market: resolveFeedMarket,
 };
 
 export async function executeJob(k: Keeper, job: Job) {
   const run = handlers[job.kind];
-  if (!run) throw new Error(`no handler for ${job.kind} (resolve_feed_market needs a posted Pyth update first)`);
+  if (!run) throw new Error(`no handler for ${job.kind}`);
   await run(k, new PublicKey(job.target));
 }
