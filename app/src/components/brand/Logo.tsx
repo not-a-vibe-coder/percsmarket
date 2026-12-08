@@ -1,27 +1,31 @@
 /**
- * Percsmarket mark: a geometric lowercase "p" (a stem and a ring bowl) with a
- * solid dot in the bowl, like a position marked on an odds dial.
- * Single colour (currentColor), so it works on any background at any size.
+ * Percsmarket mark: a tilted pill (percs) split into two halves, YES solid and
+ * NO translucent, with a small gap between them. Single colour (currentColor).
  */
 export function LogoMark({ size = 28, className = "" }: { size?: number | string; className?: string }) {
   return (
     <svg width={size} height={size} viewBox="0 0 32 32" fill="none" className={className} aria-hidden>
-      <rect x="5" y="5" width="5" height="23" rx="2.5" fill="currentColor" />
-      <circle cx="17.5" cy="13.5" r="6" stroke="currentColor" strokeWidth="5" />
-      <circle cx="17.5" cy="13.5" r="1.6" fill="currentColor" />
+      <g transform="rotate(-40 16 16)">
+        <path d="M15.2 9.5H10a6.5 6.5 0 0 0 0 13h5.2z" fill="currentColor" />
+        <path d="M16.8 9.5H22a6.5 6.5 0 0 1 0 13h-5.2z" fill="currentColor" fillOpacity=".45" />
+      </g>
     </svg>
   );
 }
 
 export function Wordmark({ className = "" }: { className?: string }) {
-  return <span className={`font-display font-semibold tracking-[-0.03em] ${className}`}>percsmarket</span>;
+  return (
+    <span className={`font-display font-bold tracking-[-0.045em] ${className}`}>
+      percs<span className="font-medium opacity-70">market</span>
+    </span>
+  );
 }
 
-export function Logo({ className = "", size = 24 }: { className?: string; size?: number }) {
+export function Logo({ className = "", size = 26 }: { className?: string; size?: number }) {
   return (
-    <span className={`inline-flex items-center gap-1.5 ${className}`}>
+    <span className={`inline-flex items-center gap-2 ${className}`}>
       <LogoMark size={size} />
-      <Wordmark className="text-[1.1em]" />
+      <Wordmark className="text-[1.15em]" />
     </span>
   );
 }
