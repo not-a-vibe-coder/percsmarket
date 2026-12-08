@@ -9,16 +9,21 @@
     ".": "./src/index.ts",
     "./math": "./src/math/index.ts",
     "./pda": "./src/pda.ts",
-    "./idl": "./src/idl/percsmarket.json"
+    "./idl": "./src/idl/percsmarket.json",
+    "./client": "./src/client.ts"
   },
   "scripts": {
     "test": "bun test",
     "typecheck": "tsc --noEmit"
   },
   "peerDependencies": {
+    "@coral-xyz/anchor": "^0.31.1",
+    "@solana/spl-token": "^0.4.9",
     "@solana/web3.js": "^1.99.0"
   },
   "devDependencies": {
+    "@coral-xyz/anchor": "^0.31.1",
+    "@solana/spl-token": "^0.4.9",
     "@solana/web3.js": "^1.99.0"
   }
 }
