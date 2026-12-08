@@ -2,6 +2,7 @@ import { Hono } from "hono";
 import { cors } from "hono/cors";
 import { createPrivateKey, sign } from "node:crypto";
 import type { VerifyRequest } from "@percsmarket/sdk";
+import { originMatcher, parseOrigins } from "@percsmarket/sdk/cors";
 
 /** "0x" + 64 lowercase hex digits, or null if the value isn't a 32-byte hex number. */
 export function canonicalNullifier(value: string): string | null {
@@ -11,7 +12,7 @@ export function canonicalNullifier(value: string): string | null {
 }
 
 export const app = new Hono();
-app.use("/*", cors({ origin: Bun.env.CORS_ORIGIN?.split(",") ?? ["http://localhost:3000"], allowMethods:["GET","POST"], allowHeaders:["content-type"] }));
+app.use("/*", cors({ origin: originMatcher(parseOrigins(Bun.env.CORS_ORIGIN)), allowMethods:["GET","POST"], allowHeaders:["content-type"] }));
 app.get("/health", c => c.json({ok:true,service:"verifier"}));
 
 app.post("/verify", async c => {

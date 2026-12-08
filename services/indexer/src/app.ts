@@ -1,6 +1,7 @@
 /** HTTP API. Built from injected deps so tests can run it on PGlite. */
 import { Hono } from "hono";
 import { cors } from "hono/cors";
+import { DEFAULT_CORS_ORIGINS, originMatcher } from "@percsmarket/sdk/cors";
 import { canonicalQuestion, parseQuestionUri, questionHash, questionUri, validateQuestion, type IndexedEvent, type QuestionMeta } from "@percsmarket/sdk";
 import { decodeHeliusTransaction } from "./anchor-events";
 
@@ -23,7 +24,7 @@ const QUESTION_JOIN = `left join questions q on m.question_uri = 'percs:q:' || q
 export function createApp(deps: AppDeps) {
   const { db } = deps;
   const app = new Hono();
-  app.use("/api/*", cors({ origin: deps.corsOrigins ?? ["http://localhost:3000"] }));
+  app.use("/api/*", cors({ origin: originMatcher(deps.corsOrigins ?? DEFAULT_CORS_ORIGINS) }));
   app.get("/health", async c => { await db.query("select 1"); return c.json({ ok: true, service: "indexer" }); });
   app.get("/api/markets", async c => {
     const limit = Math.min(100, Math.max(1, Number(c.req.query("limit") ?? 30)));
