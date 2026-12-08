@@ -19,19 +19,6 @@ describe.skipIf(!hasProgram)("resolution", () => {
     return { creator, pass, market, expiry };
   }
 
-  function redeemAccounts(owner: Keypair, market: any) {
-    return {
-      owner: owner.publicKey,
-      market,
-      yesMint: pda.yesMint(market),
-      noMint: pda.noMint(market),
-      marketUsdc: pda.marketUsdc(market),
-      ownerUsdc: env.ata(env.usdcMint, owner.publicKey),
-      ownerYes: env.ata(pda.yesMint(market), owner.publicKey),
-      ownerNo: env.ata(pda.noMint(market), owner.publicKey),
-      tokenProgram: TOKEN_PROGRAM_ID,
-    };
-  }
 
   test("creator proposes, nobody disputes: resolved, bond back, winners redeem 1:1", async () => {
     const { creator, pass, market } = await launch();
@@ -49,7 +36,7 @@ describe.skipIf(!hasProgram)("resolution", () => {
       env.fundUsdc(who.publicKey, 0n);
       const y = env.tokenBalance(env.ata(pda.yesMint(market), who.publicKey));
       const n = env.tokenBalance(env.ata(pda.noMint(market), who.publicKey));
-      await env.run(env.m.redeem(bn(y), bn(n)).accountsStrict(redeemAccounts(who, market)), [who]);
+      await env.exec(env.client.redeem(who.publicKey, market, y, n), [who]);
     }
     expect(env.tokenBalance(env.ata(env.usdcMint, yes.publicKey))).toBeGreaterThan(150n * USDC);
     expect(env.tokenBalance(env.ata(env.usdcMint, no.publicKey))).toBe(0n);
@@ -94,7 +81,7 @@ describe.skipIf(!hasProgram)("resolution", () => {
     expect(env.fetch("market", market).outcome).toEqual({ invalid: {} });
     expect(env.tokenBalance(pda.insuranceUsdc()) - insuranceBefore).toBe(50n * USDC);
     env.fundUsdc(holder.publicKey, 0n);
-    await env.run(env.m.redeem(bn(yes), bn(0)).accountsStrict(redeemAccounts(holder, market)), [holder]);
+    await env.exec(env.client.redeem(holder.publicKey, market, yes, 0n), [holder]);
     expect(env.tokenBalance(env.ata(env.usdcMint, holder.publicKey))).toBe(yes / 2n);
   });
 
@@ -143,7 +130,7 @@ describe.skipIf(!hasProgram)("resolution", () => {
     const { market } = await launch();
     const holder = env.user();
     await env.buy(holder, market, "yes", 10n * USDC);
-    expect(env.run(env.m.redeem(bn(1), bn(0)).accountsStrict(redeemAccounts(holder, market)), [holder])).rejects.toThrow();
+    expect(env.exec(env.client.redeem(holder.publicKey, market, 1n, 0n), [holder])).rejects.toThrow();
     expect(big(env.fetch("market", market).creatorBond)).toBe(50n * USDC);
   });
 });
