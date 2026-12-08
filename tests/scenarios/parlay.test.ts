@@ -78,8 +78,10 @@ describe.skipIf(!hasProgram)("parlays", () => {
     const b = await launch();
     const bettor = env.user(100n * USDC);
     const ticket = await placeParlay(env, bettor, [{ market: a.market, side: "yes" }, { market: b.market, side: "no" }], 100n * USDC);
-    await env.resolveCreator(a.creator, a.market, "yes");
-    await env.resolveCreator(b.creator, b.market, "invalid");
+    await env.resolveCreators([
+      { creator: a.creator, market: a.market, outcome: "yes" },
+      { creator: b.creator, market: b.market, outcome: "invalid" },
+    ]);
     expect(claim(env, bettor, ticket)).rejects.toThrow(); // legs not settled yet
     await settleLeg(env, ticket, 0);
     await settleLeg(env, ticket, 1);
