@@ -10,7 +10,7 @@ const STACK = ["Solana", "Pyth", "World ID", "Solflare"];
 export function Closing() {
   return (
     <section aria-label="Get started" className="relative overflow-hidden bg-ink">
-      <div className="relative mx-[clamp(12px,2vw,28px)] mb-[clamp(12px,2vw,28px)] overflow-hidden rounded-[clamp(24px,3vw,40px)] px-[clamp(20px,5vw,80px)] pt-[clamp(80px,12vw,160px)] pb-[clamp(36px,5vw,64px)]">
+      <div className="relative mx-[clamp(12px,2vw,28px)] mb-[clamp(12px,2vw,28px)] overflow-hidden rounded-[clamp(24px,3vw,40px)] px-[clamp(20px,5vw,80px)] pt-[clamp(80px,12vw,160px)] pb-[clamp(36px,5vw,64px)] max-[819px]:flex max-[819px]:min-h-[calc(100svh-12px)] max-[819px]:flex-col max-[819px]:pt-24">
         <Aurora intensity={0.7} />
         <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(80%_60%_at_50%_0%,transparent,rgba(7,6,11,.65))]" />
 
@@ -25,7 +25,7 @@ export function Closing() {
           </div>
         </div>
 
-        <div className="relative text-center">
+        <div className="relative text-center max-[819px]:my-auto">
           <p className="font-mono text-[12px] tracking-[0.18em] text-white/70 uppercase">Your move</p>
           <h2 className="mx-auto mt-4 max-w-[12ch] font-display text-[clamp(52px,9vw,148px)] leading-[0.88] font-bold tracking-[-0.055em] text-white">
             Put your call on chain.
@@ -43,7 +43,7 @@ export function Closing() {
           </div>
         </div>
 
-        <footer className="relative mt-[clamp(80px,10vw,140px)] flex flex-wrap items-center justify-between gap-5 border-t border-white/15 pt-6 text-[13px] text-white/60">
+        <footer className="relative mt-[clamp(80px,10vw,140px)] max-[819px]:mt-10 flex flex-wrap items-center justify-between gap-5 border-t border-white/15 pt-6 text-[13px] text-white/60">
           <Logo className="text-[17px] text-white" size={22} />
           <ul className="flex flex-wrap gap-x-5 gap-y-2 font-mono text-[11px] tracking-[0.14em] uppercase">
             {STACK.map((s) => (

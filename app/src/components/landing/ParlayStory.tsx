@@ -231,7 +231,7 @@ export function ParlayStory() {
         <Aurora intensity={0.22} />
 
         {/* process block */}
-        <div ref={processRef} className="absolute top-[17%] right-4 left-4 z-[4] text-center max-[819px]:top-[15%]">
+        <div ref={processRef} className="absolute top-[17%] right-4 left-4 z-[4] text-center max-[819px]:top-[27%]">
           <h2 className="font-display text-[clamp(30px,3.35vw,56px)] leading-[1.12] font-medium tracking-[-0.03em] text-white">
             {[LINE1, LINE2].map((line, li) => (
               <span key={li} className="block">
