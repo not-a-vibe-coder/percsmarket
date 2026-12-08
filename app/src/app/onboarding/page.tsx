@@ -4,8 +4,11 @@ import { Onboarding } from "@/components/onboarding/Onboarding";
 import { WalletProviders } from "@/components/providers/WalletProviders";
 
 export const metadata: Metadata = {
-  title: "Get started — Percsmarket",
-  description: "Two minutes to your first position: what Percsmarket is, then connect Solflare.",
+  title: "Get started",
+  description: "Two minutes to your first position on Percsmarket: how leveraged prediction markets and live parlays work, then connect Solflare.",
+  alternates: { canonical: "/onboarding" },
+  // openGraph is replaced, not merged, per segment, so restate the shared fields
+  openGraph: { type: "website", siteName: "Percsmarket", url: "/onboarding", title: "Get started · Percsmarket", locale: "en_US" },
 };
 
 export default function OnboardingPage() {
