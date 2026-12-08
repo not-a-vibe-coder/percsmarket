@@ -81,3 +81,62 @@ export async function planFeedResolution(
   }
   return { action: "fallback", reason: "no update with an acceptable confidence band inside the lag window" };
 }
+
+// ── Sponsored price accounts (free, no API key) ────────────────────────────
+// Pyth keeps PriceUpdateV2 accounts for major feeds (SOL, BTC, ETH, …) fully
+// verified and refreshed every ~10–20 s on devnet and mainnet, at a PDA of the
+// push-oracle program. The program accepts them as-is (owner = receiver).
+
+export interface PriceUpdateView {
+  verified: boolean;
+  feedId: string;
+  price: bigint;
+  conf: bigint;
+  expo: number;
+  publishTime: number;
+}
+
+/** Decode a PriceUpdateV2 account (same layout the program parses). */
+export function readPriceUpdate(data: Uint8Array): PriceUpdateView | null {
+  const b = Buffer.from(data);
+  if (b.length < 8 + 32 + 1) return null;
+  const tag = b[8 + 32];
+  // Full = 1 (no payload); Partial = 0 + num_signatures byte
+  let o = 8 + 32 + (tag === 1 ? 1 : 2);
+  if (b.length < o + 32 + 8 + 8 + 4 + 8) return null;
+  const feedId = b.subarray(o, o + 32).toString("hex");
+  o += 32;
+  return {
+    verified: tag === 1,
+    feedId,
+    price: b.readBigInt64LE(o),
+    conf: b.readBigUInt64LE(o + 8),
+    expo: b.readInt32LE(o + 16),
+    publishTime: Number(b.readBigInt64LE(o + 20)),
+  };
+}
+
+export type SponsoredPlan =
+  | { action: "resolve" }
+  /** the next refresh should land inside the window: look again in `seconds` */
+  | { action: "poll"; seconds: number }
+  /** the sponsored account can't be used for this market: try Hermes / fallback */
+  | { action: "skip"; reason: string };
+
+export function planSponsored(
+  m: { feedId: string; expo: number; expiry: number },
+  risk: { maxPublishLag: number; maxConfBps: number },
+  now: number,
+  u: PriceUpdateView | null,
+): SponsoredPlan {
+  if (!u) return { action: "skip", reason: "no sponsored account for this feed" };
+  if (!u.verified) return { action: "skip", reason: "sponsored account is not fully verified" };
+  if (u.feedId !== strip0x(m.feedId) || u.expo !== m.expo) return { action: "skip", reason: "sponsored account is for another feed/exponent" };
+  const deadline = m.expiry + risk.maxPublishLag;
+  if (u.publishTime < m.expiry) {
+    return now > deadline ? { action: "skip", reason: "sponsored feed stalled through the lag window" } : { action: "poll", seconds: 2 };
+  }
+  if (u.publishTime > deadline) return { action: "skip", reason: "sponsored feed moved past expiry + lag before we resolved" };
+  if (!confOk(u, risk.maxConfBps)) return u.publishTime + 5 <= deadline ? { action: "poll", seconds: 2 } : { action: "skip", reason: "confidence band too wide" };
+  return { action: "resolve" };
+}
