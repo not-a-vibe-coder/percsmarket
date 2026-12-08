@@ -115,6 +115,25 @@ describe.skipIf(!hasProgram)("resolution", () => {
       expect(env.fetch("market", market).outcome).toEqual({ yes: {} });
     });
 
+    test("no valid update before the propose window ends: anyone finalizes Invalid and the creator keeps the bond", async () => {
+      const { creator, market, expiry } = await launch(kind);
+      const holder = env.user(1_000n * USDC);
+      await env.buy(holder, market, "yes", 100n * USDC);
+      const risk = env.fetch("config", pda.config()).risk;
+      env.warp(expiry - env.now() + 10);
+      // too early: the keeper still has time to post an update
+      expect(env.exec(env.client.finalizeMarket(market), [env.admin])).rejects.toThrow(/WindowOpen/);
+      env.warp(Number(risk.proposeWindow));
+      const before = env.tokenBalance(env.ata(env.usdcMint, creator.publicKey));
+      await env.exec(env.client.finalizeMarket(market), [env.admin]);
+      expect(env.fetch("market", market).outcome).toEqual({ invalid: {} });
+      expect(env.tokenBalance(env.ata(env.usdcMint, creator.publicKey)) - before).toBe(50n * USDC);
+      const yes = env.tokenBalance(env.ata(pda.yesMint(market), holder.publicKey));
+      env.fundUsdc(holder.publicKey, 0n);
+      await env.exec(env.client.redeem(holder.publicKey, market, yes, 0n), [holder]);
+      expect(env.tokenBalance(env.ata(env.usdcMint, holder.publicKey))).toBe(yes / 2n);
+    });
+
     test("an update owned by another program is rejected", async () => {
       const { market, expiry } = await launch(kind);
       env.warp(expiry - env.now() + 5);

@@ -168,9 +168,14 @@ pub fn finalize_market(ctx: Context<Finalize>) -> Result<()> {
             close_out(&mut r.market, &mut r.human_pass, outcome, now);
         }
         MarketStatus::Trading => {
-            require!(r.market.kind == MarketKind::Creator, PercsmarketError::NotCreatorMarket);
             require!(now > r.market.expiry + risk.propose_window, PercsmarketError::WindowOpen);
-            pay(r, r.insurance_usdc.to_account_info(), bond)?;
+            match r.market.kind {
+                // the creator never proposed: bond slashed to insurance
+                MarketKind::Creator => pay(r, r.insurance_usdc.to_account_info(), bond)?,
+                // no valid oracle update landed in time (outage, wide confidence):
+                // not the creator's fault, so the bond is returned
+                MarketKind::Feed { .. } => pay(r, r.creator_usdc.to_account_info(), bond)?,
+            }
             close_out(&mut r.market, &mut r.human_pass, Outcome::Invalid, now);
         }
         _ => return err!(PercsmarketError::InvalidMarketStatus),
