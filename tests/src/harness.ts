@@ -9,6 +9,7 @@ import { Clock, FailedTransactionMetadata, LiteSVM } from "litesvm";
 import { Connection, Ed25519Program, Keypair, PublicKey, SYSVAR_INSTRUCTIONS_PUBKEY, SystemProgram, Transaction, type TransactionInstruction } from "@solana/web3.js";
 import idl from "@percsmarket/sdk/idl";
 import { pda } from "@percsmarket/sdk/pda";
+import { PercsmarketClient, type AccountName } from "@percsmarket/sdk/client";
 import { existsSync } from "node:fs";
 
 export const SO_PATH = new URL("../../target/deploy/percsmarket.so", import.meta.url).pathname;
@@ -23,6 +24,8 @@ export class Env {
   arbiter = Keypair.generate();
   verifier = Keypair.generate();
   usdcMint = Keypair.generate().publicKey;
+  /** The SDK client the frontend uses, reading accounts straight from the SVM. */
+  client: PercsmarketClient;
 
   constructor() {
     this.svm = new LiteSVM();
@@ -31,6 +34,9 @@ export class Env {
     // the Anchor client is only used to encode instructions and decode accounts
     const provider = new AnchorProvider(new Connection("http://127.0.0.1:1"), new Wallet(this.admin), {});
     this.program = new Program(idl as Idl, provider);
+    this.client = new PercsmarketClient(this.program, this.usdcMint, async (name: AccountName, address: PublicKey) =>
+      this.exists(address) ? this.fetch(name, address) : null,
+    );
     this.svm.airdrop(this.admin.publicKey, 100_000_000_000n);
     this.svm.airdrop(this.arbiter.publicKey, 1_000_000_000n);
     this.setMint(this.usdcMint, this.admin.publicKey);
@@ -67,6 +73,11 @@ export class Env {
       throw err;
     }
     return r;
+  }
+
+  /** Send SDK-built instructions. */
+  async exec(ixs: TransactionInstruction[] | Promise<TransactionInstruction[]>, signers: Keypair[]) {
+    return this.send(await ixs, signers);
   }
 
   async run(builder: any, signers: Keypair[]) {
@@ -268,13 +279,17 @@ export class Env {
 
   /** Propose and finalize a creator market (no dispute). */
   async resolveCreator(creator: Keypair, market: PublicKey, outcome: "yes" | "no" | "invalid") {
-    const m = this.fetch("market", market);
-    const wait = Number(m.expiry) - this.now();
-    if (wait >= 0) this.warp(wait + 1);
-    await this.run(this.m.proposeOutcome({ [outcome]: {} }).accountsStrict({ creator: creator.publicKey, config: pda.config(), market }), [creator]);
+    await this.resolveCreators([{ creator, market, outcome }]);
+  }
+
+  /** Propose every market once all have expired, then finalize them together after the dispute window. */
+  async resolveCreators(list: Array<{ creator: Keypair; market: PublicKey; outcome: "yes" | "no" | "invalid" }>) {
+    const latest = Math.max(...list.map((r) => Number(this.fetch("market", r.market).expiry)));
+    if (latest >= this.now()) this.warp(latest - this.now() + 1);
+    for (const r of list) await this.exec(this.client.proposeOutcome(r.creator.publicKey, r.market, r.outcome), [r.creator]);
     const risk = this.fetch("config", pda.config()).risk;
     this.warp(Number(risk.disputeWindow) + 1);
-    await this.run(this.m.finalizeMarket().accountsStrict({ config: pda.config(), resolve: this.resolveAccounts(market) }), [this.admin]);
+    for (const r of list) await this.exec(this.client.finalizeMarket(r.market), [this.admin]);
   }
 
   /** A fully verified PriceUpdateV2 account. */

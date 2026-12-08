@@ -69,7 +69,7 @@ describe.skipIf(!hasProgram)("cross-collateral cascade", () => {
     const pledged = m.pledges.filter((p: any) => !p.none).length;
     if (pledged > 0) {
       // whatever is still pledged must leave the account healthy
-      expect(healthAccounts(env, trader.publicKey).length).toBeGreaterThan(0);
+      expect((await healthAccounts(env, trader.publicKey)).length).toBeGreaterThan(0);
       expect(liquidatePledgeTokens(env, keeper, trader.publicKey, crash, "yes")).rejects.toThrow();
     }
     expect(m.positions.every((k: any) => k.equals(pda.margin(trader.publicKey)) || k.toBase58() === "11111111111111111111111111111111")).toBe(true);
