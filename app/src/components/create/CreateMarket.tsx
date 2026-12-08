@@ -1,0 +1,188 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { useMemo, useState } from "react";
+import { QUESTION_CATEGORIES, QUESTION_LIMITS, USDC_UNIT, toNumber, validateQuestion, type QuestionCategory, type QuestionMeta } from "@percsmarket/sdk";
+import type { CmpName } from "@percsmarket/sdk/client";
+import { api } from "@/lib/api";
+import { useChain } from "@/lib/chain/ChainProvider";
+import { useHumanPass, useWalletBalances } from "@/lib/chain/hooks";
+import { ENV } from "@/lib/env";
+import { parseUsd, usd } from "@/lib/format";
+import { FEEDS } from "@/lib/markets";
+import { AmountInput, Blocked, Button, Empty, Panel, Skeleton, Tabs } from "@/components/app/ui";
+
+type Kind = "feed" | "creator";
+const CMP_LABEL: Record<CmpName, string> = { gt: "above", gte: "at or above", lt: "below", lte: "at or below" };
+
+/** datetime-local value for now + `minutes`, in the browser's timezone. */
+function localIn(minutes: number) {
+  const d = new Date(Date.now() + minutes * 60_000);
+  d.setSeconds(0, 0);
+  return new Date(d.getTime() - d.getTimezoneOffset() * 60_000).toISOString().slice(0, 16);
+}
+
+export function CreateMarket() {
+  const router = useRouter();
+  const { client, owner, risk, send } = useChain();
+  const pass = useHumanPass();
+  const balances = useWalletBalances();
+  const [kind, setKind] = useState<Kind>("feed");
+  const [feed, setFeed] = useState<(typeof FEEDS)[number]["id"]>(FEEDS[0].id);
+  const [cmp, setCmp] = useState<CmpName>("gt");
+  const [strike, setStrike] = useState("");
+  const [title, setTitle] = useState("");
+  const [category, setCategory] = useState<QuestionCategory>("crypto");
+  const [description, setDescription] = useState("");
+  const [source, setSource] = useState("");
+  const [expiry, setExpiry] = useState(() => localIn(60 * 24));
+  const [seed, setSeed] = useState(() => toNumber(risk.minSeedLiquidity, USDC_UNIT).toString());
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+
+  const f = FEEDS.find((x) => x.id === feed)!;
+  const expiryTs = Math.floor(new Date(expiry).getTime() / 1000);
+  const seedValue = parseUsd(seed);
+  const strikeNum = Number(strike);
+  const wallet = balances.data?.usdc ?? 0n;
+  const cost = (seedValue ?? 0n) + risk.creatorBond;
+
+  const question: QuestionMeta = useMemo(() => {
+    if (kind === "feed") {
+      const when = new Date(expiryTs * 1000).toLocaleString("en-US", { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit", timeZoneName: "short" });
+      return { title: `Will ${f.symbol} be ${CMP_LABEL[cmp]} $${strikeNum.toLocaleString("en-US")} at ${when}?`, category: "crypto", resolutionSource: `Pyth ${f.symbol} price feed` };
+    }
+    return { title: title.trim(), category, ...(description.trim() && { description: description.trim() }), ...(source.trim() && { resolutionSource: source.trim() }) };
+  }, [kind, f.symbol, cmp, strikeNum, expiryTs, title, category, description, source]);
+
+  let blocked: string | undefined;
+  if (!owner) blocked = "Connect your wallet to create a market.";
+  else if (!pass.data) blocked = "Verify with World ID first — one human, one creator pass.";
+  else if (kind === "feed" && !(strikeNum > 0)) blocked = "Enter a strike price.";
+  else if (kind === "creator" && validateQuestion(question).length) blocked = validateQuestion(question)[0];
+  else if (!(expiryTs > Date.now() / 1000 + 15 * 60)) blocked = "Expiry must be at least 15 minutes from now.";
+  else if (!seedValue || seedValue < risk.minSeedLiquidity) blocked = `Seed liquidity must be at least ${usd(risk.minSeedLiquidity, 0)}.`;
+  else if (cost > wallet) blocked = `You need ${usd(cost)} (seed + ${usd(risk.creatorBond, 0)} bond); your wallet has ${usd(wallet)}.`;
+
+  const submit = async () => {
+    if (!owner || !pass.data || !seedValue) return;
+    setErr(null);
+    setBusy(true);
+    try {
+      const { uri } = await api.saveQuestion(question);
+      const { ixs, market } = await client.createMarket(owner, {
+        humanPass: pass.data.address,
+        questionUri: uri,
+        expiry: expiryTs,
+        seedLiquidity: seedValue,
+        kind:
+          kind === "feed"
+            ? { feed: { feedId: Uint8Array.from(f.id.match(/../g)!.map((h) => parseInt(h, 16))), strike: BigInt(Math.round(strikeNum * 10 ** -f.expo)), expo: f.expo, cmp } }
+            : { creator: true },
+      });
+      await send(ixs, "Create market");
+      router.push(`/markets/${market.toBase58()}`);
+    } catch (e) {
+      setErr(e instanceof Error ? e.message : String(e));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  if (!owner) return <Empty title="Connect your wallet" body="Creating a market takes a World ID creator pass, a refundable bond and some seed liquidity." />;
+
+  return (
+    <div>
+      <h1 className="text-[clamp(28px,4vw,44px)] font-bold tracking-tight">Create a market</h1>
+      <p className="mt-1 max-w-2xl text-[15px] text-white/60">
+        Verified humans launch markets. You post a {usd(risk.creatorBond, 0)} bond (returned when it resolves honestly) and seed the pool, earning LP fees on every trade.
+      </p>
+
+      <div className="mt-6 grid gap-5 lg:grid-cols-[1fr_380px]">
+        <div className="space-y-5">
+          <Panel title="1 · Creator pass">
+            {pass.loading ? (
+              <Skeleton className="h-12" />
+            ) : pass.data ? (
+              <p className="text-[14px] text-yes">✓ Verified human. {pass.data.openMarkets} open market{pass.data.openMarkets === 1 ? "" : "s"} on this pass.</p>
+            ) : ENV.worldAppId ? (
+              <Blocked>World ID verification is being connected. Check back shortly.</Blocked>
+            ) : (
+              <Blocked>World ID isn&apos;t configured on this deployment yet, so new creator passes can&apos;t be issued. Trading, parlays and the vault all work without it.</Blocked>
+            )}
+          </Panel>
+
+          <Panel title="2 · The question">
+            <Tabs value={kind} onChange={setKind} items={[{ id: "feed", label: "Price feed (auto-resolves)" }, { id: "creator", label: "Anything (you resolve)" }]} />
+            {kind === "feed" ? (
+              <div className="mt-4 grid gap-4 sm:grid-cols-3">
+                <label className="block text-[12px] text-white/60">
+                  Asset
+                  <select value={feed} onChange={(e) => setFeed(e.target.value as typeof feed)} className="mt-1.5 w-full rounded-2xl border border-white/12 bg-black/30 px-3 py-3 text-[15px] text-white">
+                    {FEEDS.map((x) => (
+                      <option key={x.id} value={x.id}>
+                        {x.symbol}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label className="block text-[12px] text-white/60">
+                  Resolves YES if price is
+                  <select value={cmp} onChange={(e) => setCmp(e.target.value as CmpName)} className="mt-1.5 w-full rounded-2xl border border-white/12 bg-black/30 px-3 py-3 text-[15px] text-white">
+                    {(Object.keys(CMP_LABEL) as CmpName[]).map((c) => (
+                      <option key={c} value={c}>
+                        {CMP_LABEL[c]}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <AmountInput label="Strike" suffix="USD" value={strike} onChange={setStrike} />
+              </div>
+            ) : (
+              <div className="mt-4 space-y-4">
+                <label className="block text-[12px] text-white/60">
+                  Question <span className="text-white/35">({title.length}/{QUESTION_LIMITS.title})</span>
+                  <input value={title} maxLength={QUESTION_LIMITS.title} onChange={(e) => setTitle(e.target.value)} placeholder="Will the home side win the cup final?" className="mt-1.5 w-full rounded-2xl border border-white/12 bg-black/30 px-4 py-3 text-[15px] text-white outline-none focus:border-white/40" />
+                </label>
+                <div className="flex flex-wrap gap-2">
+                  {QUESTION_CATEGORIES.map((c) => (
+                    <button key={c} onClick={() => setCategory(c)} className={`cursor-pointer rounded-full border px-3.5 py-1.5 text-[13px] font-semibold capitalize ${category === c ? "border-white bg-white text-ink" : "border-white/15 text-white/70"}`}>
+                      {c}
+                    </button>
+                  ))}
+                </div>
+                <label className="block text-[12px] text-white/60">
+                  How it resolves
+                  <textarea value={description} maxLength={QUESTION_LIMITS.description} onChange={(e) => setDescription(e.target.value)} rows={3} placeholder="Resolves YES if… Resolves NO if… Invalid if…" className="mt-1.5 w-full rounded-2xl border border-white/12 bg-black/30 px-4 py-3 text-[14px] text-white outline-none focus:border-white/40" />
+                </label>
+                <label className="block text-[12px] text-white/60">
+                  Resolution source
+                  <input value={source} maxLength={QUESTION_LIMITS.resolutionSource} onChange={(e) => setSource(e.target.value)} placeholder="Official league site" className="mt-1.5 w-full rounded-2xl border border-white/12 bg-black/30 px-4 py-3 text-[14px] text-white outline-none focus:border-white/40" />
+                </label>
+              </div>
+            )}
+            <label className="mt-4 block text-[12px] text-white/60">
+              Expiry
+              <input type="datetime-local" value={expiry} onChange={(e) => setExpiry(e.target.value)} className="mt-1.5 w-full rounded-2xl border border-white/12 bg-black/30 px-4 py-3 text-[15px] text-white [color-scheme:dark] sm:w-auto" />
+            </label>
+          </Panel>
+        </div>
+
+        <aside className="glass space-y-4 rounded-[26px] p-5 lg:sticky lg:top-24 lg:self-start">
+          <AmountInput label="Seed liquidity" value={seed} onChange={setSeed} hint={<span className="num">min {usd(risk.minSeedLiquidity, 0)}</span>} />
+          <div className="num space-y-1.5 rounded-2xl bg-black/25 p-4 text-[13px] text-white/65">
+            <div className="flex justify-between"><span>Seed (you own the LP)</span><span>{usd(seedValue ?? 0n)}</span></div>
+            <div className="flex justify-between"><span>Creator bond</span><span>{usd(risk.creatorBond)}</span></div>
+            <div className="flex justify-between border-t border-white/10 pt-1.5 font-semibold text-white"><span>Total</span><span>{usd(cost)}</span></div>
+          </div>
+          <p className="rounded-2xl bg-white/5 p-3 text-[13px] text-white/80">{question.title || "Your question appears here."}</p>
+          {blocked && <Blocked>{blocked}</Blocked>}
+          {err && <Blocked>{err}</Blocked>}
+          <Button className="w-full" disabled={!!blocked} busy={busy} onClick={submit}>
+            Launch market
+          </Button>
+        </aside>
+      </div>
+    </div>
+  );
+}
