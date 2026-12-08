@@ -23,7 +23,7 @@ interface WorldConfig {
 }
 
 async function verifierCall<T>(path: string, body?: unknown): Promise<T> {
-  const res = await fetch(`${ENV.verifierUrl}${path}`, body === undefined ? undefined : { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+  const res = await fetch(`${ENV.verifierUrl}${path}`, body === undefined ? { signal: AbortSignal.timeout(30_000) } : { signal: AbortSignal.timeout(30_000), method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
   const json = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(json?.error?.message ?? `Verifier error (${res.status})`);
   return json as T;

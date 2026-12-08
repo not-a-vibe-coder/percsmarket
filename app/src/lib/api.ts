@@ -9,7 +9,7 @@ export class ApiError extends Error {
 }
 
 async function call<T>(path: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(`${ENV.apiUrl}${path}`, { ...init, headers: { "content-type": "application/json", ...init?.headers } });
+  const res = await fetch(`${ENV.apiUrl}${path}`, { signal: AbortSignal.timeout(30_000), ...init, headers: { "content-type": "application/json", ...init?.headers } });
   const body = await res.json().catch(() => ({}));
   if (!res.ok) throw new ApiError(body?.error?.code ?? "HTTP", body?.error?.message ?? `Request failed (${res.status})`, res.status);
   return body.data as T;
