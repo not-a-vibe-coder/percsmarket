@@ -35,6 +35,9 @@ jobs:
       - name: Indexer
         run: bun test
         working-directory: services/indexer
+      - name: Keeper
+        run: bun test
+        working-directory: services/keeper
 
   integration:
     # LiteSVM scenario tests (BACKEND.md §15) against the compiled program.
