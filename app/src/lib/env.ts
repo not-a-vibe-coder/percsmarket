@@ -1,10 +1,14 @@
 /** Public runtime config (Vercel env). Every value has a devnet default so local dev just works. */
+const API_ORIGIN = (process.env.NEXT_PUBLIC_API_URL ?? "https://percsmarket.onrender.com").replace(/\/$/, "");
+/** In the browser, go through the same-origin /backend rewrite (next.config.ts). */
+const viaProxy = (url: string) => (typeof window !== "undefined" && url.startsWith(API_ORIGIN) ? `/backend${url.slice(API_ORIGIN.length)}` : url);
+
 export const ENV = {
   cluster: (process.env.NEXT_PUBLIC_SOLANA_CLUSTER ?? "devnet") as "devnet" | "mainnet-beta",
   programId: process.env.NEXT_PUBLIC_PERCSMARKET_PROGRAM_ID ?? "AEYmDZPNY6BwtZVJenpfpf3ctjYTGTsviQWNFNLSZqVi",
   usdcMint: process.env.NEXT_PUBLIC_USDC_MINT ?? "F22bM75zDvdiLHBmxsvME1z4ZU88mkcgVJZBxUpEFAyV",
-  apiUrl: (process.env.NEXT_PUBLIC_API_URL ?? "https://percsmarket.onrender.com").replace(/\/$/, ""),
-  verifierUrl: (process.env.NEXT_PUBLIC_VERIFIER_URL ?? "https://percsmarket.onrender.com/verifier").replace(/\/$/, ""),
+  apiUrl: viaProxy(API_ORIGIN),
+  verifierUrl: viaProxy((process.env.NEXT_PUBLIC_VERIFIER_URL ?? `${API_ORIGIN}/verifier`).replace(/\/$/, "")),
   worldAppId: process.env.NEXT_PUBLIC_WORLD_APP_ID ?? "",
   worldAction: process.env.NEXT_PUBLIC_WORLD_ACTION ?? "percsmarket-creator",
 } as const;
