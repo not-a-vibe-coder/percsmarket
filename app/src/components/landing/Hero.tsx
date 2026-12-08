@@ -98,7 +98,7 @@ export function Hero() {
     frameW.current = FRAME_W * unit;
 
     // fit each word: widest allowed is the visible frame width
-    const visible = mobile ? Math.min(FRAME_W, W / unit) * 0.92 : 1330;
+    const visible = mobile ? Math.min(FRAME_W, W / unit) * 0.84 : 1330;
     const ctx = document.createElement("canvas").getContext("2d")!;
     const family = getComputedStyle(document.documentElement).getPropertyValue("--font-bricolage") || "sans-serif";
     ctx.font = `700 100px ${family}`;
@@ -412,7 +412,7 @@ export function Hero() {
       />
 
       {/* category tabs */}
-      <div className={`hero-rise absolute top-[86px] left-1/2 z-[50] -translate-x-1/2 max-[820px]:top-[68px] ${entered ? "is-in" : ""}`} style={{ ["--d" as string]: "330ms" }}>
+      <div className={`hero-rise absolute inset-x-0 top-[86px] z-[50] flex justify-center max-[820px]:top-[68px] ${entered ? "is-in" : ""}`} style={{ ["--d" as string]: "330ms" }}>
         <div className="relative flex gap-[clamp(18px,5vw,72px)] text-[clamp(14px,1.45vw,20px)] font-medium text-white" role="tablist" aria-label="Category">
           {CATEGORIES.map((c, i) => (
             <button
@@ -441,7 +441,7 @@ export function Hero() {
 
       {/* featured market + trade */}
       <div
-        className={`hero-rise absolute bottom-[max(28px,4.2vh)] left-1/2 z-[50] w-[min(92vw,560px)] -translate-x-1/2 text-center ${entered ? "is-in" : ""}`}
+        className={`hero-rise absolute inset-x-0 bottom-[max(28px,4.2vh)] z-[50] mx-auto w-[min(92vw,560px)] text-center max-[820px]:bottom-[88px] ${entered ? "is-in" : ""}`}
         style={{ ["--d" as string]: "570ms" }}
       >
         <p key={market.id} className="hero-swap mb-3 text-[clamp(14px,1.35vw,18px)] leading-snug font-medium text-white/90 [text-shadow:0_1px_6px_rgba(20,8,40,.25)]">
