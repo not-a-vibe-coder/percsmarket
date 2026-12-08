@@ -226,7 +226,7 @@ export function ParlayStory() {
   });
 
   return (
-    <section ref={sectionRef} id="parlays" aria-label="Parlays" className="relative h-[1300vh] bg-ink" style={{ ["--cw" as string]: "200" }}>
+    <section ref={sectionRef} id="parlays" aria-label="Parlays" className="relative h-[650vh] bg-ink" style={{ ["--cw" as string]: "200" }}>
       <div className="sticky top-0 h-[100svh] overflow-hidden">
         <Aurora intensity={0.22} />
 
