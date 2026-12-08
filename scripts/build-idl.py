@@ -30,4 +30,20 @@ if address:
     idl["address"] = address
 idl["events"] = sorted(events, key=lambda e: e["name"])
 idl["errors"] = errors
+
+# Like `anchor build`, drop Rust module paths from type names
+# (`percsmarket::state::Config` → `Config`) so clients use the short names.
+full = {t["name"] for t in idl["types"]}
+short = {n: n.rsplit("::", 1)[-1] for n in full}
+if len(set(short.values())) != len(short):
+    sys.exit("IDL type names collide once module paths are stripped")
+
+def strip(node):
+    if isinstance(node, dict):
+        return {k: (short.get(v, v) if k == "name" and isinstance(v, str) else strip(v)) for k, v in node.items()}
+    if isinstance(node, list):
+        return [strip(x) for x in node]
+    return node
+
+idl = strip(idl)
 print(json.dumps(idl, indent=2))
