@@ -1,0 +1,16 @@
+{
+  "name": "@percsmarket/ops",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "deploy:devnet": "sh deploy-program.sh",
+    "setup:devnet": "bun src/setup.ts",
+    "mint:devnet": "bun src/mint.ts"
+  },
+  "dependencies": {
+    "@coral-xyz/anchor": "^0.31.1",
+    "@percsmarket/sdk": "workspace:*",
+    "@solana/spl-token": "^0.4.9",
+    "@solana/web3.js": "^1.99.0"
+  }
+}
