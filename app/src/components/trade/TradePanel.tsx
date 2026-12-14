@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { PublicKey } from "@solana/web3.js";
 import {
   BPS,
@@ -22,6 +22,7 @@ import { useNow, usePortfolio, useWalletBalances } from "@/lib/chain/hooks";
 import { parseUsd, pct, timeLeft, usd } from "@/lib/format";
 import { isTrading } from "@/lib/markets";
 import { AmountInput, Tabs } from "@/components/app/ui";
+import { Ticket } from "@/components/app/Ticket";
 import { DecayChart } from "./DecayChart";
 import { OrderTicket, type OrderReceipt } from "./OrderTicket";
 import type { LeverageGuard } from "./RiskCard";
@@ -31,13 +32,18 @@ const YES_TINT = "#4ade80";
 const NO_TINT = "#fb7185";
 const fmtUnits = (x: bigint) => toNumber(x, USDC_UNIT).toLocaleString("en-US", { maximumFractionDigits: 2 });
 
-export function TradePanel({ m, initialSide = "yes", guard = null }: { m: MarketView; initialSide?: Side; guard?: LeverageGuard | null }) {
+export function TradePanel({ m, initialSide = "yes", initialPicked = false, guard = null }: { m: MarketView; initialSide?: Side; initialPicked?: boolean; guard?: LeverageGuard | null }) {
   const { client, owner, risk, send } = useChain();
   const now = useNow();
   const balances = useWalletBalances();
   const portfolio = usePortfolio();
   const [mode, setMode] = useState<Mode>("buy");
   const [side, setSide] = useState<Side>(initialSide);
+  // coupon flow: tap a side ticket → it dissolves into the order chip → the row swaps for a "picked" banner
+  const [hasPick, setHasPick] = useState(initialPicked);
+  const [choosing, setChoosing] = useState(!initialPicked);
+  const [pick, setPick] = useState<{ id: number; source: HTMLElement | null } | null>(null);
+  const ticketRefs = useRef<Record<Side, HTMLSpanElement | null>>({ yes: null, no: null });
   const [amount, setAmount] = useState("");
   const [lev, setLev] = useState(3);
 
@@ -92,6 +98,7 @@ export function TradePanel({ m, initialSide = "yes", guard = null }: { m: Market
   // ── blocked states, always spelled out ──
   let blocked: string | undefined;
   if (!owner) blocked = "Connect your wallet to trade.";
+  else if (!hasPick) blocked = "Tap YES or NO to pick a side.";
   else if (!trading) blocked = m.status === "trading" ? "This market has expired. Trading is closed while it resolves." : "This market is no longer trading.";
   else if (mode === "lev" && phase === "cutoff") blocked = `Leverage cap is 1x within ${timeLeft(Number(m.tauCut))} of expiry. Use spot instead.`;
   else if (mode === "lev" && guarded && effCap <= 1) blocked = `Leverage is off in the app for this market: ${guard!.reason}. Spot trading still works.`;
@@ -154,22 +161,64 @@ export function TradePanel({ m, initialSide = "yes", guard = null }: { m: Market
         ]}
       />
 
-      <div className="mt-4 grid grid-cols-2 gap-2">
-        {(["yes", "no"] as const).map((s) => {
-          const p = sidePrice(s, m.spot);
-          const on = side === s;
-          return (
-            <button
-              key={s}
-              onClick={() => setSide(s)}
-              className={`num cursor-pointer rounded-2xl border py-3 text-[15px] font-bold transition ${
-                on ? (s === "yes" ? "border-yes bg-yes text-ink" : "border-no bg-no text-ink") : "border-white/12 bg-white/5 text-white/80 hover:bg-white/10"
-              }`}
-            >
-              {s.toUpperCase()} {pct(p)}
-            </button>
-          );
-        })}
+      <div className="tp-slot mt-4">
+        <div className={`tp-row ${choosing ? "" : "is-off"}`} aria-hidden={!choosing}>
+          {(["yes", "no"] as const).map((s) => {
+            const p = sidePrice(s, m.spot);
+            return (
+              <button
+                key={s}
+                type="button"
+                tabIndex={choosing ? 0 : -1}
+                aria-label={`Pick ${s.toUpperCase()} at ${pct(p)}`}
+                className="cursor-pointer text-left"
+                onClick={() => {
+                  if (!choosing) return;
+                  setSide(s);
+                  setHasPick(true);
+                  setPick({ id: Date.now(), source: ticketRefs.current[s] });
+                }}
+              >
+                <Ticket
+                  ref={(el) => {
+                    ticketRefs.current[s] = el;
+                  }}
+                  kind={s}
+                  tag={s === "yes" ? "Bet it happens" : "Bet it doesn't"}
+                  code={s.toUpperCase()}
+                  right={pct(p)}
+                  dim={hasPick && side !== s}
+                />
+              </button>
+            );
+          })}
+        </div>
+        <div className={`tp-banner ${choosing ? "" : "is-on"}`} aria-hidden={choosing}>
+          <span className={`num grid size-8 shrink-0 place-items-center rounded-full text-[12px] font-bold text-ink ${side === "yes" ? "bg-yes" : "bg-no"}`}>{side === "yes" ? "Y" : "N"}</span>
+          <span className="min-w-0 flex-1">
+            <span className="block text-[14px] font-semibold">{side.toUpperCase()} picked</span>
+            <span className={`num block text-[12px] ${side === "yes" ? "text-yes" : "text-no"}`}>
+              {pct(price, 1)} now · each share pays $1 if {side.toUpperCase()}
+            </span>
+          </span>
+          <button type="button" tabIndex={choosing ? -1 : 0} onClick={() => {
+              for (const el of Object.values(ticketRefs.current)) if (el) el.style.clipPath = "";
+              setChoosing(true);
+            }} aria-label="Change side" className="grid size-7 cursor-pointer place-items-center rounded-full bg-white/10 text-white/70 hover:bg-white/20 hover:text-white">
+            <svg width="11" height="11" viewBox="0 0 12 12" aria-hidden>
+              <path d="M2.5 2.5l7 7M9.5 2.5l-7 7" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+            </svg>
+          </button>
+        </div>
+        <style>{`
+          .tp-slot{display:grid}
+          .tp-slot>*{grid-area:1/1}
+          .tp-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;transition:opacity .16s ease .14s,filter .16s ease .14s,transform .16s ease .14s}
+          .tp-row.is-off{opacity:0;filter:blur(6px);transform:scale(.98);pointer-events:none;transition-delay:0s}
+          .tp-banner{display:flex;align-items:center;gap:12px;align-self:center;height:56px;padding:0 10px 0 12px;border-radius:16px;background:rgba(0,0,0,.35);box-shadow:inset 0 0 0 1px rgba(255,255,255,.07);opacity:0;transform:translateY(6px);filter:blur(4px);pointer-events:none;transition:opacity .2s ease,transform .2s ease,filter .2s ease}
+          .tp-banner.is-on{opacity:1;transform:none;filter:none;pointer-events:auto;transition:opacity .3s ease .14s,transform .3s cubic-bezier(.2,.8,.2,1) .14s,filter .3s ease .14s}
+          @media (prefers-reduced-motion:reduce){.tp-row,.tp-banner{transition:opacity .2s linear!important;transform:none!important;filter:none!important}}
+        `}</style>
       </div>
 
       <div className="mt-4">
@@ -226,6 +275,9 @@ export function TradePanel({ m, initialSide = "yes", guard = null }: { m: Market
 
       <div className="mt-4">
         <OrderTicket
+          picked={hasPick}
+          pick={pick}
+          onLanded={() => setChoosing(false)}
           code={side.toUpperCase()}
           percent={toNumber(price) * 100}
           tint={tint}

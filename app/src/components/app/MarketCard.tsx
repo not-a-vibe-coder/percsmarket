@@ -43,7 +43,7 @@ export function MarketCard({ m, q, now }: { m: MarketView; q: QuestionMeta | nul
           </Link>
           <button
             disabled={!trading}
-            onClick={() => toggle({ market: m.address, side: "yes" })}
+            onClick={(e) => toggle({ market: m.address, side: "yes" }, e.currentTarget)}
             title={has(m.address) ? "Remove from parlay slip" : "Add YES to parlay slip"}
             className={`cursor-pointer rounded-full px-3 text-[13px] font-bold transition disabled:cursor-not-allowed disabled:opacity-35 ${has(m.address) ? "bg-pink text-white" : "bg-white/10 text-white hover:bg-white/20"}`}
           >

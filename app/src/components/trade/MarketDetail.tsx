@@ -106,13 +106,13 @@ export function MarketDetail({ address }: { address: string }) {
         </div>
 
         <aside className="space-y-3 lg:sticky lg:top-24 lg:self-start">
-          <TradePanel m={m} initialSide={params.get("side") === "no" ? "no" : "yes"} guard={model ? leverageGuard(insight, now) : null} />
+          <TradePanel m={m} initialSide={params.get("side") === "no" ? "no" : "yes"} initialPicked={params.get("side") === "yes" || params.get("side") === "no"} guard={model ? leverageGuard(insight, now) : null} />
           {trading && (
             <div className="grid grid-cols-2 gap-2">
               {(["yes", "no"] as const).map((s) => (
                 <button
                   key={s}
-                  onClick={() => toggle({ market: m.address, side: s })}
+                  onClick={(e) => toggle({ market: m.address, side: s }, e.currentTarget)}
                   className={`cursor-pointer rounded-full border px-3 py-2 text-[13px] font-semibold transition ${has(m.address, s) ? "border-pink bg-pink text-white" : "border-white/15 text-white/75 hover:bg-white/10"}`}
                 >
                   {has(m.address, s) ? `✓ ${s.toUpperCase()} in slip` : `+ ${s.toUpperCase()} to parlay`}

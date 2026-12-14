@@ -1,27 +1,23 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { PublicKey } from "@solana/web3.js";
-import { PRICE_SCALE, USDC_UNIT, combinedOdds, legEntryPrice, potentialPayout, toNumber, validateLegs, type LegValidationError } from "@percsmarket/sdk";
+import { PRICE_SCALE, USDC_UNIT, combinedOdds, legEntryPrice, potentialPayout, toNumber, validateLegs } from "@percsmarket/sdk";
 import { useChain } from "@/lib/chain/ChainProvider";
 import { useNow, usePortfolio, useWalletBalances } from "@/lib/chain/hooks";
 import { parseUsd, pct, usd } from "@/lib/format";
 import { isTrading } from "@/lib/markets";
 import { useMarketIndex } from "@/lib/useMarketIndex";
 import { useSlip } from "@/lib/slip";
-import { AmountInput, Empty, Panel, SideBadge, Skeleton } from "@/components/app/ui";
+import { AmountInput, Empty, Panel, Skeleton } from "@/components/app/ui";
 import { OrderTicket, type OrderReceipt } from "@/components/trade/OrderTicket";
 import { ParlaySlip, type SlipLeg } from "@/components/trade/ParlaySlip";
 import { TicketCard } from "./TicketCard";
+import { LEG_WHY as WHY } from "@/lib/legErrors";
+import { Ticket } from "@/components/app/Ticket";
+import { dissolveOut, STOPS } from "@/lib/dust";
 
-const WHY: Record<LegValidationError, string> = {
-  TooFewLegs: "A parlay needs at least 2 legs. Add markets from the Markets page.",
-  TooManyLegs: "Too many legs for one ticket.",
-  DuplicateLeg: "Two legs from the same market can't go on one ticket.",
-  CorrelatedLegs: "Two of these legs are in the same correlation group (for CoinGecko markets, the same category, e.g. two Meme markets), so they can't share a ticket. Remove one.",
-  PriceOutOfBand: "One leg is priced too close to 0% or 100% to be a parlay leg.",
-};
 
 export function ParlayBuilder() {
   const { client, owner, risk, send } = useChain();
@@ -31,6 +27,7 @@ export function ParlayBuilder() {
   const portfolio = usePortfolio();
   const now = useNow();
   const [stake, setStake] = useState("10");
+  const legRefs = useRef(new Map<string, HTMLSpanElement>());
   const stakeValue = parseUsd(stake);
 
   const legs: SlipLeg[] = useMemo(
@@ -83,23 +80,46 @@ export function ParlayBuilder() {
             ) : picks.length === 0 ? (
               <Empty title="Your slip is empty" body="Tap + on any market to add it as a leg." cta={{ href: "/markets", label: "Browse markets" }} />
             ) : (
-              <ul className="space-y-2">
+              <ul className="grid gap-2 sm:grid-cols-2">
                 {picks.map((p) => {
                   const im = byAddress.get(p.market);
                   const leg = legs.find((l) => l.market === p.market);
                   return (
-                    <li key={p.market} className="flex items-center gap-3 rounded-2xl bg-white/5 px-3 py-2.5">
-                      <span className="size-2.5 shrink-0 rounded-full" style={{ background: im?.accent ?? "#888" }} />
-                      <Link href={`/markets/${p.market}`} className="min-w-0 flex-1 truncate text-[14px] font-medium hover:underline">
-                        {im?.title ?? "Market not found"}
+                    <li key={p.market} className="flex items-center gap-2">
+                      <Link href={`/markets/${p.market}`} className="min-w-0 flex-1">
+                        <Ticket
+                          ref={(el) => {
+                            if (el) legRefs.current.set(p.market, el);
+                            else legRefs.current.delete(p.market);
+                          }}
+                          kind={p.side}
+                          seam={76}
+                          tag={im?.title ?? "Market not found"}
+                          code={p.side.toUpperCase()}
+                          right={leg ? pct(leg.entry) : "—"}
+                        />
                       </Link>
-                      <button onClick={() => toggle({ market: p.market, side: p.side === "yes" ? "no" : "yes" })} title="Switch side" className="cursor-pointer">
-                        <SideBadge side={p.side} />
-                      </button>
-                      <span className="num w-12 text-right text-[13px] text-white/70">{leg ? pct(leg.entry) : "—"}</span>
-                      <button onClick={() => remove(p.market)} aria-label="Remove leg" className="cursor-pointer px-1 text-white/45 hover:text-white">
-                        ×
-                      </button>
+                      <div className="flex shrink-0 flex-col gap-1">
+                        <button
+                          onClick={() => toggle({ market: p.market, side: p.side === "yes" ? "no" : "yes" })}
+                          title="Switch side"
+                          aria-label={`Switch to ${p.side === "yes" ? "NO" : "YES"}`}
+                          className="grid size-6 cursor-pointer place-items-center rounded-full bg-white/10 text-[11px] text-white/70 hover:bg-white/20 hover:text-white"
+                        >
+                          ⇄
+                        </button>
+                        <button
+                          onClick={async () => {
+                            const el = legRefs.current.get(p.market);
+                            if (el) await dissolveOut(el, STOPS[p.side]);
+                            remove(p.market);
+                          }}
+                          aria-label="Remove leg"
+                          className="grid size-6 cursor-pointer place-items-center rounded-full bg-white/10 text-white/70 hover:bg-white/20 hover:text-white"
+                        >
+                          ×
+                        </button>
+                      </div>
                     </li>
                   );
                 })}
@@ -125,6 +145,8 @@ export function ParlayBuilder() {
             <div className="mt-4">
               <OrderTicket
                 code="PARLAY"
+                kind="parlay"
+                picked={legs.length > 0}
                 percent={legs.length ? toNumber(prob) * 100 : undefined}
                 tint="#ec4899"
                 total={toNumber(stakeValue ?? 0n, USDC_UNIT)}

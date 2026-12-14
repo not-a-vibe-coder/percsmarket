@@ -12,6 +12,7 @@ import { usd } from "@/lib/format";
 import { useSlip } from "@/lib/slip";
 import { FaucetButton } from "./FaucetButton";
 import { TxToast } from "./TxToast";
+import { BetSlipDock } from "./BetSlipDock";
 import { WalletButton } from "./WalletButton";
 
 const NAV = [
@@ -137,6 +138,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       </div>
 
       <main className="relative z-10 mx-auto max-w-[1280px] px-4 pt-6 pb-24 sm:px-6">{children}</main>
+      <BetSlipDock />
       <TxToast />
     </div>
   );

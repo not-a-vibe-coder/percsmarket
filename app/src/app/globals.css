@@ -86,3 +86,132 @@ body {
     transition-duration: 0.001ms !important;
   }
 }
+
+/* ── coupon tickets (see components/app/Ticket.tsx and lib/dust.ts) ── */
+.pm-ticket {
+  --notch: 5px;
+  position: relative;
+  display: block;
+  overflow: hidden;
+  border-radius: 10px;
+  color: #191426;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.55),
+    inset 0 -1px 2px rgba(60, 40, 90, 0.12);
+  -webkit-mask:
+    radial-gradient(circle var(--notch) at var(--seam) 0, #0000 96%, #000) top/100% 51% no-repeat,
+    radial-gradient(circle var(--notch) at var(--seam) 100%, #0000 96%, #000) bottom/100% 51% no-repeat;
+  mask:
+    radial-gradient(circle var(--notch) at var(--seam) 0, #0000 96%, #000) top/100% 51% no-repeat,
+    radial-gradient(circle var(--notch) at var(--seam) 100%, #0000 96%, #000) bottom/100% 51% no-repeat;
+  transition:
+    filter 0.2s,
+    transform 0.16s ease,
+    opacity 0.25s;
+}
+.pm-ticket-seam {
+  position: absolute;
+  left: var(--seam);
+  top: 8px;
+  bottom: 8px;
+  border-left: 1px dashed rgba(25, 20, 38, 0.22);
+}
+.pm-ticket-tag {
+  position: absolute;
+  left: 10px;
+  top: 7px;
+  right: calc(100% - var(--seam) + 8px);
+  overflow: hidden;
+  font-size: 9px;
+  line-height: 11px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  opacity: 0.7;
+}
+.pm-ticket-line {
+  position: absolute;
+  inset: auto 0 0 0;
+  display: flex;
+  align-items: baseline;
+  white-space: nowrap;
+}
+.pm-ticket-code {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-left: 10px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+.pm-ticket-right {
+  flex: none;
+  width: calc(100% - var(--seam));
+  text-align: center;
+  font-weight: 700;
+}
+.pm-ticket-md {
+  height: 52px;
+}
+.pm-ticket-md .pm-ticket-line {
+  bottom: 9px;
+}
+.pm-ticket-md .pm-ticket-code {
+  font-size: 16px;
+  line-height: 22px;
+}
+.pm-ticket-md .pm-ticket-right {
+  font-size: 14px;
+  line-height: 22px;
+}
+.pm-ticket-sm {
+  height: 44px;
+}
+.pm-ticket-sm .pm-ticket-line {
+  bottom: 6px;
+}
+.pm-ticket-sm .pm-ticket-code {
+  font-size: 14px;
+  line-height: 20px;
+}
+.pm-ticket-sm .pm-ticket-right {
+  font-size: 13px;
+  line-height: 20px;
+}
+.pm-ticket-chip {
+  --notch: 2.5px;
+  width: 64px;
+  height: 24px;
+  border-radius: 5px;
+}
+.pm-ticket-chip .pm-ticket-seam {
+  top: 4px;
+  bottom: 4px;
+}
+.pm-ticket-chip .pm-ticket-line {
+  top: 0;
+  bottom: 0;
+  align-items: center;
+}
+.pm-ticket-chip .pm-ticket-code {
+  margin-left: 6px;
+  font-size: 9px;
+  font-family: var(--font-mono);
+}
+.pm-ticket-chip .pm-ticket-right {
+  font-size: 8px;
+}
+.pm-ticket-dim {
+  filter: saturate(0.25) brightness(0.55);
+  opacity: 0.75;
+}
+button:hover > .pm-ticket-dim,
+button:focus-visible > .pm-ticket-dim {
+  filter: saturate(0.6) brightness(0.8);
+  opacity: 0.95;
+}
+button:active > .pm-ticket {
+  transform: scale(0.97);
+}
