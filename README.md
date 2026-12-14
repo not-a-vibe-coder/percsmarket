@@ -2,6 +2,8 @@
 
 A Solana launchpad for prediction markets where every belief you hold is capital: trade it with leverage, use it as collateral, stack it into parlays and cash it out live.
 
+**Live demo:** https://percsmarkets.fun (Solana devnet)
+
 - **Launch** — World ID–gated, permissionless YES/NO markets seeded on a fixed-product AMM.
 - **Leverage** — long/short any market; the leverage cap decays to 1x before resolution, so the 0/1 jump cannot create bad debt.
 - **Cross-collateral** — pledge YES/NO tokens and parlay tickets into one margin account, with risk-based haircuts.
@@ -37,7 +39,7 @@ Routes: `/` landing, `/onboarding` (two info pages, then sign-up with Solflare).
 
 ## Long Tail × CoinGecko
 
-> Entry for **Long Tail: a CoinGecko API Hackathon on Solana** (Trading & Financial Markets track). The list below is the hackathon feature set.
+> Entry for **Long Tail: a CoinGecko API Hackathon on Solana** (Trading & Financial Markets track). The list below is the hackathon feature set. Live at https://percsmarkets.fun; try `/create` → "Any Solana token (CoinGecko)".
 
 **The feature: long-tail markets, powered by CoinGecko.** Pyth feed markets only cover a few assets (SOL, BTC, ETH). CoinGecko covers every listed coin and every Solana token with a pool, so anyone can open a market on **any Solana token**, with odds, risk and resolution evidence that all come from CoinGecko data.
 
