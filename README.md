@@ -4,7 +4,7 @@ A Solana launchpad for prediction markets where every belief you hold is capital
 
 **Live demo:** https://percsmarkets.fun (Solana devnet)
 
-- **Launch** — World ID–gated, permissionless YES/NO markets seeded on a fixed-product AMM.
+- **Launch** — connect your wallet, post a 50 USDC bond and 100 USDC seed liquidity: permissionless YES/NO markets on a fixed-product AMM. The creator pass is issued in the same signature.
 - **Leverage** — long/short any market; the leverage cap decays to 1x before resolution, so the 0/1 jump cannot create bad debt.
 - **Cross-collateral** — pledge YES/NO tokens and parlay tickets into one margin account, with risk-based haircuts.
 - **Parlays** — 2–5 legs, live cash-out priced from current odds; live tickets are themselves collateral.
@@ -98,7 +98,7 @@ CoinGecko v1 · solana:<mint> · pool:<pool address> · ≥ 0.0000231 USD
 ### How Solana is used
 
 - **Program:** `AEYmDZPNY6BwtZVJenpfpf3ctjYTGTsviQWNFNLSZqVi` on **devnet** (`deployments/devnet.json`), with test USDC mint `F22bM75zDvdiLHBmxsvME1z4ZU88mkcgVJZBxUpEFAyV` (use the in-app faucet).
-- **Wallet:** Solflare via the Solana wallet adapter. Market creation needs a World ID creator pass.
+- **Wallet:** Solflare via the Solana wallet adapter. Launching a market takes a creator pass, which the verifier issues to any wallet in one click (open mode). Spam protection is the bond, the seed liquidity and a cap of 3 open markets per pass. World ID passes are still supported with `CREATOR_PASS_MODE=worldid` and `NEXT_PUBLIC_WORLD_ID_PASS=1`.
 - **On-chain markets:**
   - Each long-tail market is a real `create_market` (creator kind) with YES/NO SPL mints, an AMM, decaying leverage, parlays and cross-collateral.
   - Resolution is `propose_outcome` → dispute window → `finalize_market` on chain. The CoinGecko evidence informs the proposal and any dispute.

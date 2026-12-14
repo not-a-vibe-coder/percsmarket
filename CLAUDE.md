@@ -10,7 +10,7 @@ Percsmarket is a Solana launchpad for prediction markets with:
 - leveraged positions whose **leverage cap decays to 1x before resolution**
 - **cross-collateral**: YES/NO tokens and parlay tickets can be pledged as margin
 - **parlays** with **live cash-out**
-- market creation gated by **World ID**; Solflare is the default wallet
+- market creation via a **creator pass**: open by default (bond + seed liquidity + open-markets cap), World ID optional (`CREATOR_PASS_MODE=worldid`); Solflare is the default wallet
 
 ---
 

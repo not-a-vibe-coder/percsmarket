@@ -9,12 +9,12 @@ Companion to [`OVERVIEW.md`](./OVERVIEW.md). This file covers the on-chain progr
 | Component | Stack | Responsibility |
 |---|---|---|
 | `programs/percsmarket` | Rust, Anchor | All state and money: markets, AMM, leveraged positions, margin accounts, parlays, vault, resolution |
-| `services/verifier` | TypeScript (Hono) | Verifies World ID proofs off-chain and returns a signed ed25519 attestation |
+| `services/verifier` | TypeScript (Hono) | Issues creator passes: signs the ed25519 attestation `register_human` checks (open mode: per wallet; World ID mode: per verified human) |
 | `services/keeper` | TypeScript | Permissionless cranks: TWAP, borrow accrual, deleverage, liquidate, resolve, settle |
 | `services/indexer` | TypeScript + Postgres/Supabase | Ingests program events and serves the read API to the frontend |
 | `packages/sdk` | TypeScript | PDA helpers, instruction builders, and TS copies of all on-chain math (used by the UI and the keeper) |
 
-External dependencies: **Pyth** pull oracle (`PriceUpdateV2`), **World ID** cloud verification, **Helius** (RPC and webhooks), **USDC** as the only collateral.
+External dependencies: **Pyth** pull oracle (`PriceUpdateV2`), **World ID** cloud verification (only with `CREATOR_PASS_MODE=worldid`), **Helius** (RPC and webhooks), **USDC** as the only collateral.
 
 ---
 
@@ -59,7 +59,12 @@ Health checks need every position, pledge and market involved, so they are passe
 
 ## 4. Market launch and identity
 
-### 4.1 World ID → `HumanPass`
+### 4.1 Creator pass → `HumanPass`
+The program only checks the verifier's ed25519 attestation, so the verifier's `CREATOR_PASS_MODE` sets the policy. Nothing on chain changes between modes.
+
+**Open mode (default).** `POST /pass { wallet }` signs `msg = (wallet, nullifier_hash, valid_until)` with `nullifier_hash = sha256("percsmarket:creator-pass:open:v1:" + base58 wallet)`, so each wallet maps to exactly one `HumanPass`. The endpoint is rate limited per IP. The frontend puts `[Ed25519Program verify, register_human, create_market]` in one transaction when it fits (it does for a standard launch). Spam protection is economic: `creator_bond`, `min_seed_liquidity` and `max_open_markets` per pass. This is no sybil protection: one person can open many wallets.
+
+**World ID mode** (`CREATOR_PASS_MODE=worldid`, app flag `NEXT_PUBLIC_WORLD_ID_PASS=1`):
 1. The frontend runs IDKit with action `percsmarket-creator` and signal set to the wallet pubkey.
 2. `POST /verify` on the verifier: it checks the proof with World ID cloud verify, then signs `msg = (wallet, nullifier_hash, valid_until)` with the verifier's ed25519 key.
 3. The frontend sends a transaction: `[Ed25519Program verify ix, register_human ix]`.
@@ -253,7 +258,8 @@ cash_out_value = stake · (1 − parlay_edge) · Π (cur_i / entry_i) · (1 − 
 ## 13. Off-chain services
 
 ### 13.1 Verifier
-- `POST /verify { proof, merkle_root, nullifier_hash, verification_level, wallet }` → `{ signature, message, valid_until, verifier_pubkey }`
+- Open mode: `POST /pass { wallet }` → `{ signature, message, nullifier_hash, valid_until, verifier_pubkey }`, rate limited per IP.
+- World ID mode: `POST /rp-context`, then `POST /verify { wallet, result }` (the IDKit 4 result) → the same response.
 - Canonical attestation bytes are UTF-8 `wallet:nullifier_hash:valid_until` (Unix seconds); the ed25519 instruction and `register_human` must verify these exact bytes.
 - It is stateless; the on-chain `HumanPass` PDA is what enforces uniqueness.
 
@@ -331,7 +337,7 @@ tests/          integration (anchor/litesvm) + scenario tests
 
 - API contracts are in `packages/sdk/src/contracts.ts`; the indexer migrations are in `services/indexer/migrations/`.
 - The indexer decodes Anchor event logs against the generated IDL and persists events idempotently.
-- The verifier calls a configurable World ID verification URL and signs the canonical attestation (§13.1).
+- The verifier signs the canonical attestation (§13.1): per wallet in open mode, or after World ID cloud verification in `worldid` mode.
 - `services/Dockerfile` provides generic Bun service images. Configure secrets, database, RPC and the deployed program address, and ship the IDL that matches the deployed program.
 
 ## 18. Implementation decisions

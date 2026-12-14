@@ -119,3 +119,17 @@ Append a short note at the end of each session: what changed, what's half-done, 
 **Next**
 - Add `COINGECKO_API_KEY` to Vercel (Production) and redeploy, then smoke-test https://percsmarkets.fun.
 - Capture the screenshots listed in `docs/screenshots/README.md`.
+
+## 2026-12-14 — open creator passes (World ID no longer required)
+
+**Changed** (no program change, no redeploy)
+- `services/verifier`: `CREATOR_PASS_MODE=open|worldid` (default `open`). Open mode adds `POST /verifier/pass {wallet}`: nullifier `sha256("percsmarket:creator-pass:open:v1:" + wallet)`, same attestation bytes as before, 10 passes/hour per IP. `/rp-context` and `/verify` only run in `worldid` mode. Tests port the program's ed25519 parser to check parity.
+- `/create`: no pass → "Get creator pass + launch market" puts `[ed25519, register_human, create_market]` in one transaction (measured to fit); the CoinGecko opening trade follows as step 2/2. A standalone "Get creator pass" button is also there. World ID UI is lazy-loaded behind `NEXT_PUBLIC_WORLD_ID_PASS=1`.
+- SDK `RiskParams.maxOpenMarkets` (from `Config`), used to block launches past the cap with a clear message.
+- Landing, onboarding, README, OVERVIEW, BACKEND §4.1/§13.1 and CLAUDE.md now describe bonded launches.
+
+**Next**
+- Set `CREATOR_PASS_MODE=open` on the Render service (or leave it unset; open is the default) and redeploy it, then smoke-test a launch on https://percsmarkets.fun with a fresh wallet.
+
+**Open questions**
+- Open mode has no sybil resistance: one person can create many wallets. The bond, seed and cap make spam costly, not impossible.

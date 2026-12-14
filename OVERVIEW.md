@@ -19,7 +19,7 @@ Percsmarket is a permissionless launchpad for YES/NO markets, with a trading lay
 
 | Layer | What it does |
 |---|---|
-| **Launch** | A verified human creates a market in seconds. It starts trading immediately on an automated market maker (AMM) seeded with the creator's liquidity. |
+| **Launch** | Anyone with a wallet creates a market in seconds by posting a bond and seed liquidity. It starts trading immediately on an automated market maker (AMM) seeded with the creator's liquidity. |
 | **Leverage** | Long or short any market with leverage. The **maximum leverage decays to 1x as resolution approaches**, so the 0/1 jump can never create bad debt. |
 | **Cross-collateral** | Use open positions in one market as collateral for positions in other markets, with haircuts based on risk. |
 | **Parlays** | Combine legs from several markets into one ticket. You can **cash out live** at any time, priced from the legs' current odds. |
@@ -30,7 +30,7 @@ Percsmarket is a permissionless launchpad for YES/NO markets, with a trading lay
 ## 3. Core features
 
 ### 3.1 Market launchpad
-- Creating a market requires **World ID** (one verified human per creator pass), which shuts out sybil spam.
+- Creating a market takes a **creator pass** (`HumanPass`). In the default open mode the verifier issues one per wallet in one click, signed together with the launch; spam protection is the bond, the seed liquidity and the open-markets cap per pass. World ID passes (one human, one pass) remain available as `CREATOR_PASS_MODE=worldid`.
 - The creator posts a **creator bond** plus **seed liquidity**.
 - Two kinds of market:
   - **Feed markets** resolve themselves from a Pyth price feed, e.g. "SOL > $300 at 2027-01-01 00:00 UTC". Anyone can trigger resolution.
@@ -73,7 +73,7 @@ Details in the README's "Long Tail × CoinGecko" section.
 
 ## 4. User flows
 
-1. **Create:** connect Solflare → verify with World ID once → fill in the market form (question, type, expiry, feed or creator) → post bond and seed liquidity → the market goes live.
+1. **Create:** connect Solflare → fill in the market form (question, type, expiry, feed or creator) → post a 50 USDC bond and 100 USDC seed liquidity (the creator pass is issued in the same signature) → the market goes live.
 2. **Trade spot:** buy YES or NO from the AMM and hold until resolution or sell any time.
 3. **Trade with leverage:** choose a side and leverage (the slider is capped by the live decay curve) → post margin → watch your health and the shrinking cap.
 4. **Use as collateral:** pledge YES/NO tokens or parlay tickets into the margin account → borrowing power goes up → open more positions.
@@ -85,7 +85,7 @@ Details in the README's "Long Tail × CoinGecko" section.
 | Judge | Where they'll notice it |
 |---|---|
 | **Phoenix** | Proper perps mechanics: margin, liquidation, open-interest caps, TWAP marking, and above all leverage decay as the fix for binary-outcome bad debt. |
-| **World** | World ID gates market creation (one human, one creator pass), which goes beyond a login checkbox. |
+| **World** | World ID creator passes (one human, one pass) are built in and can be switched back on with `CREATOR_PASS_MODE=worldid`; the default is open, bonded launches. |
 | **Solflare** | Solflare is the default wallet in the flows. YES/NO tokens and parlay tickets show up cleanly as wallet assets. |
 
 ## 6. High-level architecture
@@ -94,7 +94,7 @@ Details in the README's "Long Tail × CoinGecko" section.
 flowchart LR
   U[User - Solflare] --> FE[Next.js frontend]
   FE -->|tx| P[Anchor program: percsmarket]
-  FE -->|World ID proof| V[Verifier service]
+  FE -->|wallet, or World ID proof| V[Verifier service]
   V -->|ed25519 attestation| FE
   P --> PY[(Pyth price feeds)]
   K[Keeper service] -->|crank: TWAP, deleverage, liquidate, resolve, settle parlays| P
