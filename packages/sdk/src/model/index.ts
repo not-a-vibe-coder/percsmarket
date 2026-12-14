@@ -2,3 +2,4 @@
 export * from "./fairOdds";
 export * from "./risk";
 export * from "./opening";
+export * from "./category";

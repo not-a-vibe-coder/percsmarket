@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useCallback, useMemo, useState } from "react";
 import { QUESTION_CATEGORIES, QUESTION_LIMITS, USDC_UNIT, toNumber, validateQuestion, type QuestionCategory, type QuestionMeta } from "@percsmarket/sdk";
 import type { CmpName } from "@percsmarket/sdk/client";
-import { openingPrice, tradeToPrice } from "@percsmarket/sdk/model";
+import { correlationTag, openingPrice, tradeToPrice } from "@percsmarket/sdk/model";
 import type { PublicKey, TransactionInstruction } from "@solana/web3.js";
 import { fitsOneTx } from "@/lib/chain/txSize";
 import { api } from "@/lib/api";
@@ -94,6 +94,8 @@ export function CreateMarket() {
         questionUri: uri,
         expiry: expiryTs,
         seedLiquidity: seedValue,
+        // CoinGecko markets: correlation_tag from the coin's category, so parlays can't stack two of a kind
+        correlationTag: kind === "longtail" && longTail.group ? await correlationTag(longTail.group.key) : undefined,
         kind:
           kind === "feed"
             ? { feed: { feedId: Uint8Array.from(f.id.match(/../g)!.map((h) => parseInt(h, 16))), strike: BigInt(Math.round(strikeNum * 10 ** -f.expo)), expo: f.expo, cmp } }

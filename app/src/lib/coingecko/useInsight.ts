@@ -6,7 +6,7 @@
  * Every value is what CoinGecko returned, or null; nothing is filled in.
  */
 import { useEffect, useMemo, useState } from "react";
-import { SECONDS_PER_YEAR, historyWindow, probability, realizedVol, type Cmp, type VolEstimate } from "@percsmarket/sdk/model";
+import { SECONDS_PER_YEAR, correlationGroup, historyWindow, probability, realizedVol, type Cmp, type VolEstimate } from "@percsmarket/sdk/model";
 import { cg } from "./browser";
 
 export type CgSubject = { kind: "coin"; id: string } | { kind: "onchain_token"; address: string; pool: string };
@@ -16,6 +16,10 @@ export interface CgInsight {
   name: string;
   symbol: string;
   image: string | null;
+  /** CoinGecko coin id (for on-chain tokens, when CoinGecko lists the token as a coin). */
+  coinId: string | null;
+  /** CoinGecko category ids of that coin; null when there is no coin. */
+  categoryIds: string[] | null;
   priceUsd: number | null;
   /** Unix seconds when this price was fetched. */
   fetchedAt: number;
@@ -38,11 +42,14 @@ export const subjectKey = (s: CgSubject | null) => (!s ? "" : s.kind === "coin" 
 async function loadSpot(s: CgSubject) {
   if (s.kind === "coin") {
     const c = await cg.coin(s.id);
-    return { name: c.name, symbol: c.symbol, image: c.image, priceUsd: c.priceUsd, liquidityUsd: null, volume24hUsd: c.volume24hUsd, marketCapUsd: c.marketCapUsd, fdvUsd: c.fdvUsd, poolName: null, poolCreatedAt: null };
+    return { name: c.name, symbol: c.symbol, image: c.image, coinId: c.id, categoryIds: c.categoryIds, priceUsd: c.priceUsd, liquidityUsd: null, volume24hUsd: c.volume24hUsd, marketCapUsd: c.marketCapUsd, fdvUsd: c.fdvUsd, poolName: null, poolCreatedAt: null };
   }
   // the exact pool drives price, liquidity, volume and age; the token gives valuation
   const [p, t] = await Promise.all([cg.pool(s.pool, s.address), cg.token(s.address).catch(() => null)]);
+  const coin = t?.coinId ? await cg.coin(t.coinId).catch(() => null) : null;
   return {
+    coinId: t?.coinId ?? null,
+    categoryIds: coin?.categoryIds ?? null,
     name: t?.name ?? p.name,
     symbol: t?.symbol ?? p.name.split(" ")[0] ?? "?",
     image: t?.image ?? null,
@@ -114,6 +121,12 @@ export function useCgInsight(subject: CgSubject | null, horizonSec: number) {
     [key, current, v],
   );
   return { data, loading: !!subject && !current && !error, volLoading: !!subject && !v, error: subject ? error : null };
+}
+
+/** The CoinGecko correlation group (category, else coin, else token) for a subject. */
+export function insightGroup(i: CgInsight | null) {
+  if (!i) return null;
+  return correlationGroup(i.categoryIds, i.coinId ? { id: i.coinId, symbol: i.symbol } : null, i.subject.kind === "onchain_token" ? { mint: i.subject.address, symbol: i.symbol } : undefined);
 }
 
 /** Model probability for `cmp strike` at `expiry`, or null when the inputs aren't real. */

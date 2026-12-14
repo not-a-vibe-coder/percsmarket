@@ -12,6 +12,7 @@ import { marketModelRef } from "@/lib/coingecko/marketRef";
 import { useCgInsight } from "@/lib/coingecko/useInsight";
 import { useSlip } from "@/lib/slip";
 import { Empty, Skeleton, Stat } from "@/components/app/ui";
+import { CorrelationNote } from "./CorrelationNote";
 import { FairOdds } from "./FairOdds";
 import { RiskCard, leverageGuard } from "./RiskCard";
 import { PriceChart } from "./PriceChart";
@@ -81,6 +82,7 @@ export function MarketDetail({ address }: { address: string }) {
                 </p>
               )}
               {q?.resolutionSource && <p>Source: {q.resolutionSource}</p>}
+              <CorrelationNote m={m} insight={model?.origin === "reference" ? insight.data : null} />
               <p>
                 Open interest:{" "}
                 <span className="num">

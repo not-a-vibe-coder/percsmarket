@@ -53,6 +53,8 @@ export interface CoinDetail {
   fdvUsd: Maybe;
   volume24hUsd: Maybe;
   solanaMint: string | null;
+  /** CoinGecko category ids (`categories_details[].id`), e.g. "meme-token". */
+  categoryIds: string[];
   /** Unix seconds of CoinGecko's last update. */
   updatedAt: number | null;
 }

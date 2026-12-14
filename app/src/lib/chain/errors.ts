@@ -1,14 +1,20 @@
 /** Turn a failed transaction into one readable sentence. */
 import { IDL } from "@percsmarket/sdk/client";
 
-const byCode = new Map<number, string>(((IDL as any).errors ?? []).map((e: { code: number; msg: string }) => [e.code, e.msg]));
+/** Plainer wording for program errors users can actually hit; everything else uses the IDL message. */
+const PLAIN: Record<string, string> = {
+  CorrelatedLegs: "Two of these legs are in the same correlation group (for CoinGecko markets, the same category, e.g. two Meme markets), so they can't share a ticket. Remove one.",
+};
+
+const byCode = new Map<number, string>(((IDL as any).errors ?? []).map((e: { code: number; name: string; msg: string }) => [e.code, PLAIN[e.name] ?? e.msg]));
+const byMsg = new Map<string, string>(((IDL as any).errors ?? []).filter((e: { name: string }) => PLAIN[e.name]).map((e: { name: string; msg: string }) => [e.msg, PLAIN[e.name]!]));
 
 export function txErrorMessage(e: unknown): string {
   const err = e as { message?: string; logs?: string[]; transactionLogs?: string[] };
   const text = [err?.message ?? String(e), ...(err?.logs ?? err?.transactionLogs ?? [])].join("\n");
   if (/User rejected|rejected the request|Transaction cancelled/i.test(text)) return "You cancelled the transaction in your wallet.";
   const anchor = text.match(/Error Message: ([^.\n]+)/);
-  if (anchor) return anchor[1]!;
+  if (anchor) return byMsg.get(anchor[1]!) ?? anchor[1]!;
   const custom = text.match(/custom program error: 0x([0-9a-f]+)/i);
   if (custom) {
     const code = parseInt(custom[1]!, 16);

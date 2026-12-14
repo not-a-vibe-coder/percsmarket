@@ -9,11 +9,11 @@
  */
 import { useEffect, useMemo, useState } from "react";
 import { QUESTION_LIMITS, formatCgReference, formatStrike, type CgReference, type QuestionMeta, type RefCmp } from "@percsmarket/sdk";
-import { SECONDS_PER_YEAR, suggestStrikes } from "@percsmarket/sdk/model";
+import { SECONDS_PER_YEAR, suggestStrikes, type CorrelationGroup } from "@percsmarket/sdk/model";
 import { cg } from "@/lib/coingecko/browser";
 import { prob, usdCompact, usdPrice } from "@/lib/coingecko/format";
 import type { CoinHit, SearchResult, TokenHit } from "@/lib/coingecko/types";
-import { fairProbability, useCgInsight, type CgInsight, type CgSubject } from "@/lib/coingecko/useInsight";
+import { fairProbability, insightGroup, useCgInsight, type CgInsight, type CgSubject } from "@/lib/coingecko/useInsight";
 import { useNow } from "@/lib/chain/hooks";
 import { AmountInput, Blocked, Skeleton } from "@/components/app/ui";
 import { CgCredit } from "@/components/app/CgCredit";
@@ -24,6 +24,8 @@ export interface LongTailDraft {
   question: QuestionMeta | null;
   blocked: string | null;
   insight: CgInsight | null;
+  /** CoinGecko correlation group → on-chain correlation_tag. */
+  group?: CorrelationGroup | null;
   /** Model P(YES) at creation (minute resolution), or null when there's no volatility estimate. */
   modelYes?: number | null;
 }
@@ -101,6 +103,7 @@ export function LongTailFields({ expiryTs, onChange }: { expiryTs: number; onCha
       blocked: null,
       insight: i,
       modelYes: fairProbability(i, strikeNum, cmp, expiryTs, nowMin),
+      group: insightGroup(i),
     };
   }, [picked, insight.error, i, strikeNum, cmp, expiryTs, nowMin]);
 
@@ -143,6 +146,7 @@ export function LongTailFields({ expiryTs, onChange }: { expiryTs: number; onCha
                 <p className="num text-[11px] text-white/45">live · refreshes every 60s</p>
                 <CgCredit />
               </div>
+              <GroupNote group={insightGroup(i)} className="w-full" />
             </div>
           )}
         </div>
@@ -237,5 +241,23 @@ function SearchResults({ r, onCoin, onToken }: { r: SearchResult; onCoin: (c: Co
         </div>
       )}
     </div>
+  );
+}
+
+/** "Category: Meme (CoinGecko) · parlays can't combine two Meme markets" */
+export function GroupNote({ group, className = "" }: { group: CorrelationGroup | null; className?: string }) {
+  if (!group) return null;
+  return (
+    <p className={`text-[12px] text-white/60 ${className}`}>
+      {group.source === "category" ? (
+        <>
+          Category: <b className="text-white/85">{group.label}</b> (CoinGecko) · parlays can&apos;t combine two {group.label} markets
+        </>
+      ) : (
+        <>
+          Correlation group: <b className="text-white/85">{group.label}</b> (no CoinGecko theme matched) · parlays can&apos;t combine two {group.label} markets
+        </>
+      )}
+    </p>
   );
 }

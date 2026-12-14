@@ -123,6 +123,7 @@ export async function coinDetail(id: string): Promise<CoinDetail> {
     image?: { small?: string };
     platforms?: Record<string, string>;
     detail_platforms?: Record<string, { contract_address?: string }>;
+    categories_details?: Array<{ id?: string }>;
     market_data?: {
       current_price?: { usd?: number };
       market_cap?: { usd?: number };
@@ -130,7 +131,7 @@ export async function coinDetail(id: string): Promise<CoinDetail> {
       total_volume?: { usd?: number };
       last_updated?: string;
     };
-  }>(`/coins/${id}`, { localization: false, tickers: false, market_data: true, community_data: false, developer_data: false, sparkline: false }, TTL.price);
+  }>(`/coins/${id}`, { localization: false, tickers: false, market_data: true, community_data: false, developer_data: false, sparkline: false, include_categories_details: true }, TTL.price);
   const md = r.market_data;
   return {
     kind: "coin",
@@ -143,6 +144,7 @@ export async function coinDetail(id: string): Promise<CoinDetail> {
     fdvUsd: num(md?.fully_diluted_valuation?.usd) || null,
     volume24hUsd: num(md?.total_volume?.usd),
     solanaMint: str(r.detail_platforms?.[NETWORK]?.contract_address) ?? str(r.platforms?.[NETWORK]),
+    categoryIds: (r.categories_details ?? []).map((c) => str(c.id)).filter((x): x is string => x !== null),
     updatedAt: isoSeconds(md?.last_updated),
   };
 }
