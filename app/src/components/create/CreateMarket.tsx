@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { QUESTION_CATEGORIES, QUESTION_LIMITS, USDC_UNIT, toNumber, validateQuestion, type QuestionCategory, type QuestionMeta } from "@percsmarket/sdk";
 import type { CmpName } from "@percsmarket/sdk/client";
 import { api } from "@/lib/api";
@@ -10,9 +10,10 @@ import { useHumanPass, useWalletBalances } from "@/lib/chain/hooks";
 import { parseUsd, usd } from "@/lib/format";
 import { FEEDS } from "@/lib/markets";
 import { AmountInput, Blocked, Button, Empty, Panel, Skeleton, Tabs } from "@/components/app/ui";
+import { LongTailFields, type LongTailDraft } from "./LongTailFields";
 import { WorldIdVerify } from "./WorldIdVerify";
 
-type Kind = "feed" | "creator";
+type Kind = "feed" | "longtail" | "creator";
 const CMP_LABEL: Record<CmpName, string> = { gt: "above", gte: "at or above", lt: "below", lte: "at or below" };
 
 /** datetime-local value for now + `minutes`, in the browser's timezone. */
@@ -37,6 +38,8 @@ export function CreateMarket() {
   const [source, setSource] = useState("");
   const [expiry, setExpiry] = useState(() => localIn(60 * 24));
   const [seed, setSeed] = useState(() => toNumber(risk.minSeedLiquidity, USDC_UNIT).toString());
+  const [longTail, setLongTail] = useState<LongTailDraft>({ question: null, blocked: "Search for a token and pick one.", insight: null });
+  const onLongTail = useCallback((d: LongTailDraft) => setLongTail(d), []);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
 
@@ -53,14 +56,16 @@ export function CreateMarket() {
       if (!(strikeNum > 0)) return { title: "", category: "crypto" };
       return { title: `Will ${f.symbol} be ${CMP_LABEL[cmp]} $${strikeNum.toLocaleString("en-US")} at ${when}?`, category: "crypto", resolutionSource: `Pyth ${f.symbol} price feed` };
     }
+    if (kind === "longtail") return longTail.question ?? { title: "", category: "crypto" };
     return { title: title.trim(), category, ...(description.trim() && { description: description.trim() }), ...(source.trim() && { resolutionSource: source.trim() }) };
-  }, [kind, f.symbol, cmp, strikeNum, expiryTs, title, category, description, source]);
+  }, [kind, f.symbol, cmp, strikeNum, expiryTs, title, category, description, source, longTail.question]);
 
   let blocked: string | undefined;
   if (!owner) blocked = "Connect your wallet to create a market.";
   else if (!pass.data) blocked = "Verify with World ID first — one human, one creator pass.";
   else if (kind === "feed" && !(strikeNum > 0)) blocked = "Enter a strike price.";
-  else if (kind === "creator" && validateQuestion(question).length) blocked = validateQuestion(question)[0];
+  else if (kind === "longtail" && longTail.blocked) blocked = longTail.blocked;
+  else if (kind !== "feed" && validateQuestion(question).length) blocked = validateQuestion(question)[0];
   else if (!(expiryTs > Date.now() / 1000 + 15 * 60)) blocked = "Expiry must be at least 15 minutes from now.";
   else if (!seedValue || seedValue < risk.minSeedLiquidity) blocked = `Seed liquidity must be at least ${usd(risk.minSeedLiquidity, 0)}.`;
   else if (cost > wallet) blocked = `You need ${usd(cost)} (seed + ${usd(risk.creatorBond, 0)} bond); your wallet has ${usd(wallet)}.`;
@@ -112,7 +117,15 @@ export function CreateMarket() {
           </Panel>
 
           <Panel title="2 · The question">
-            <Tabs value={kind} onChange={setKind} items={[{ id: "feed", label: "Price feed (auto-resolves)" }, { id: "creator", label: "Anything (you resolve)" }]} />
+            <Tabs
+              value={kind}
+              onChange={setKind}
+              items={[
+                { id: "feed", label: "Price feed (auto-resolves)" },
+                { id: "longtail", label: "Any Solana token (CoinGecko)" },
+                { id: "creator", label: "Anything (you resolve)" },
+              ]}
+            />
             {kind === "feed" ? (
               <div className="mt-4 grid gap-4 sm:grid-cols-3">
                 <label className="block text-[12px] text-white/60">
@@ -137,6 +150,8 @@ export function CreateMarket() {
                 </label>
                 <AmountInput label="Strike" suffix="USD" value={strike} onChange={setStrike} />
               </div>
+            ) : kind === "longtail" ? (
+              <LongTailFields expiryTs={expiryTs} onChange={onLongTail} />
             ) : (
               <div className="mt-4 space-y-4">
                 <label className="block text-[12px] text-white/60">
