@@ -1,0 +1,91 @@
+/** Normalized CoinGecko data the /api/cg routes return. Safe to import in the browser. */
+
+/** A number CoinGecko reported, or null when it didn't. Never a made-up fallback. */
+export type Maybe = number | null;
+
+export interface CoinHit {
+  kind: "coin";
+  id: string;
+  name: string;
+  symbol: string;
+  thumb: string | null;
+  marketCapRank: Maybe;
+}
+
+export interface PoolSummary {
+  address: string;
+  name: string;
+  /** USD price of the token this pool was looked up for (null when not reported). */
+  priceUsd: Maybe;
+  reserveUsd: Maybe;
+  volume24hUsd: Maybe;
+  /** Unix seconds; null when CoinGecko doesn't report it. */
+  createdAt: number | null;
+}
+
+export interface TokenHit {
+  kind: "onchain_token";
+  network: "solana";
+  address: string;
+  name: string;
+  symbol: string;
+  image: string | null;
+  coinId: string | null;
+  /** The deepest pool for this token in the search results. */
+  pool: PoolSummary;
+}
+
+export interface SearchResult {
+  coins: CoinHit[];
+  tokens: TokenHit[];
+  /** Which half failed, if one did; the other half is still real data. */
+  partial: null | { failed: "coins" | "tokens"; message: string };
+}
+
+export interface CoinDetail {
+  kind: "coin";
+  id: string;
+  name: string;
+  symbol: string;
+  image: string | null;
+  priceUsd: Maybe;
+  marketCapUsd: Maybe;
+  fdvUsd: Maybe;
+  volume24hUsd: Maybe;
+  solanaMint: string | null;
+  /** Unix seconds of CoinGecko's last update. */
+  updatedAt: number | null;
+}
+
+export interface TokenDetail {
+  kind: "onchain_token";
+  network: "solana";
+  address: string;
+  name: string;
+  symbol: string;
+  image: string | null;
+  coinId: string | null;
+  priceUsd: Maybe;
+  fdvUsd: Maybe;
+  marketCapUsd: Maybe;
+  totalReserveUsd: Maybe;
+  volume24hUsd: Maybe;
+}
+
+/** `[unix seconds, USD price]`, oldest first. */
+export type PricePoint = [number, number];
+
+export interface History {
+  points: PricePoint[];
+  /** "coin:market_chart" or "pool:ohlcv/hour" etc.: where the points came from. */
+  source: string;
+}
+
+export interface PriceAt {
+  /** The requested time (market expiry). */
+  target: number;
+  /** Time of the data point used: the first one at or after `target`. */
+  at: number;
+  priceUsd: number;
+  source: string;
+}
