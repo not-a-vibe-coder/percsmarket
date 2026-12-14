@@ -2,13 +2,17 @@
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
+import { useMemo } from "react";
 import { USDC_UNIT, toNumber } from "@percsmarket/sdk";
 import { useMarket, useNow, useQuestion } from "@/lib/chain/hooks";
 import { explorerAddress } from "@/lib/env";
 import { pct, shortAddr, timeLeft } from "@/lib/format";
 import { feedSymbol, isTrading, marketCategory, marketTitle, statusLabel, strikeText } from "@/lib/markets";
+import { marketModelRef } from "@/lib/coingecko/marketRef";
+import { useCgInsight } from "@/lib/coingecko/useInsight";
 import { useSlip } from "@/lib/slip";
 import { Empty, Skeleton, Stat } from "@/components/app/ui";
+import { FairOdds } from "./FairOdds";
 import { PriceChart } from "./PriceChart";
 import { ResolutionPanel } from "./ResolutionPanel";
 import { TradePanel } from "./TradePanel";
@@ -23,6 +27,8 @@ export function MarketDetail({ address }: { address: string }) {
   const now = useNow();
   const params = useSearchParams();
   const { toggle, has } = useSlip();
+  const model = useMemo(() => (m ? marketModelRef(m, q) : null), [m, q]);
+  const insight = useCgInsight(model?.subject ?? null, m ? m.expiry - now : 0);
 
   if (market.loading && !m) {
     return (
@@ -62,6 +68,7 @@ export function MarketDetail({ address }: { address: string }) {
             <Stat label="Pool depth" value={`$${toNumber(liquidity, USDC_UNIT).toLocaleString("en-US", { maximumFractionDigits: 0 })}`} />
           </div>
           <PriceChart market={m.address} live={m.spot} />
+          {model && <FairOdds m={m} model={model} insight={insight} now={now} />}
           <YourStake m={m} />
           <ResolutionPanel m={m} />
           <div className="glass rounded-[24px] p-5 text-[13px] text-white/60">
