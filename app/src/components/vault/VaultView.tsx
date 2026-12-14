@@ -1,5 +1,6 @@
 "use client";
 
+import { PageHead } from "@/components/app/grid";
 import { useState } from "react";
 import { PRICE_SCALE, USDC_UNIT, toNumber } from "@percsmarket/sdk";
 import { pda } from "@percsmarket/sdk/pda";
@@ -71,10 +72,7 @@ export function VaultView() {
 
   return (
     <div>
-      <h1 className="text-[clamp(28px,4vw,44px)] font-bold tracking-tight">Liquidity vault</h1>
-      <p className="mt-1 max-w-2xl text-[15px] text-white/60">
-        LPs are the counterparty to leveraged positions and parlays, and earn their spreads, borrow fees and the parlay edge. Open interest is capped per market and payouts per ticket.
-      </p>
+      <PageHead title="Liquidity vault" sub={<>LPs are the counterparty to leveraged positions and parlays, and earn their spreads, borrow fees and the parlay edge. Open interest is capped per market and payouts per ticket.</>} />
 
       {!s ? (
         <Skeleton className="mt-6 h-64" />

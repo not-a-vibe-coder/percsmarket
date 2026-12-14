@@ -1,5 +1,6 @@
 "use client";
 
+import { PageHead } from "@/components/app/grid";
 import { useRouter } from "next/navigation";
 import { useCallback, useMemo, useState } from "react";
 import { QUESTION_CATEGORIES, QUESTION_LIMITS, USDC_UNIT, toNumber, validateQuestion, type QuestionCategory, type QuestionMeta } from "@percsmarket/sdk";
@@ -164,10 +165,7 @@ export function CreateMarket({ prefill = null }: { prefill?: Prefill | null }) {
 
   return (
     <div>
-      <h1 className="text-[clamp(28px,4vw,44px)] font-bold tracking-tight">Create a market</h1>
-      <p className="mt-1 max-w-2xl text-[15px] text-white/60">
-        Connect your wallet, post a {usd(risk.creatorBond, 0)} bond (returned when it resolves honestly) and at least {usd(risk.minSeedLiquidity, 0)} of seed liquidity, earning LP fees on every trade.
-      </p>
+      <PageHead title="Create a market" sub={<>Connect your wallet, post a {usd(risk.creatorBond, 0)} bond (returned when it resolves honestly) and at least {usd(risk.minSeedLiquidity, 0)} of seed liquidity, earning LP fees on every trade.</>} />
 
       <div className="mt-6">
         <TrendingStrip />

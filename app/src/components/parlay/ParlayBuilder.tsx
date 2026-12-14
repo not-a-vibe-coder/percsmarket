@@ -1,5 +1,6 @@
 "use client";
 
+import { PageHead } from "@/components/app/grid";
 import Link from "next/link";
 import { useMemo, useRef, useState } from "react";
 import { PublicKey } from "@solana/web3.js";
@@ -67,10 +68,7 @@ export function ParlayBuilder() {
 
   return (
     <div>
-      <h1 className="text-[clamp(28px,4vw,44px)] font-bold tracking-tight">Parlay</h1>
-      <p className="mt-1 max-w-2xl text-[15px] text-white/60">
-        Stack 2–{risk.maxLegs} legs from different markets. Odds multiply, there&apos;s no extra leverage, and you can cash out live before the legs resolve.
-      </p>
+      <PageHead title="Parlay" sub={<>Stack 2–{risk.maxLegs} legs from different markets. Odds multiply, there&apos;s no extra leverage, and you can cash out live before the legs resolve.</>} />
 
       <div className="mt-6 grid gap-5 lg:grid-cols-[1fr_420px]">
         <div className="min-w-0 space-y-5">
