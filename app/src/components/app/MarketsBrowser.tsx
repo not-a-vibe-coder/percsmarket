@@ -96,7 +96,7 @@ export function MarketsBrowser() {
         <div className="mt-6">
           <Empty
             title={view === "live" ? "No live markets here yet" : view === "resolving" ? "Nothing waiting on resolution" : "No resolved markets yet"}
-            body={view === "live" ? "Verified humans can launch one in a minute." : undefined}
+            body={view === "live" ? "Connect a wallet, post a 50 USDC bond and 100 USDC seed liquidity, and launch one in a minute." : undefined}
             cta={view === "live" ? { href: "/create", label: "Create a market" } : undefined}
           />
         </div>

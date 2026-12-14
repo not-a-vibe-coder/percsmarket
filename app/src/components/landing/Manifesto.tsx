@@ -141,7 +141,7 @@ export function Manifesto() {
               <Label w="on Solana" bg={LILAC} rot={0} small />
             </span>
             <span className="mf-pop absolute -top-[1.1em] left-[3.4em]" style={{ ["--r" as string]: "-4deg" }}>
-              <Label w="World ID gated" bg={ROSE} rot={0} small />
+              <Label w="bonded launches" bg={ROSE} rot={0} small />
             </span>
             <span className="mf-pop absolute -bottom-[1em] left-[.6em]" style={{ ["--r" as string]: "4deg" }}>
               <Label w="Solflare first" bg={ICE} rot={0} small />

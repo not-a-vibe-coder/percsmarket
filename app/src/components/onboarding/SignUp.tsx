@@ -231,14 +231,8 @@ function Connected({ address, walletName, walletIcon, name, onDisconnect }: { ad
       </div>
 
       <div className="rounded-[16px] border border-dashed border-ink/20 p-4">
-        <div className="flex items-center justify-between gap-3">
-          <div>
-            <div className="text-[15px] font-semibold">Verify with World ID</div>
-            <div className="text-[13px] text-ink/55">Only needed to launch markets: one human, one creator pass.</div>
-          </div>
-          <span className="shrink-0 rounded-full bg-ink/8 px-3 py-1 font-mono text-[11px] tracking-[0.08em] text-ink/60 uppercase">Soon</span>
-        </div>
-        <p className="mt-2 text-[13px] text-ink/50">Verification opens once the verifier service is live. You can trade without it.</p>
+        <div className="text-[15px] font-semibold">Want to launch a market?</div>
+        <p className="mt-1 text-[13px] text-ink/55">Connect your wallet, post a 50 USDC bond and 100 USDC seed liquidity. Your creator pass is issued in the same signature.</p>
       </div>
 
       <Link
@@ -289,7 +283,7 @@ function Showcase() {
         <p className="mt-4 max-w-[520px] text-[14px] leading-relaxed text-white/75">
           Launch prediction markets, trade them with leverage that decays to 1x before resolution, and stack live positions as collateral.
         </p>
-        <p className="mt-4 text-[15px] text-white/85">Solflare first · World ID gated · Pyth-settled</p>
+        <p className="mt-4 text-[15px] text-white/85">Solflare first · Bonded launches · Pyth-settled</p>
       </div>
 
       {/* notched promo card */}

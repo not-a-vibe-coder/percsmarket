@@ -15,7 +15,6 @@ export const metadata: Metadata = {
     "parlays",
     "perps",
     "cross-collateral",
-    "World ID",
     "Solflare",
   ],
   category: "finance",

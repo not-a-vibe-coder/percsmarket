@@ -23,7 +23,7 @@ interface Step {
 }
 
 const STEPS: Step[] = [
-  { n: "01", head: ["Launch", "in seconds"], cap: ["One verified human.", "One bond. Live on its own AMM."], icon: "check", ry: 0 },
+  { n: "01", head: ["Launch", "in seconds"], cap: ["Connect a wallet. Post a bond.", "Seed it. Live on its own AMM."], icon: "check", ry: 0 },
   { n: "02", head: ["Leverage", "that decays"], cap: ["Up to 10x, ramping to 1x", "before the 0/1 jump. No bad debt."], icon: "hourglass", ry: 180 },
   { n: "03", head: ["Beliefs as", "collateral"], cap: ["Pledge YES/NO tokens and", "live parlays into one account."], icon: "coin", ry: 360 },
   { n: "04", head: ["Stack it.", "Cash out live."], cap: ["2–5 legs priced from", "current odds, any second."], icon: "ticket", ry: 720 },
@@ -248,7 +248,7 @@ export function HowItWorks() {
             {shown === 0 && (
               <ul className="grid gap-2 text-[13px]">
                 {[
-                  ["World ID", "one human, one creator pass"],
+                  ["Wallet", "connect, one signature to launch"],
                   ["Creator bond", "50 USDC, slashed if you lie"],
                   ["Seed liquidity", "100 USDC, opens at 50¢"],
                 ].map(([a, b]) => (
