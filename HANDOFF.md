@@ -133,3 +133,13 @@ Append a short note at the end of each session: what changed, what's half-done, 
 
 **Open questions**
 - Open mode has no sybil resistance: one person can create many wallets. The bond, seed and cap make spam costly, not impossible.
+
+## 2026-12-14 — bento dashboards and coupon-dust bet flow
+
+**Changed**
+- `app/src/components/app/grid.tsx`: shared 12/8/4-column bento (`Bento`, `Cell`, `Card`, `StatTile`, `Chip`, `PageHead`, `Ring`, `SegBar`, `Progress`); icons from `lucide-react`.
+- Markets and Portfolio rebuilt on it. Tile numbers come from `app/src/lib/dashboard.ts` (pool value via SDK `notional`/`sidePrice`; tested).
+- Coupon-dust animation: `components/ui/coupon-dust-checkout.tsx` (third-party, copied in; not rendered), `lib/dust.ts` (shared overlay: `flyDust`, `burstDust`, `dissolveOut`), `components/app/Ticket.tsx`. Used by TradePanel (pick a side → dust into the order chip), `OrderTicket` (rolling total, badge burst), the floating `BetSlipDock` (market `+` → dust into the slip) and the Parlay leg list.
+
+**Next**
+- Click through on a real wallet: the dust paths and dock placement haven't been checked in a browser.
