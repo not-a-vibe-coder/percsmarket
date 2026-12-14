@@ -141,9 +141,19 @@ describe("service", () => {
     const ts = 1_800_000_030;
     // newest first, like the docs example
     mockFetch([["/pools/POOL/ohlcv/minute", 200, { data: { attributes: { ohlcv_list: [[ts + 90, 5, 6, 4, 5.5, 10], [ts + 30, 4, 5, 3, 4.5, 10], [ts - 30, 3, 4, 2, 3.5, 10]] } } }]]);
-    const r = await poolPriceAt("POOL", "MINT", ts, ts + 7_200);
+    const r = await poolPriceAt("POOL", "MINT", ts, ts + 30_000);
     expect(r).toEqual({ target: ts, at: ts + 30, priceUsd: 4, source: "pool:ohlcv/minute (open)" });
     expect(calls[0]!.url).toContain("token=MINT");
-    expect(calls[0]!.url).toContain(`before_timestamp=${ts + 3600}`);
+    expect(calls[0]!.url).toContain(`before_timestamp=${ts + 6 * 3600}`);
+    expect(calls[0]!.url).toContain("limit=1000");
+  });
+
+  test("quiet pool: falls back to hourly candles only when no minute candle follows", async () => {
+    const ts = 1_800_000_000;
+    mockFetch([
+      ["/ohlcv/minute", 200, { data: { attributes: { ohlcv_list: [[ts - 600, 1, 1, 1, 1, 1]] } } }],
+      ["/ohlcv/hour", 200, { data: { attributes: { ohlcv_list: [[ts - 1800, 1, 1, 1, 1, 1], [ts + 25_200, 2, 2, 2, 2, 1]] } } }],
+    ]);
+    expect(await poolPriceAt("POOL", "MINT", ts, ts + 200_000)).toEqual({ target: ts, at: ts + 25_200, priceUsd: 2, source: "pool:ohlcv/hour (open)" });
   });
 });

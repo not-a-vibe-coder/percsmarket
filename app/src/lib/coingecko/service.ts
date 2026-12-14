@@ -255,13 +255,15 @@ export async function coinPriceAt(id: string, ts: number, now = Math.floor(Date.
 
 /**
  * First traded price at or after `ts` in one specific pool: the open of the first
- * minute candle starting at or after `ts`, falling back to hourly candles when the
- * pool didn't trade in the following hour. Null if nothing traded yet.
+ * minute candle starting at or after `ts`. Quiet pools can go an hour without a
+ * trade, so this looks up to 6h ahead at minute precision (1000 candles also reach
+ * back past `ts` for busy pools), then up to 48h ahead in hourly candles.
+ * Null if nothing traded yet.
  */
 export async function poolPriceAt(poolAddress: string, token: string, ts: number, now = Math.floor(Date.now() / 1000)): Promise<PriceAt | null> {
   const attempts: Array<[OhlcvFrame, number, number]> = [
-    ["minute", 3_600, 120],
-    ["hour", 86_400, 48],
+    ["minute", 6 * 3_600, 1000],
+    ["hour", 48 * 3_600, 100],
   ];
   for (const [frame, span, limit] of attempts) {
     const before = Math.min(now, ts + span);
