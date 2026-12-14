@@ -8,9 +8,11 @@ import type { MarketView, Outcome } from "@/lib/chain/decode";
 import { useNow, useWalletBalances } from "@/lib/chain/hooks";
 import { timeLeft, usd } from "@/lib/format";
 import { Blocked, Button, Panel } from "@/components/app/ui";
+import type { CgReference } from "@percsmarket/sdk";
+import { ResolutionEvidence, useResolutionEvidence } from "./ResolutionEvidence";
 
 /** Everything after expiry: propose → dispute window → finalize, or Pyth auto-resolve; then redeem. */
-export function ResolutionPanel({ m }: { m: MarketView }) {
+export function ResolutionPanel({ m, reference = null }: { m: MarketView; reference?: CgReference | null }) {
   const { client, owner, risk, send } = useChain();
   const now = useNow();
   const balances = useWalletBalances();
@@ -21,6 +23,8 @@ export function ResolutionPanel({ m }: { m: MarketView }) {
   const expired = now >= m.expiry;
   const yes = balances.data?.byMint.get(m.yesMint) ?? 0n;
   const no = balances.data?.byMint.get(m.noMint) ?? 0n;
+  const ev = useResolutionEvidence(reference, m.expiry, expired && m.status !== "resolved");
+  const suggested = ev?.state === "ok" ? ev.outcome : null;
 
   const run = async (key: string, label: string, build: () => Promise<import("@solana/web3.js").TransactionInstruction[]>) => {
     setErr(null);
@@ -78,6 +82,7 @@ export function ResolutionPanel({ m }: { m: MarketView }) {
         </p>
       ) : m.status === "proposed" ? (
         <div className="space-y-3">
+          {reference && ev && <ResolutionEvidence ev={ev} reference={reference} proposed={m.outcome} />}
           <p className="text-[14px]">
             Creator proposed <b className={m.outcome === "yes" ? "text-yes" : m.outcome === "no" ? "text-no" : "text-amber"}>{m.outcome?.toUpperCase()}</b>.
           </p>
@@ -97,16 +102,26 @@ export function ResolutionPanel({ m }: { m: MarketView }) {
           )}
         </div>
       ) : m.status === "disputed" ? (
-        <p className="text-[14px] text-white/70">Disputed. The arbiter will settle it; the side that was wrong loses its bond.</p>
+        <div>
+          {reference && ev && <ResolutionEvidence ev={ev} reference={reference} />}
+          <p className="text-[14px] text-white/70">Disputed. The arbiter will settle it; the side that was wrong loses its bond.</p>
+        </div>
       ) : isCreator ? (
         <div>
+          {reference && ev && <ResolutionEvidence ev={ev} reference={reference} />}
           <p className="mb-3 text-[14px] text-white/70">
             You created this market. Propose the outcome — you have {timeLeft(Math.max(0, proposeDeadline - now))} before it falls back to Invalid and your bond is slashed.
           </p>
           <div className="flex flex-wrap gap-2">
             {(["yes", "no", "invalid"] as Outcome[]).map((o) => (
-              <Button key={o} tone={o === "yes" ? "yes" : o === "no" ? "no" : "ghost"} busy={busy === o} onClick={() => run(o, `Propose ${o.toUpperCase()}`, () => client.proposeOutcome(owner!, market, o))}>
+              <Button
+                key={o}
+                tone={suggested && o !== suggested ? "ghost" : o === "yes" ? "yes" : o === "no" ? "no" : "ghost"}
+                busy={busy === o}
+                onClick={() => run(o, `Propose ${o.toUpperCase()}`, () => client.proposeOutcome(owner!, market, o))}
+              >
                 {o.toUpperCase()}
+                {suggested === o && " · CoinGecko"}
               </Button>
             ))}
           </div>
@@ -119,7 +134,10 @@ export function ResolutionPanel({ m }: { m: MarketView }) {
           </Button>
         </div>
       ) : (
-        <p className="num text-[14px] text-white/70">Waiting for the creator to propose ({timeLeft(proposeDeadline - now)} left).</p>
+        <div>
+          {reference && ev && <ResolutionEvidence ev={ev} reference={reference} />}
+          <p className="num text-[14px] text-white/70">Waiting for the creator to propose ({timeLeft(proposeDeadline - now)} left).</p>
+        </div>
       )}
       {err && <div className="mt-3"><Blocked>{err}</Blocked></div>}
     </Panel>

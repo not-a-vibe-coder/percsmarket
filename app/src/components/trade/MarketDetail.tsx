@@ -72,7 +72,7 @@ export function MarketDetail({ address }: { address: string }) {
           {model && <FairOdds m={m} model={model} insight={insight} now={now} />}
           {model && <RiskCard insight={insight} now={now} />}
           <YourStake m={m} />
-          <ResolutionPanel m={m} />
+          <ResolutionPanel m={m} reference={model?.reference ?? null} />
           <div className="glass rounded-[24px] p-5 text-[13px] text-white/60">
             <div className="grid gap-2 sm:grid-cols-2">
               {m.feed && (

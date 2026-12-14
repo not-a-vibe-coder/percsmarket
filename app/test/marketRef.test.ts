@@ -36,3 +36,16 @@ describe("gapNote", () => {
     expect(gapNote(0.5, 0.49).text).toBe("The market prices YES in line with the volatility model.");
   });
 });
+
+import { impliedOutcome } from "../src/lib/coingecko/marketRef";
+
+describe("impliedOutcome", () => {
+  test("follows the comparison exactly at the strike", () => {
+    expect(impliedOutcome(1, 1, "gte")).toBe("yes");
+    expect(impliedOutcome(1, 1, "gt")).toBe("no");
+    expect(impliedOutcome(1, 1, "lte")).toBe("yes");
+    expect(impliedOutcome(1, 1, "lt")).toBe("no");
+    expect(impliedOutcome(0.0000232, 0.0000231, "gt")).toBe("yes");
+    expect(impliedOutcome(0.000023, 0.0000231, "lt")).toBe("yes");
+  });
+});

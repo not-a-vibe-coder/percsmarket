@@ -35,3 +35,9 @@ export function marketModelRef(m: MarketView, q: QuestionMeta | null | undefined
   if (!(strike > 0)) return null;
   return { subject: { kind: "coin", id: FEED_COIN[feed.symbol] }, strike, cmp: m.feed.cmp, origin: "pyth", reference: null };
 }
+
+/** YES/NO implied by a price under the market's comparison. */
+export function impliedOutcome(priceUsd: number, strike: number, cmp: RefCmp): "yes" | "no" {
+  const hit = cmp === "gt" ? priceUsd > strike : cmp === "gte" ? priceUsd >= strike : cmp === "lt" ? priceUsd < strike : priceUsd <= strike;
+  return hit ? "yes" : "no";
+}
