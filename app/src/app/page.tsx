@@ -6,6 +6,7 @@ import { Manifesto } from "@/components/landing/Manifesto";
 import { MarketsGrid } from "@/components/landing/MarketsGrid";
 import { ParlayStory } from "@/components/landing/ParlayStory";
 import { Intro } from "@/components/landing/Intro";
+import { LongTail } from "@/components/landing/LongTail";
 import { SiteNav } from "@/components/landing/SiteNav";
 import { SmoothScroll } from "@/components/providers/SmoothScroll";
 import { CoinStage } from "@/components/three/CoinStage";
@@ -30,6 +31,7 @@ export default function Home() {
         <Hero />
         <HowItWorks />
         <MarketsGrid />
+        <LongTail />
         <ParlayStory />
         <Manifesto />
         <Closing />

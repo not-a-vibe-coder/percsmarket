@@ -4,7 +4,7 @@ import { Logo } from "@/components/brand/Logo";
 import { Chip } from "@/components/objects/Chip";
 import { CATEGORIES } from "@/content/categories";
 
-const STACK = ["Solana", "Pyth", "World ID", "Solflare"];
+const STACK = ["Solana", "Pyth", "CoinGecko", "World ID", "Solflare"];
 
 /** Final call to action and footer. */
 export function Closing() {

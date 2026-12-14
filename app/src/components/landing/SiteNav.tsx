@@ -8,6 +8,7 @@ import { useLenis } from "@/components/providers/SmoothScroll";
 const LINKS = [
   { href: "#how", label: "How it works" },
   { href: "#markets", label: "Markets" },
+  { href: "#long-tail", label: "Any token" },
   { href: "#parlays", label: "Parlays" },
   { href: "#manifesto", label: "Why" },
 ] as const;
