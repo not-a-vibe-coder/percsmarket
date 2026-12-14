@@ -1,5 +1,6 @@
 import type { NextRequest } from "next/server";
 import { TTL } from "@/lib/coingecko/client";
+import { guard } from "@/lib/coingecko/guard";
 import { bad, intParam, respond } from "@/lib/coingecko/http";
 import { coinHistory, isCoinId, isSolAddress, poolCloseHistory, type OhlcvFrame } from "@/lib/coingecko/service";
 
@@ -9,6 +10,8 @@ import { coinHistory, isCoinId, isSolAddress, poolCloseHistory, type OhlcvFrame 
  * → `[unix seconds, USD]` points, oldest first.
  */
 export async function GET(req: NextRequest) {
+  const denied = guard(req);
+  if (denied) return denied;
   const p = req.nextUrl.searchParams;
   const coin = p.get("coin");
   if (coin !== null) {

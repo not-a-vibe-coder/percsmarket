@@ -1,5 +1,6 @@
 import type { NextRequest } from "next/server";
 import { CgError, TTL } from "@/lib/coingecko/client";
+import { guard } from "@/lib/coingecko/guard";
 import { bad, intParam, respond } from "@/lib/coingecko/http";
 import { coinPriceAt, isCoinId, isSolAddress, poolPriceAt } from "@/lib/coingecko/service";
 
@@ -9,6 +10,8 @@ import { coinPriceAt, isCoinId, isSolAddress, poolPriceAt } from "@/lib/coingeck
  * → the first CoinGecko price at or after `ts` (resolution evidence), or 404 if none exists yet.
  */
 export async function GET(req: NextRequest) {
+  const denied = guard(req);
+  if (denied) return denied;
   const p = req.nextUrl.searchParams;
   const now = Math.floor(Date.now() / 1000);
   const ts = intParam(p.get("ts"), 1_230_000_000, now);
