@@ -41,3 +41,16 @@ export function impliedOutcome(priceUsd: number, strike: number, cmp: RefCmp): "
   const hit = cmp === "gt" ? priceUsd > strike : cmp === "gte" ? priceUsd >= strike : cmp === "lt" ? priceUsd < strike : priceUsd <= strike;
   return hit ? "yes" : "no";
 }
+
+/** Signed % move from `price` to `strike` (+12.3 means the price must rise 12.3% to touch it). */
+export function pctToStrike(priceUsd: number, strike: number): number {
+  return ((strike - priceUsd) / priceUsd) * 100;
+}
+
+/** Readout under the chart: "+12.3% to strike · currently NO". */
+export function strikeReadout(priceUsd: number, strike: number, cmp: RefCmp) {
+  const d = pctToStrike(priceUsd, strike);
+  const now = impliedOutcome(priceUsd, strike, cmp);
+  const dist = Math.abs(d) < 0.05 ? "At the strike" : `${d > 0 ? "+" : "−"}${Math.abs(d).toFixed(Math.abs(d) < 100 ? 1 : 0)}% to strike`;
+  return { pct: d, outcome: now, text: `${dist} · currently ${now.toUpperCase()}` };
+}

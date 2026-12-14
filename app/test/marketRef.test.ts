@@ -49,3 +49,15 @@ describe("impliedOutcome", () => {
     expect(impliedOutcome(0.000023, 0.0000231, "lt")).toBe("yes");
   });
 });
+
+import { pctToStrike, strikeReadout } from "../src/lib/coingecko/marketRef";
+
+describe("strike readout", () => {
+  test("signed distance and current outcome", () => {
+    expect(pctToStrike(100, 112.3)).toBeCloseTo(12.3, 10);
+    expect(strikeReadout(100, 112.3, "gte").text).toBe("+12.3% to strike · currently NO");
+    expect(strikeReadout(0.00002, 0.000015, "lt").text).toBe("−25.0% to strike · currently NO");
+    expect(strikeReadout(0.00001, 0.000015, "lt").text).toBe("+50.0% to strike · currently YES");
+    expect(strikeReadout(1, 1.0001, "gte").text).toBe("At the strike · currently NO");
+  });
+});

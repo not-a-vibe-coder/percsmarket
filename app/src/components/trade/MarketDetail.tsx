@@ -16,6 +16,7 @@ import { CorrelationNote } from "./CorrelationNote";
 import { FairOdds } from "./FairOdds";
 import { RiskCard, leverageGuard } from "./RiskCard";
 import { PriceChart } from "./PriceChart";
+import { StrikeChart } from "./StrikeChart";
 import { ResolutionPanel } from "./ResolutionPanel";
 import { TradePanel } from "./TradePanel";
 import { YourStake } from "./YourStake";
@@ -70,6 +71,7 @@ export function MarketDetail({ address }: { address: string }) {
             <Stat label="Pool depth" value={`$${toNumber(liquidity, USDC_UNIT).toLocaleString("en-US", { maximumFractionDigits: 0 })}`} />
           </div>
           <PriceChart market={m.address} live={m.spot} />
+          {model && <StrikeChart model={model} insight={insight.data} expiry={m.expiry} now={now} />}
           {model && <FairOdds m={m} model={model} insight={insight} now={now} />}
           {model && <RiskCard insight={insight} now={now} />}
           <YourStake m={m} />
