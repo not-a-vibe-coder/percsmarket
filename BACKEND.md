@@ -360,3 +360,16 @@ The program now implements every instruction in §12. Where the spec was silent 
 
 Still open: `resolve_feed_market` in the keeper (posting a Pyth update from Hermes first), and LiteSVM scenario tests against the compiled program.
 
+## 19. CoinGecko long-tail markets (off-chain only, 2026-12-14)
+
+No program, account or on-chain math changes. Everything is in the app and SDK:
+
+- **Data:** Next.js route handlers under `app/src/app/api/cg/*` call the CoinGecko Pro API with the server-only `COINGECKO_API_KEY` (header `x-cg-pro-api-key`). Responses are cached in memory (60 s prices, 10 min history, 24 h for settled price-at-expiry points), concurrent identical requests share one upstream call, and errors map to `NO_KEY` 503, `UNAUTHORIZED` 502, `RATE_LIMITED` 429, `NOT_FOUND` 404, `TIMEOUT` 504.
+- **Reference format:** long-tail markets are `MarketKind::Creator`. Their question's `resolutionSource` holds `CoinGecko v1 · coin:<id> · <cmp> <strike> USD` or `CoinGecko v1 · solana:<mint> · pool:<pool> · <cmp> <strike> USD` (`packages/sdk/src/reference.ts`). The question schema, `canonicalQuestion` and `questionHash` are unchanged, so the indexer needs no update and existing hashes stay the same.
+- **Price at expiry:**
+  - Coins: the first `market_chart/range` point with `t ≥ expiry` (5-minutely within the last day, hourly before that).
+  - On-chain tokens: the open of the first minute candle starting at or after expiry in the **pinned pool** (falls back to hourly candles).
+  - This is evidence for `propose_outcome` and disputes. The creator still proposes and the arbiter still arbitrates (§11.2).
+- **Model** (`packages/sdk/src/model/`, floats, not mirrored on chain): annualized realized volatility from log returns, `P(S_T ≥ K) = N((ln(S/K) − σ²T/2)/(σ√T))`.
+- **Risk tiers:** `risk.ts` holds named thresholds that cap the leverage slider at 3x or 1x in the UI. The on-chain cap is still `cap(τ)` from §7.1.
+

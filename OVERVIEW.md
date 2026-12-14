@@ -62,6 +62,15 @@ Percsmarket is a permissionless launchpad for YES/NO markets, with a trading lay
 ### 3.5 The collateral loop
 A live parlay always has a cash-out value, so it can be pledged into the margin account with a heavy haircut. You end up with predictions backing positions that back further predictions, all priced live.
 
+### 3.6 Long-tail markets (CoinGecko)
+Pyth only covers a handful of assets. With CoinGecko data, anyone can open a price market on **any Solana token** (or any listed coin):
+- **Search and pick:** pick a token; on-chain tokens are pinned to one pool.
+- **Strike and fair odds:** the app suggests strikes from realized volatility and shows the model's fair odds before launch.
+- **On the market page:** the model's odds sit next to the pool price, with a risk card (liquidity, volume, volatility, valuation, pool age) that caps leverage in the UI for thin or volatile tokens.
+- **Resolution:** these are creator-resolved markets. After expiry, the app shows the CoinGecko price at expiry as evidence for both the creator's proposal and any dispute.
+
+Details in the README's "Long Tail × CoinGecko" section.
+
 ## 4. User flows
 
 1. **Create:** connect Solflare → verify with World ID once → fill in the market form (question, type, expiry, feed or creator) → post bond and seed liquidity → the market goes live.

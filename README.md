@@ -35,6 +35,86 @@ Backend service setup and API contract: [`BACKEND.md`](./BACKEND.md), [`services
 
 Routes: `/` landing, `/onboarding` (two info pages, then sign-up with Solflare).
 
+## Long Tail × CoinGecko
+
+> Built during **Long Tail: a CoinGecko API Hackathon on Solana** (Trading & Financial Markets track), on the `longtail` branch. Everything below is new; the rest of Percsmarket predates the hackathon.
+
+**The feature: long-tail markets, powered by CoinGecko.** Before this, a price market could only auto-resolve from a Pyth feed (SOL, BTC, ETH). CoinGecko covers every listed coin and every Solana token with a pool, so anyone can now open a market on **any Solana token**, with odds, risk and resolution evidence that all come from CoinGecko data.
+
+### What was built during the hackathon
+
+1. **CoinGecko server layer** (`app/src/lib/coingecko/`, `app/src/app/api/cg/*`): a typed Pro API client with timeouts, caching (60 s prices, 10 min history), in-flight request dedupe and clear 401/429 handling. The key stays on the server.
+2. **Fair-odds model** (`packages/sdk/src/model/`): realized volatility from CoinGecko history, `P(S_T ≥ K) = N(d2)` under a driftless lognormal, and a strike suggester at the 90/75/50/25/10 % levels. Unit and property tests included.
+3. **Any-token market creation** (`/create` → "Any Solana token (CoinGecko)"): search coins and Solana tokens, see the live price and a risk card, pick a suggested strike or type one, and see the model odds before launching.
+4. **Fair odds vs market odds** on every CoinGecko-referenced market *and* on the existing Pyth SOL/BTC/ETH markets: the model probability, the pool's mark price, the gap in points, and a plain-language note.
+5. **Risk card and leverage guard**: pool liquidity, 24h volume, realized volatility, market cap, FDV and pool age. Thin or volatile markets cap the leverage slider at 3x or 1x, and the card says why.
+6. **Resolution helper**: after expiry it shows the CoinGecko price at, or first after, expiry, with its timestamp and the outcome it implies. It pre-selects that outcome for the creator and shows the same evidence to anyone deciding whether to dispute.
+7. **Attribution**: a linked "Powered by CoinGecko API" credit next to every block of CoinGecko data.
+
+### How the CoinGecko API is used
+
+| Endpoint | Route | Feature |
+|---|---|---|
+| `GET /search` | `/api/cg/search` | Token search: listed coins |
+| `GET /onchain/search/pools?network=solana&include=base_token` | `/api/cg/search` | Token search: Solana tokens and their deepest pool |
+| `GET /coins/{id}` | `/api/cg/coin/:id` | Live price, market cap, FDV, 24h volume (coins and Pyth markets) |
+| `GET /onchain/networks/solana/tokens/{mint}` | `/api/cg/token/:mint` | Token valuation (market cap, FDV) for the risk card |
+| `GET /onchain/networks/solana/tokens/{mint}/pools` | `/api/cg/token/:mint/pools` | Top pools by liquidity and volume |
+| `GET /onchain/networks/solana/pools/{pool}` | `/api/cg/pool/:pool?token=` | Live price, liquidity, 24h volume and age of the pinned pool |
+| `GET /coins/{id}/market_chart` | `/api/cg/history?coin=` | Volatility history for coins |
+| `GET /onchain/networks/solana/pools/{pool}/ohlcv/{hour\|day}` | `/api/cg/history?pool=` | Volatility history for on-chain tokens |
+| `GET /coins/{id}/market_chart/range` | `/api/cg/price-at?coin=` | Price at expiry (resolution) for coins |
+| `GET /onchain/networks/solana/pools/{pool}/ohlcv/minute` (falls back to `hour`) | `/api/cg/price-at?pool=` | Price at expiry (resolution) for on-chain tokens |
+
+When CoinGecko fails or a value is missing, the UI shows an empty or error state ("n/a", "CoinGecko data unavailable"). It never shows a fallback number.
+
+### How a long-tail market is stored
+
+Long-tail markets are **creator-resolved** markets on chain. Nothing in the Anchor program changed. The CoinGecko reference lives in the question's existing `resolutionSource` field, in a strict, versioned format:
+
+```
+CoinGecko v1 · coin:<coin id> · ≥ 187 USD
+CoinGecko v1 · solana:<mint> · pool:<pool address> · ≥ 0.0000231 USD
+```
+
+- On-chain tokens pin the exact pool chosen at creation, and resolution reads that same pool.
+- Strikes keep every significant digit, so tiny-priced tokens work.
+- `parseCgReference` (`packages/sdk/src/reference.ts`) returns a typed result or `null`. Anything that doesn't parse is shown as a normal creator market.
+- Hashes of existing questions are unchanged, and there's a test for it.
+
+### How Solana is used
+
+- **Program:** `AEYmDZPNY6BwtZVJenpfpf3ctjYTGTsviQWNFNLSZqVi` on **devnet** (`deployments/devnet.json`), with test USDC mint `F22bM75zDvdiLHBmxsvME1z4ZU88mkcgVJZBxUpEFAyV` (use the in-app faucet).
+- **Wallet:** Solflare via the Solana wallet adapter. Market creation needs a World ID creator pass.
+- **On-chain markets:**
+  - Each long-tail market is a real `create_market` (creator kind) with YES/NO SPL mints, an AMM, decaying leverage, parlays and cross-collateral.
+  - Resolution is `propose_outcome` → dispute window → `finalize_market` on chain. The CoinGecko evidence informs the proposal and any dispute.
+
+### Leverage guard is UI-only
+
+The risk card's 3x and 1x caps limit the **slider in this app**. The on-chain leverage cap is still the decay schedule from `BACKEND.md` §7.1; the program does not know about CoinGecko risk tiers. Thresholds are named constants in `packages/sdk/src/model/risk.ts`. While CoinGecko data is loading or unavailable, the app holds leverage at 3x.
+
+### Run it
+
+```sh
+bun install
+cp .env.example app/.env.local      # PowerShell: Copy-Item .env.example app/.env.local
+# add your CoinGecko Pro (Analyst) key to app/.env.local:
+#   COINGECKO_API_KEY=...            (server-only; never NEXT_PUBLIC_)
+bun run dev                         # http://localhost:3000/create → "Any Solana token (CoinGecko)"
+bun run check                       # SDK tests (model, reference) + production build
+cd app && bun test                  # CoinGecko client, routes and guard tests (mocked fetch)
+```
+
+On Vercel, set `COINGECKO_API_KEY` as a server environment variable. The other variables have devnet defaults.
+
+### Screenshots
+
+| | |
+|---|---|
+| `docs/screenshots/01-create-longtail.png`: **TODO**, create a market on a long-tail token | `docs/screenshots/02-fair-odds.png`: **TODO**, fair odds vs market |
+| `docs/screenshots/03-risk-guard.png`: **TODO**, risk card capping leverage | `docs/screenshots/04-resolution.png`: **TODO**, resolution helper |
+
 ## License
 
 MIT
