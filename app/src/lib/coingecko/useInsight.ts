@@ -5,7 +5,7 @@
  * valuation, and realized volatility over a window that fits the horizon.
  * Every value is what CoinGecko returned, or null; nothing is filled in.
  */
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { SECONDS_PER_YEAR, historyWindow, probability, realizedVol, type Cmp, type VolEstimate } from "@percsmarket/sdk/model";
 import { cg } from "./browser";
 
@@ -107,8 +107,12 @@ export function useCgInsight(subject: CgSubject | null, horizonSec: number) {
 
   const current = spot?.key === key ? spot.data : null;
   const v = vol?.key === `${key}|${bucket}` ? vol : null;
-  const data: CgInsight | null =
-    subject && current ? { subject, ...current, vol: v?.vol ?? null, volSource: v?.volSource ?? null, volError: v ? v.volError : null } : null;
+  // stable identity: only a new fetch result produces a new object (consumers pass it up via effects)
+  const data = useMemo<CgInsight | null>(
+    () => (subject && current ? { subject, ...current, vol: v?.vol ?? null, volSource: v?.volSource ?? null, volError: v ? v.volError : null } : null),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [key, current, v],
+  );
   return { data, loading: !!subject && !current && !error, volLoading: !!subject && !v, error: subject ? error : null };
 }
 
