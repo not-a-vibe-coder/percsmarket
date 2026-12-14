@@ -1,6 +1,6 @@
 # Screenshots (placeholders)
 
-Capture these from the `longtail` deployment and save them here with these exact names. The main README links to them.
+Capture these from https://percsmarkets.fun and save them here with these exact names. The main README links to them.
 
 1. `01-create-longtail.png`: `/create` → "Any Solana token (CoinGecko)" with a token picked, suggested strikes and the fair-odds line.
 2. `02-fair-odds.png`: a market page with the "Fair odds vs market" panel.

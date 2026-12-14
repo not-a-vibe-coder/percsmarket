@@ -94,7 +94,7 @@ Append a short note at the end of each session: what changed, what's half-done, 
 
 ## 2026-12-14 — `longtail` branch: CoinGecko long-tail markets (hackathon)
 
-**Changed** (branch `longtail` only; `main` and production are untouched)
+**Changed**
 - `app/src/lib/coingecko/` + `app/src/app/api/cg/*`: server-only CoinGecko Pro client (`COINGECKO_API_KEY`), caching, dedupe, 401/429 handling. Routes: search, coin, token, token pools, pool, history, price-at.
 - `packages/sdk/src/model/`: fair-odds model (realized vol, lognormal `N(d2)`, strike suggester) and risk tiers. `packages/sdk/src/reference.ts`: the `CoinGecko v1 · …` reference stored in `resolutionSource` (no schema change; legacy question hashes pinned in a test).
 - `/create` has a third mode, "Any Solana token (CoinGecko)". Market pages for CoinGecko-referenced markets and Pyth SOL/BTC/ETH markets show fair odds vs market and a risk card; leverage is capped in the UI only. `ResolutionPanel` shows CoinGecko price-at-expiry evidence and pre-selects the implied outcome.
@@ -103,11 +103,19 @@ Append a short note at the end of each session: what changed, what's half-done, 
 
 **Half-done**
 - Screenshots: placeholders in `docs/screenshots/README.md`.
-- Live smoke test against the real API runs once `COINGECKO_API_KEY` is in `app/.env.local`.
 
 **Next**
-- Deploy `longtail` as a separate Vercel project or preview with `COINGECKO_API_KEY` set; don't merge into `main` before 15 Dec.
 - Decide later whether to add a typed `reference` field to the question schema (needs an indexer change on `main`).
 
 **Open questions**
 - Should the risk thresholds (`packages/sdk/src/model/risk.ts`) be tuned against real long-tail pools after the demo?
+
+## 2026-12-14 — `longtail` merged into `main`
+
+**Changed**
+- `longtail` was fast-forwarded into `main`; the CoinGecko long-tail features now ship from `main` to https://percsmarkets.fun.
+- Later `longtail` work also landed: opening odds from the model, `correlation_tag` from CoinGecko categories, the trending launchpad, the price-vs-strike chart, minute-precision price at expiry for quiet pools, and a same-site check plus per-IP rate limit on `/api/cg/*`.
+
+**Next**
+- Add `COINGECKO_API_KEY` to Vercel (Production) and redeploy, then smoke-test https://percsmarkets.fun.
+- Capture the screenshots listed in `docs/screenshots/README.md`.
