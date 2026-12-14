@@ -11,7 +11,8 @@
     "./pda": "./src/pda.ts",
     "./idl": "./src/idl/percsmarket.json",
     "./client": "./src/client.ts",
-    "./cors": "./src/cors.ts"
+    "./cors": "./src/cors.ts",
+    "./model": "./src/model/index.ts"
   },
   "scripts": {
     "test": "bun test",
