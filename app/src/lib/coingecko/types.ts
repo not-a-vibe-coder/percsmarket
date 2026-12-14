@@ -91,3 +91,30 @@ export interface PriceAt {
   priceUsd: number;
   source: string;
 }
+
+/** One card on the trending launchpad strip. */
+export interface TrendCard {
+  kind: "coin" | "onchain_token";
+  /** CoinGecko coin id (coins) or null. */
+  id: string | null;
+  /** Solana mint and the pool it trades in (on-chain tokens), else null. */
+  address: string | null;
+  pool: string | null;
+  poolName: string | null;
+  name: string;
+  symbol: string;
+  image: string | null;
+  priceUsd: Maybe;
+  change24hPct: Maybe;
+  /** Pool liquidity; null for listed coins (trending coins don't report it). */
+  liquidityUsd: Maybe;
+  createdAt: number | null;
+}
+
+export interface Trending {
+  coins: TrendCard[];
+  trendingPools: TrendCard[];
+  newPools: TrendCard[];
+  /** Sections that failed; the rest is still real data. */
+  failed: Array<"coins" | "trendingPools" | "newPools">;
+}

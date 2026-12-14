@@ -11,6 +11,7 @@ import { useEffect, useMemo, useState } from "react";
 import { QUESTION_LIMITS, formatCgReference, formatStrike, type CgReference, type QuestionMeta, type RefCmp } from "@percsmarket/sdk";
 import { SECONDS_PER_YEAR, suggestStrikes, type CorrelationGroup } from "@percsmarket/sdk/model";
 import { cg } from "@/lib/coingecko/browser";
+import type { Prefill } from "@/lib/coingecko/prefill";
 import { prob, usdCompact, usdPrice } from "@/lib/coingecko/format";
 import type { CoinHit, SearchResult, TokenHit } from "@/lib/coingecko/types";
 import { fairProbability, insightGroup, useCgInsight, type CgInsight, type CgSubject } from "@/lib/coingecko/useInsight";
@@ -32,13 +33,15 @@ export interface LongTailDraft {
 
 type Picked = { subject: CgSubject; label: string; poolLabel: string | null };
 
-export function LongTailFields({ expiryTs, onChange }: { expiryTs: number; onChange: (d: LongTailDraft) => void }) {
+export function LongTailFields({ expiryTs, onChange, prefill = null }: { expiryTs: number; onChange: (d: LongTailDraft) => void; prefill?: Prefill | null }) {
   const now = useNow();
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<SearchResult | null>(null);
   const [searching, setSearching] = useState(false);
   const [searchErr, setSearchErr] = useState<string | null>(null);
-  const [picked, setPicked] = useState<Picked | null>(null);
+  const [picked, setPicked] = useState<Picked | null>(() => (prefill ? { subject: prefill.subject, label: prefill.label, poolLabel: null } : null));
+  // pre-filled from the trending strip: take the model's 50% strike once volatility loads
+  const [autoStrike, setAutoStrike] = useState(!!prefill);
   const [cmp, setCmp] = useState<RefCmp>("gte");
   const [strike, setStrike] = useState("");
 
@@ -68,6 +71,12 @@ export function LongTailFields({ expiryTs, onChange }: { expiryTs: number; onCha
   const strikeNum = Number(strike);
   const tYears = horizon / SECONDS_PER_YEAR;
   const suggestions = useMemo(() => (i?.priceUsd && i.vol ? suggestStrikes(i.priceUsd, i.vol.sigma, tYears) : []), [i?.priceUsd, i?.vol, tYears]);
+  useEffect(() => {
+    if (!autoStrike || !suggestions.length) return;
+    const mid = suggestions.find((x) => x.target === 0.5) ?? suggestions[Math.floor(suggestions.length / 2)]!;
+    setStrike(formatStrike(mid.strike));
+    setAutoStrike(false);
+  }, [autoStrike, suggestions]);
   const model = strikeNum > 0 ? fairProbability(i, strikeNum, cmp, expiryTs, now) : null;
 
   const nowMin = Math.floor(now / 60) * 60; // the draft (and opening trade) updates once a minute, not every tick
@@ -90,7 +99,7 @@ export function LongTailFields({ expiryTs, onChange }: { expiryTs: number; onCha
     }
     const k = formatStrike(strikeNum);
     const when = new Date(expiryTs * 1000).toLocaleString("en-US", { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "UTC", timeZoneName: "short" });
-    const where = s.kind === "coin" ? `the CoinGecko USD price of ${i.symbol} (coin id "${s.id}")` : `the CoinGecko on-chain USD price of ${i.symbol} in pool ${picked.poolLabel ?? s.pool} (${s.pool})`;
+    const where = s.kind === "coin" ? `the CoinGecko USD price of ${i.symbol} (coin id "${s.id}")` : `the CoinGecko on-chain USD price of ${i.symbol} in pool ${picked.poolLabel ?? i.poolName ?? s.pool} (${s.pool})`;
     const title = `Will ${i.symbol} be ${CMP_LABEL[cmp]} $${k} at ${when}?`;
     if (title.length > QUESTION_LIMITS.title) return { question: null, blocked: "That strike makes the question too long. Use fewer digits.", insight: i };
     return {
@@ -139,7 +148,7 @@ export function LongTailFields({ expiryTs, onChange }: { expiryTs: number; onCha
                 <p className="truncate text-[15px] font-semibold">
                   {i.name} <span className="text-white/50">{i.symbol}</span>
                 </p>
-                <p className="truncate text-[12px] text-white/50">{picked.subject.kind === "coin" ? `CoinGecko coin · ${picked.subject.id}` : `Priced from pool ${picked.poolLabel ?? ""}`}</p>
+                <p className="truncate text-[12px] text-white/50">{picked.subject.kind === "coin" ? `CoinGecko coin · ${picked.subject.id}` : `Priced from pool ${picked.poolLabel ?? i.poolName ?? picked.subject.pool}`}</p>
               </div>
               <div className="text-right">
                 <p className="num text-[18px] font-bold">{usdPrice(i.priceUsd)}</p>

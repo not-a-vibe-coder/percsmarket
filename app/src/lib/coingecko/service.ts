@@ -4,7 +4,7 @@
  * Missing values stay null; nothing here substitutes a default number.
  */
 import { CgError, TTL, cgGet } from "./client";
-import type { CoinDetail, CoinHit, History, PoolSummary, PriceAt, PricePoint, SearchResult, TokenDetail, TokenHit } from "./types";
+import type { CoinDetail, CoinHit, History, PoolSummary, PriceAt, PricePoint, SearchResult, TokenDetail, TokenHit, TrendCard, Trending } from "./types";
 
 export const NETWORK = "solana";
 const COIN_ID = /^[a-z0-9][a-z0-9._-]{0,99}$/;
@@ -39,6 +39,7 @@ interface RawPool {
     pool_created_at?: string | null;
     reserve_in_usd?: string | null;
     volume_usd?: { h24?: string | null };
+    price_change_percentage?: { h24?: string | null };
     base_token_price_usd?: string | null;
     quote_token_price_usd?: string | null;
     token_price_usd?: string | null;
@@ -275,4 +276,76 @@ export async function poolPriceAt(poolAddress: string, token: string, ts: number
     if (first) return { target: ts, at: first[0], priceUsd: first[1], source: `${source} (open)` };
   }
   return null;
+}
+
+// ── trending launchpad ──
+
+async function trendingCoins(): Promise<TrendCard[]> {
+  const r = await cgGet<{
+    coins?: Array<{ item?: { id?: string; name?: string; symbol?: string; small?: string; thumb?: string; data?: { price?: number; price_change_percentage_24h?: { usd?: number } } } }>;
+  }>("/search/trending", {}, TTL.search);
+  return (r.coins ?? [])
+    .map((c) => c.item)
+    .filter((c): c is NonNullable<typeof c> => !!c?.id && !!c.name && !!c.symbol)
+    .slice(0, 10)
+    .map((c) => ({
+      kind: "coin" as const,
+      id: c.id!,
+      address: null,
+      pool: null,
+      poolName: null,
+      name: c.name!,
+      symbol: c.symbol!.toUpperCase(),
+      image: str(c.small) ?? str(c.thumb),
+      priceUsd: num(c.data?.price),
+      change24hPct: num(c.data?.price_change_percentage_24h?.usd),
+      liquidityUsd: null,
+      createdAt: null,
+    }));
+}
+
+/** Solana pools (trending or new) as cards for their base token. */
+async function poolCards(path: string): Promise<TrendCard[]> {
+  const r = await cgGet<{ data?: RawPool[]; included?: RawToken[] }>(path, { include: "base_token" }, TTL.search);
+  const tokens = new Map((r.included ?? []).filter((t) => t.type === "token" && t.id).map((t) => [t.id!, t]));
+  const seen = new Set<string>();
+  const out: TrendCard[] = [];
+  for (const p of r.data ?? []) {
+    const t = tokens.get(p.relationships?.base_token?.data?.id ?? "");
+    const address = str(t?.attributes?.address);
+    const pool = str(p.attributes?.address);
+    if (!t?.attributes || !address || !pool || seen.has(address)) continue;
+    seen.add(address);
+    out.push({
+      kind: "onchain_token",
+      id: str(t.attributes.coingecko_coin_id),
+      address,
+      pool,
+      poolName: str(p.attributes?.name),
+      name: str(t.attributes.name) ?? address,
+      symbol: (str(t.attributes.symbol) ?? "?").toUpperCase(),
+      image: str(t.attributes.image_url),
+      priceUsd: num(p.attributes?.base_token_price_usd),
+      change24hPct: num(p.attributes?.price_change_percentage?.h24),
+      liquidityUsd: num(p.attributes?.reserve_in_usd),
+      createdAt: isoSeconds(p.attributes?.pool_created_at),
+    });
+  }
+  return out.slice(0, 10);
+}
+
+/** Trending coins, trending Solana pools and new Solana pools. Each section fails independently. */
+export async function trending(): Promise<Trending> {
+  const [coins, hot, fresh] = await Promise.allSettled([trendingCoins(), poolCards(`/onchain/networks/${NETWORK}/trending_pools`), poolCards(`/onchain/networks/${NETWORK}/new_pools`)]);
+  if (coins.status === "rejected" && hot.status === "rejected" && fresh.status === "rejected") throw coins.reason;
+  const failed: Trending["failed"] = [];
+  if (coins.status === "rejected") failed.push("coins");
+  if (hot.status === "rejected") failed.push("trendingPools");
+  if (fresh.status === "rejected") failed.push("newPools");
+  return {
+    coins: coins.status === "fulfilled" ? coins.value : [],
+    trendingPools: hot.status === "fulfilled" ? hot.value : [],
+    newPools: fresh.status === "fulfilled" ? fresh.value : [],
+    failed,
+  };
 }

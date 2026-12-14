@@ -1,5 +1,6 @@
 "use client";
 
+import { TrendingStrip } from "./TrendingStrip";
 import { useEffect, useMemo, useState } from "react";
 import type { QuestionMeta } from "@percsmarket/sdk";
 import { CATEGORIES } from "@/content/categories";
@@ -51,6 +52,10 @@ export function MarketsBrowser() {
           placeholder="Search markets"
           className="glass h-11 w-full rounded-full px-5 text-[14px] text-white outline-none placeholder:text-white/40 sm:w-72"
         />
+      </div>
+
+      <div className="mt-6">
+        <TrendingStrip />
       </div>
 
       <div className="mt-6 flex flex-wrap items-center gap-3">

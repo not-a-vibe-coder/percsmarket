@@ -7,6 +7,7 @@ import type { CmpName } from "@percsmarket/sdk/client";
 import { correlationTag, openingPrice, tradeToPrice } from "@percsmarket/sdk/model";
 import type { PublicKey, TransactionInstruction } from "@solana/web3.js";
 import { fitsOneTx } from "@/lib/chain/txSize";
+import type { Prefill } from "@/lib/coingecko/prefill";
 import { api } from "@/lib/api";
 import { useChain } from "@/lib/chain/ChainProvider";
 import { useHumanPass, useWalletBalances } from "@/lib/chain/hooks";
@@ -15,6 +16,7 @@ import { FEEDS } from "@/lib/markets";
 import { AmountInput, Blocked, Button, Empty, Panel, Skeleton, Tabs } from "@/components/app/ui";
 import { LongTailFields, type LongTailDraft } from "./LongTailFields";
 import { RiskCard } from "@/components/trade/RiskCard";
+import { TrendingStrip } from "@/components/app/TrendingStrip";
 import { WorldIdVerify } from "./WorldIdVerify";
 
 type Kind = "feed" | "longtail" | "creator";
@@ -27,12 +29,12 @@ function localIn(minutes: number) {
   return new Date(d.getTime() - d.getTimezoneOffset() * 60_000).toISOString().slice(0, 16);
 }
 
-export function CreateMarket() {
+export function CreateMarket({ prefill = null }: { prefill?: Prefill | null }) {
   const router = useRouter();
   const { client, owner, risk, send } = useChain();
   const pass = useHumanPass();
   const balances = useWalletBalances();
-  const [kind, setKind] = useState<Kind>("feed");
+  const [kind, setKind] = useState<Kind>(prefill ? "longtail" : "feed");
   const [feed, setFeed] = useState<(typeof FEEDS)[number]["id"]>(FEEDS[0].id);
   const [cmp, setCmp] = useState<CmpName>("gt");
   const [strike, setStrike] = useState("");
@@ -40,7 +42,7 @@ export function CreateMarket() {
   const [category, setCategory] = useState<QuestionCategory>("crypto");
   const [description, setDescription] = useState("");
   const [source, setSource] = useState("");
-  const [expiry, setExpiry] = useState(() => localIn(60 * 24));
+  const [expiry, setExpiry] = useState(() => localIn(60 * (prefill?.hours ?? 24)));
   const [seed, setSeed] = useState(() => toNumber(risk.minSeedLiquidity, USDC_UNIT).toString());
   const [longTail, setLongTail] = useState<LongTailDraft>({ question: null, blocked: "Search for a token and pick one.", insight: null });
   const onLongTail = useCallback((d: LongTailDraft) => setLongTail(d), []);
@@ -135,6 +137,10 @@ export function CreateMarket() {
         Verified humans launch markets. You post a {usd(risk.creatorBond, 0)} bond (returned when it resolves honestly) and seed the pool, earning LP fees on every trade.
       </p>
 
+      <div className="mt-6">
+        <TrendingStrip />
+      </div>
+
       <div className="mt-6 grid gap-5 lg:grid-cols-[1fr_380px]">
         <div className="space-y-5">
           <Panel title="1 · Creator pass">
@@ -182,7 +188,7 @@ export function CreateMarket() {
                 <AmountInput label="Strike" suffix="USD" value={strike} onChange={setStrike} />
               </div>
             ) : kind === "longtail" ? (
-              <LongTailFields expiryTs={expiryTs} onChange={onLongTail} />
+              <LongTailFields expiryTs={expiryTs} onChange={onLongTail} prefill={prefill} />
             ) : (
               <div className="mt-4 space-y-4">
                 <label className="block text-[12px] text-white/60">
