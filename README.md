@@ -37,9 +37,9 @@ Routes: `/` landing, `/onboarding` (two info pages, then sign-up with Solflare).
 
 ## Long Tail × CoinGecko
 
-> Built during **Long Tail: a CoinGecko API Hackathon on Solana** (Trading & Financial Markets track), on the `longtail` branch. Everything below is new; the rest of Percsmarket predates the hackathon.
+> Entry for **Long Tail: a CoinGecko API Hackathon on Solana** (Trading & Financial Markets track). The list below is the hackathon feature set.
 
-**The feature: long-tail markets, powered by CoinGecko.** Before this, a price market could only auto-resolve from a Pyth feed (SOL, BTC, ETH). CoinGecko covers every listed coin and every Solana token with a pool, so anyone can now open a market on **any Solana token**, with odds, risk and resolution evidence that all come from CoinGecko data.
+**The feature: long-tail markets, powered by CoinGecko.** Pyth feed markets only cover a few assets (SOL, BTC, ETH). CoinGecko covers every listed coin and every Solana token with a pool, so anyone can open a market on **any Solana token**, with odds, risk and resolution evidence that all come from CoinGecko data.
 
 ### What was built during the hackathon
 

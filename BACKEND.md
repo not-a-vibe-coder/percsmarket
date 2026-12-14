@@ -327,19 +327,16 @@ tests/          integration (anchor/litesvm) + scenario tests
 - Every state change that affects health re-checks health in the same instruction.
 - Admin powers are limited to params, pausing and arbiter rotation; no instruction lets the admin move user funds.
 
-## 17. Implementation handoff status (2026-12-07)
+## 17. Service notes
 
-- Service manifests and Bun entry points now exist for verifier, indexer, and keeper. API contracts are in `packages/sdk/src/contracts.ts`; the indexer migration is `services/indexer/migrations/001_initial.sql`.
-- The indexer decodes Anchor event logs against the generated IDL and persists events idempotently. Its first read models cover market/trade/mark, margin deposit, positions, pledges, parlays, resolutions, and vault flow data.
-- **Superseded by §18** for the program, keeper and indexer.
-- The verifier calls a configurable World ID verification URL and signs the documented canonical attestation. Validate the configured provider payload and match on-chain signature verification before production.
-- The keeper has durable job claiming, retries, health endpoint, and RPC/program configuration. Its generated-IDL instruction adapter is intentionally unfinished.
-- Anchor workspace, initial account layouts, risk defaults, protocol errors/events, and admin config initialization/update/pause instructions are scaffolded. Trading, collateral, resolution, identity, vault, and parlay instruction logic is not yet implemented; this repo is not deployable as a functioning market protocol.
-- `services/Dockerfile` provides generic Bun service images. Configure secrets, database, RPC, deployed program address, and include the generated matching IDL as part of deployment.
+- API contracts are in `packages/sdk/src/contracts.ts`; the indexer migrations are in `services/indexer/migrations/`.
+- The indexer decodes Anchor event logs against the generated IDL and persists events idempotently.
+- The verifier calls a configurable World ID verification URL and signs the canonical attestation (§13.1).
+- `services/Dockerfile` provides generic Bun service images. Configure secrets, database, RPC and the deployed program address, and ship the IDL that matches the deployed program.
 
-## 18. Implementation decisions (2026-12-07)
+## 18. Implementation decisions
 
-The program now implements every instruction in §12. Where the spec was silent or the code had to choose, this is what it does:
+The program implements every instruction in §12. Where the spec was silent or the code had to choose, this is what it does:
 
 - **Program id:** `AEYmDZPNY6BwtZVJenpfpf3ctjYTGTsviQWNFNLSZqVi` (keypair at `target/deploy/`, never committed). The earlier placeholder decoded to 30 bytes and could not compile.
 - **Token accounts:** program USDC lives in PDA token accounts owned by their state PDA: `["market_usdc", market]` (authority market), `["vault_usdc"]` (vault), `["insurance_usdc"]` (insurance), `["collateral_usdc"]` (config, shared by all margin accounts), `["escrow", margin, mint]` (margin, pledged tokens). YES/NO mints are `["yes"|"no", market]`. `initialize_pools` creates the vault, insurance fund and collateral account once.
@@ -360,7 +357,7 @@ The program now implements every instruction in §12. Where the spec was silent 
 
 Still open: `resolve_feed_market` in the keeper (posting a Pyth update from Hermes first), and LiteSVM scenario tests against the compiled program.
 
-## 19. CoinGecko long-tail markets (off-chain only, 2026-12-14)
+## 19. CoinGecko long-tail markets (off-chain only)
 
 No program, account or on-chain math changes. Everything is in the app and SDK:
 
