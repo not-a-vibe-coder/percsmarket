@@ -24,6 +24,8 @@ export interface LongTailDraft {
   question: QuestionMeta | null;
   blocked: string | null;
   insight: CgInsight | null;
+  /** Model P(YES) at creation (minute resolution), or null when there's no volatility estimate. */
+  modelYes?: number | null;
 }
 
 type Picked = { subject: CgSubject; label: string; poolLabel: string | null };
@@ -66,6 +68,7 @@ export function LongTailFields({ expiryTs, onChange }: { expiryTs: number; onCha
   const suggestions = useMemo(() => (i?.priceUsd && i.vol ? suggestStrikes(i.priceUsd, i.vol.sigma, tYears) : []), [i?.priceUsd, i?.vol, tYears]);
   const model = strikeNum > 0 ? fairProbability(i, strikeNum, cmp, expiryTs, now) : null;
 
+  const nowMin = Math.floor(now / 60) * 60; // the draft (and opening trade) updates once a minute, not every tick
   const draft = useMemo<LongTailDraft>(() => {
     if (!picked) return { question: null, blocked: "Search for a token and pick one.", insight: null };
     if (insight.error && !i) return { question: null, blocked: `CoinGecko: ${insight.error}`, insight: null };
@@ -97,8 +100,9 @@ export function LongTailFields({ expiryTs, onChange }: { expiryTs: number; onCha
       },
       blocked: null,
       insight: i,
+      modelYes: fairProbability(i, strikeNum, cmp, expiryTs, nowMin),
     };
-  }, [picked, insight.error, i, strikeNum, cmp, expiryTs]);
+  }, [picked, insight.error, i, strikeNum, cmp, expiryTs, nowMin]);
 
   useEffect(() => onChange(draft), [draft, onChange]);
 

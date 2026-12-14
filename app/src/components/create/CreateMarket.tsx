@@ -4,10 +4,13 @@ import { useRouter } from "next/navigation";
 import { useCallback, useMemo, useState } from "react";
 import { QUESTION_CATEGORIES, QUESTION_LIMITS, USDC_UNIT, toNumber, validateQuestion, type QuestionCategory, type QuestionMeta } from "@percsmarket/sdk";
 import type { CmpName } from "@percsmarket/sdk/client";
+import { openingPrice, tradeToPrice } from "@percsmarket/sdk/model";
+import type { PublicKey, TransactionInstruction } from "@solana/web3.js";
+import { fitsOneTx } from "@/lib/chain/txSize";
 import { api } from "@/lib/api";
 import { useChain } from "@/lib/chain/ChainProvider";
 import { useHumanPass, useWalletBalances } from "@/lib/chain/hooks";
-import { parseUsd, usd } from "@/lib/format";
+import { parseUsd, pct, usd } from "@/lib/format";
 import { FEEDS } from "@/lib/markets";
 import { AmountInput, Blocked, Button, Empty, Panel, Skeleton, Tabs } from "@/components/app/ui";
 import { LongTailFields, type LongTailDraft } from "./LongTailFields";
@@ -49,7 +52,16 @@ export function CreateMarket() {
   const seedValue = parseUsd(seed);
   const strikeNum = Number(strike);
   const wallet = balances.data?.usdc ?? 0n;
-  const cost = (seedValue ?? 0n) + risk.creatorBond;
+  // Opening odds: for CoinGecko markets, a first trade moves the pool from 50% to the model's odds (clamped 5–95%).
+  const opening = useMemo(() => {
+    if (kind !== "longtail" || !longTail.question || !seedValue) return null;
+    if (longTail.modelYes === null || longTail.modelYes === undefined) return { target: null, trade: null };
+    const target = openingPrice(longTail.modelYes);
+    return { target, trade: tradeToPrice({ rYes: seedValue, rNo: seedValue }, target, risk.ammFeeBps) };
+  }, [kind, longTail.question, longTail.modelYes, seedValue, risk.ammFeeBps]);
+  const openingCost = opening?.trade?.usdcIn ?? 0n;
+  const cost = (seedValue ?? 0n) + risk.creatorBond + openingCost;
+  const [followUp, setFollowUp] = useState<{ market: PublicKey; ixs: TransactionInstruction[] } | null>(null);
 
   const question: QuestionMeta = useMemo(() => {
     if (kind === "feed") {
@@ -69,7 +81,7 @@ export function CreateMarket() {
   else if (kind !== "feed" && validateQuestion(question).length) blocked = validateQuestion(question)[0];
   else if (!(expiryTs > Date.now() / 1000 + 15 * 60)) blocked = "Expiry must be at least 15 minutes from now.";
   else if (!seedValue || seedValue < risk.minSeedLiquidity) blocked = `Seed liquidity must be at least ${usd(risk.minSeedLiquidity, 0)}.`;
-  else if (cost > wallet) blocked = `You need ${usd(cost)} (seed + ${usd(risk.creatorBond, 0)} bond); your wallet has ${usd(wallet)}.`;
+  else if (cost > wallet) blocked = `You need ${usd(cost)} (seed + ${usd(risk.creatorBond, 0)} bond${openingCost ? " + opening trade" : ""}); your wallet has ${usd(wallet)}.`;
 
   const submit = async () => {
     if (!owner || !pass.data || !seedValue) return;
@@ -87,7 +99,23 @@ export function CreateMarket() {
             ? { feed: { feedId: Uint8Array.from(f.id.match(/../g)!.map((h) => parseInt(h, 16))), strike: BigInt(Math.round(strikeNum * 10 ** -f.expo)), expo: f.expo, cmp } }
             : { creator: true },
       });
-      await send(ixs, "Create market");
+      const t = opening?.trade;
+      const openIxs = t ? await client.buy(owner, market, t.side, t.usdcIn, (t.fill.out * 99n) / 100n) : [];
+      if (openIxs.length && fitsOneTx(owner, [...ixs, ...openIxs])) {
+        await send([...ixs, ...openIxs], "Create market + set opening odds");
+      } else {
+        await send(ixs, openIxs.length ? "Create market (1/2)" : "Create market");
+        if (openIxs.length) {
+          setFollowUp({ market, ixs: openIxs });
+          try {
+            await send(openIxs, "Set opening odds (2/2)");
+          } catch (e) {
+            setErr(`Market created, but the opening trade didn't go through: ${e instanceof Error ? e.message : String(e)}`);
+            return;
+          }
+          setFollowUp(null);
+        }
+      }
       router.push(`/markets/${market.toBase58()}`);
     } catch (e) {
       setErr(e instanceof Error ? e.message : String(e));
@@ -190,12 +218,57 @@ export function CreateMarket() {
           <div className="num space-y-1.5 rounded-2xl bg-black/25 p-4 text-[13px] text-white/65">
             <div className="flex justify-between"><span>Seed (you own the LP)</span><span>{usd(seedValue ?? 0n)}</span></div>
             <div className="flex justify-between"><span>Creator bond</span><span>{usd(risk.creatorBond)}</span></div>
+            {opening?.trade && (
+              <div className="flex justify-between"><span>Opening trade ({opening.trade.side.toUpperCase()}, you keep the shares)</span><span>{usd(opening.trade.usdcIn)}</span></div>
+            )}
             <div className="flex justify-between border-t border-white/10 pt-1.5 font-semibold text-white"><span>Total</span><span>{usd(cost)}</span></div>
           </div>
           <p className="rounded-2xl bg-white/5 p-3 text-[13px] text-white/80">{question.title || "Your question appears here."}</p>
+          {opening && (
+            <p className="rounded-2xl border border-white/10 bg-black/20 p-3 text-[13px] text-white/80">
+              {opening.target !== null ? (
+                <>
+                  Opening odds set by CoinGecko volatility model: <b className="num text-white">{pct(opening.target, 0)} YES</b>
+                  {opening.trade ? (
+                    <span className="mt-1 block text-[12px] text-white/50">
+                      After launch, a first buy of {opening.trade.side.toUpperCase()} moves the pool from 50% to {pct(opening.trade.priceAfter, 1)}. Model odds are clamped to 5–95%.
+                    </span>
+                  ) : (
+                    <span className="mt-1 block text-[12px] text-white/50">That's already where the pool opens, so no opening trade is needed.</span>
+                  )}
+                </>
+              ) : (
+                "Opening odds: 50% YES. The volatility model is unavailable, so no opening trade."
+              )}
+            </p>
+          )}
           {blocked && <Blocked>{blocked}</Blocked>}
           {err && <Blocked>{err}</Blocked>}
-          <Button className="w-full" disabled={!!blocked} busy={busy} onClick={submit}>
+          {followUp && err && (
+            <div className="flex gap-2">
+              <Button
+                className="flex-1"
+                busy={busy}
+                onClick={async () => {
+                  setBusy(true);
+                  try {
+                    await send(followUp.ixs, "Set opening odds (2/2)");
+                    router.push(`/markets/${followUp.market.toBase58()}`);
+                  } catch (e) {
+                    setErr(`Opening trade failed again: ${e instanceof Error ? e.message : String(e)}`);
+                  } finally {
+                    setBusy(false);
+                  }
+                }}
+              >
+                Retry opening trade
+              </Button>
+              <Button tone="ghost" onClick={() => router.push(`/markets/${followUp.market.toBase58()}`)}>
+                Skip
+              </Button>
+            </div>
+          )}
+          <Button className="w-full" disabled={!!blocked || !!followUp} busy={busy} onClick={submit}>
             Launch market
           </Button>
           </div>
