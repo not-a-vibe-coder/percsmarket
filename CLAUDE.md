@@ -59,7 +59,7 @@ tests/                integration and scenario tests
 
 - **Aesthetic:** dark, cinematic UI: animated aurora blob background (violet/pink/cyan/amber) plus grain and vignette.
 - **Glass panels:** `rgba(255,255,255,.06)` fill, `backdrop-filter: blur(12px) saturate(140%)`, 0.5px border, inset top specular line. No heavy blur, no solid fills, no rigid boxy shapes.
-- **Type:** Space Grotesk for display text, JetBrains Mono for all numbers, prices, odds and addresses.
+- **Type:** Bricolage Grotesque for display text, JetBrains Mono for all numbers, prices, odds and addresses.
 - **Signature components** (build them carefully, they are the demo):
   - `DecayChart`: leverage cap over time with a live "now" marker, sitting under the leverage slider.
   - `ParlaySlip`: stacked glass leg cards, animated combined odds, pulsing live cash-out meter.

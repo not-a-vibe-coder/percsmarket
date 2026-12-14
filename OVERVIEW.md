@@ -112,7 +112,7 @@ Details in [`BACKEND.md`](./BACKEND.md).
   - **Decay curve:** a live chart under the leverage slider showing the cap shrinking toward expiry, with a dot at the current moment.
   - **Parlay slip:** stacked glass cards per leg; the combined odds animate as legs are added, and the cash-out meter pulses with live prices.
   - **Collateral stack:** the margin account drawn as layered glass bars (USDC, pledged positions, parlays), with the haircut shown as a frosted portion of each.
-- Typography: Space Grotesk for display text, JetBrains Mono for numbers, odds and prices.
+- Typography: Bricolage Grotesque for display text, JetBrains Mono for numbers, odds and prices.
 
 ## 8. Explicitly out of scope (for now)
 
