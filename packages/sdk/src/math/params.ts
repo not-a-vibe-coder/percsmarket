@@ -39,6 +39,8 @@ export interface RiskParams {
   maxExposurePerMarketBps: bigint;
   creatorBond: bigint;
   minSeedLiquidity: bigint;
+  /** Open (unresolved) markets one creator pass may have at a time. */
+  maxOpenMarkets: number;
   proposeWindow: bigint;
   disputeWindow: bigint;
   disputeBond: bigint;
@@ -74,6 +76,7 @@ export const DEFAULT_PARAMS: RiskParams = {
   maxExposurePerMarketBps: 1_000n,
   creatorBond: 50n * USDC_UNIT,
   minSeedLiquidity: 100n * USDC_UNIT,
+  maxOpenMarkets: 3,
   proposeWindow: 24n * HOUR,
   disputeWindow: 24n * HOUR,
   disputeBond: 50n * USDC_UNIT,
@@ -118,6 +121,7 @@ export function riskParamsFromChain(r: Record<string, ChainNum>): RiskParams {
     maxExposurePerMarketBps: big(r.maxExposureBps!),
     creatorBond: big(r.creatorBond!),
     minSeedLiquidity: big(r.minSeedLiquidity!),
+    maxOpenMarkets: Number(r.maxOpenMarkets!),
     proposeWindow: big(r.proposeWindow!),
     disputeWindow: big(r.disputeWindow!),
     disputeBond: big(r.disputeBond!),

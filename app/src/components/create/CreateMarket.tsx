@@ -6,7 +6,10 @@ import { QUESTION_CATEGORIES, QUESTION_LIMITS, USDC_UNIT, toNumber, validateQues
 import type { CmpName } from "@percsmarket/sdk/client";
 import { correlationTag, openingPrice, tradeToPrice } from "@percsmarket/sdk/model";
 import type { PublicKey, TransactionInstruction } from "@solana/web3.js";
-import { fitsOneTx } from "@/lib/chain/txSize";
+import { fitsOneTx, packSteps, stepLabel, type TxGroup } from "@/lib/chain/txSize";
+import { requestCreatorPass } from "@/lib/creatorPass";
+import { ENV } from "@/lib/env";
+import { pda } from "@percsmarket/sdk/pda";
 import type { Prefill } from "@/lib/coingecko/prefill";
 import { api } from "@/lib/api";
 import { useChain } from "@/lib/chain/ChainProvider";
@@ -17,7 +20,11 @@ import { AmountInput, Blocked, Button, Empty, Panel, Skeleton, Tabs } from "@/co
 import { LongTailFields, type LongTailDraft } from "./LongTailFields";
 import { RiskCard } from "@/components/trade/RiskCard";
 import { TrendingStrip } from "@/components/app/TrendingStrip";
-import { WorldIdVerify } from "./WorldIdVerify";
+import { CreatorPass } from "./CreatorPass";
+import dynamic from "next/dynamic";
+
+// World ID flow only loads when NEXT_PUBLIC_WORLD_ID_PASS=1
+const WorldIdVerify = dynamic(() => import("./WorldIdVerify").then((m) => m.WorldIdVerify), { ssr: false });
 
 type Kind = "feed" | "longtail" | "creator";
 const CMP_LABEL: Record<CmpName, string> = { gt: "above", gte: "at or above", lt: "below", lte: "at or below" };
@@ -48,6 +55,7 @@ export function CreateMarket({ prefill = null }: { prefill?: Prefill | null }) {
   const onLongTail = useCallback((d: LongTailDraft) => setLongTail(d), []);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
+  const [progress, setProgress] = useState<string | null>(null);
 
   const f = FEEDS.find((x) => x.id === feed)!;
   const expiryTs = Math.floor(new Date(expiry).getTime() / 1000);
@@ -77,7 +85,9 @@ export function CreateMarket({ prefill = null }: { prefill?: Prefill | null }) {
 
   let blocked: string | undefined;
   if (!owner) blocked = "Connect your wallet to create a market.";
-  else if (!pass.data) blocked = "Verify with World ID first — one human, one creator pass.";
+  else if (!pass.data && ENV.worldIdPass) blocked = "Verify with World ID first: one human, one creator pass.";
+  else if (pass.data && pass.data.openMarkets >= risk.maxOpenMarkets)
+    blocked = `This creator pass already has ${pass.data.openMarkets} open markets (the cap is ${risk.maxOpenMarkets}). Launch another once one resolves.`;
   else if (kind === "feed" && !(strikeNum > 0)) blocked = "Enter a strike price.";
   else if (kind === "longtail" && longTail.blocked) blocked = longTail.blocked;
   else if (kind !== "feed" && validateQuestion(question).length) blocked = validateQuestion(question)[0];
@@ -86,13 +96,23 @@ export function CreateMarket({ prefill = null }: { prefill?: Prefill | null }) {
   else if (cost > wallet) blocked = `You need ${usd(cost)} (seed + ${usd(risk.creatorBond, 0)} bond${openingCost ? " + opening trade" : ""}); your wallet has ${usd(wallet)}.`;
 
   const submit = async () => {
-    if (!owner || !pass.data || !seedValue) return;
+    if (!owner || !seedValue || pass.loading || (!pass.data && ENV.worldIdPass)) return;
     setErr(null);
     setBusy(true);
     try {
+      // No pass yet: the verifier signs a wallet-bound one, and register_human rides along with the launch.
+      let humanPass = pass.data?.address;
+      let passIxs: TransactionInstruction[] = [];
+      if (!humanPass) {
+        setProgress("Getting your creator pass…");
+        const att = await requestCreatorPass(owner.toBase58());
+        passIxs = await client.registerHuman(owner, att);
+        humanPass = pda.humanPass(att.nullifier_hash);
+      }
+      setProgress("Preparing transaction…");
       const { uri } = await api.saveQuestion(question);
       const { ixs, market } = await client.createMarket(owner, {
-        humanPass: pass.data.address,
+        humanPass,
         questionUri: uri,
         expiry: expiryTs,
         seedLiquidity: seedValue,
@@ -105,36 +125,48 @@ export function CreateMarket({ prefill = null }: { prefill?: Prefill | null }) {
       });
       const t = opening?.trade;
       const openIxs = t ? await client.buy(owner, market, t.side, t.usdcIn, (t.fill.out * 99n) / 100n) : [];
-      if (openIxs.length && fitsOneTx(owner, [...ixs, ...openIxs])) {
-        await send([...ixs, ...openIxs], "Create market + set opening odds");
-      } else {
-        await send(ixs, openIxs.length ? "Create market (1/2)" : "Create market");
-        if (openIxs.length) {
-          setFollowUp({ market, ixs: openIxs });
-          try {
-            await send(openIxs, "Set opening odds (2/2)");
-          } catch (e) {
-            setErr(`Market created, but the opening trade didn't go through: ${e instanceof Error ? e.message : String(e)}`);
-            return;
-          }
-          setFollowUp(null);
+      // as few signatures as fit: pass + market + opening odds in one transaction when possible
+      const groups: TxGroup[] = [
+        { name: "Creator pass", ixs: passIxs },
+        { name: "Create market", ixs },
+        { name: "Set opening odds", ixs: openIxs },
+      ];
+      const steps = packSteps(groups, (x) => fitsOneTx(owner, x));
+      for (const [i, step] of steps.entries()) {
+        const label = stepLabel(step, i, steps.length);
+        const isOpeningOnly = step.names.length === 1 && step.names[0] === "Set opening odds";
+        setProgress(steps.length > 1 ? `Step ${i + 1} of ${steps.length}: ${step.names.join(" + ")}. Approve it in your wallet.` : null);
+        if (isOpeningOnly) setFollowUp({ market, ixs: openIxs });
+        try {
+          await send(step.ixs, label);
+        } catch (e) {
+          const msg = e instanceof Error ? e.message : String(e);
+          if (isOpeningOnly) setErr(`Market created, but the opening trade didn't go through: ${msg}`);
+          else if (i > 0) setErr(`${steps[0]!.names.join(" + ")} went through, but ${step.names.join(" + ").toLowerCase()} failed: ${msg}`);
+          else throw e;
+          return;
+        } finally {
+          if (step.names.includes("Creator pass")) pass.reload();
         }
+        if (isOpeningOnly) setFollowUp(null);
       }
       router.push(`/markets/${market.toBase58()}`);
     } catch (e) {
       setErr(e instanceof Error ? e.message : String(e));
     } finally {
       setBusy(false);
+      setProgress(null);
     }
   };
 
-  if (!owner) return <Empty title="Connect your wallet" body="Creating a market takes a World ID creator pass, a refundable bond and some seed liquidity." />;
+  if (!owner)
+    return <Empty title="Connect your wallet" body={`Connect your wallet, post a ${usd(risk.creatorBond, 0)} bond and at least ${usd(risk.minSeedLiquidity, 0)} of seed liquidity.`} />;
 
   return (
     <div>
       <h1 className="text-[clamp(28px,4vw,44px)] font-bold tracking-tight">Create a market</h1>
       <p className="mt-1 max-w-2xl text-[15px] text-white/60">
-        Verified humans launch markets. You post a {usd(risk.creatorBond, 0)} bond (returned when it resolves honestly) and seed the pool, earning LP fees on every trade.
+        Connect your wallet, post a {usd(risk.creatorBond, 0)} bond (returned when it resolves honestly) and at least {usd(risk.minSeedLiquidity, 0)} of seed liquidity, earning LP fees on every trade.
       </p>
 
       <div className="mt-6">
@@ -147,9 +179,13 @@ export function CreateMarket({ prefill = null }: { prefill?: Prefill | null }) {
             {pass.loading ? (
               <Skeleton className="h-12" />
             ) : pass.data ? (
-              <p className="text-[14px] text-yes">✓ Verified human. {pass.data.openMarkets} open market{pass.data.openMarkets === 1 ? "" : "s"} on this pass.</p>
-            ) : (
+              <p className="text-[14px] text-yes">
+                ✓ Creator pass active. {pass.data.openMarkets} of {risk.maxOpenMarkets} open markets on this pass.
+              </p>
+            ) : ENV.worldIdPass ? (
               <WorldIdVerify onVerified={pass.reload} />
+            ) : (
+              <CreatorPass onIssued={pass.reload} />
             )}
           </Panel>
 
@@ -276,8 +312,9 @@ export function CreateMarket({ prefill = null }: { prefill?: Prefill | null }) {
               </Button>
             </div>
           )}
-          <Button className="w-full" disabled={!!blocked || !!followUp} busy={busy} onClick={submit}>
-            Launch market
+          {progress && <p className="text-[13px] text-white/70" aria-live="polite">{progress}</p>}
+          <Button className="w-full" disabled={!!blocked || !!followUp || pass.loading} busy={busy} onClick={submit}>
+            {!pass.loading && !pass.data && !ENV.worldIdPass ? "Get creator pass + launch market" : "Launch market"}
           </Button>
           </div>
         </aside>

@@ -174,7 +174,7 @@ export function usePortfolio(): Loadable<Portfolio> {
   );
 }
 
-/** The connected wallet's World ID creator pass, if it registered one. */
+/** The connected wallet's creator pass (HumanPass), if it registered one. */
 export function useHumanPass() {
   const { client, owner } = useChain();
   return usePoll(
