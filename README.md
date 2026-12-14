@@ -50,6 +50,10 @@ Routes: `/` landing, `/onboarding` (two info pages, then sign-up with Solflare).
 5. **Risk card and leverage guard**: pool liquidity, 24h volume, realized volatility, market cap, FDV and pool age. Thin or volatile markets cap the leverage slider at 3x or 1x, and the card says why.
 6. **Resolution helper**: after expiry it shows the CoinGecko price at, or first after, expiry, with its timestamp and the outcome it implies. It pre-selects that outcome for the creator and shows the same evidence to anyone deciding whether to dispute.
 7. **Attribution**: a linked "Powered by CoinGecko API" credit next to every block of CoinGecko data.
+8. **Opening odds from the model**: after `create_market`, the creator's flow buys the side that moves the pool from 50% to the model's fair odds (clamped to 5–95%). It goes in the same transaction when that fits, otherwise as a guided second step. The size comes from `tradeToPrice` (`packages/sdk/src/model/opening.ts`), and tests check the resulting pool price.
+9. **correlation_tag from CoinGecko categories**: the first match from a curated list (Meme, AI, Gaming, RWA, DeFi, Solana Ecosystem), else the coin id, is hashed to the on-chain `correlation_tag` (`packages/sdk/src/model/category.ts`). Create and market pages show "Category: Meme (CoinGecko) · parlays can't combine two Meme markets", and the parlay builder explains `CorrelatedLegs` in plain language.
+10. **Trending launchpad**: a strip on `/create` and `/markets` with CoinGecko trending coins, trending Solana pools and new Solana pools (price, 24h change, liquidity). **Make a market** pre-fills the create form with that token, a suggested expiry and the model's 50% strike.
+11. **Price vs strike chart**: on CoinGecko-modelled market pages, 7 days of CoinGecko price with the strike line, an expiry marker and a "+12.3% to strike · currently NO" readout.
 
 ### How the CoinGecko API is used
 
@@ -57,7 +61,7 @@ Routes: `/` landing, `/onboarding` (two info pages, then sign-up with Solflare).
 |---|---|---|
 | `GET /search` | `/api/cg/search` | Token search: listed coins |
 | `GET /onchain/search/pools?network=solana&include=base_token` | `/api/cg/search` | Token search: Solana tokens and their deepest pool |
-| `GET /coins/{id}` | `/api/cg/coin/:id` | Live price, market cap, FDV, 24h volume (coins and Pyth markets) |
+| `GET /coins/{id}?include_categories_details=true` | `/api/cg/coin/:id` | Live price, market cap, FDV, 24h volume (coins and Pyth markets); category ids for `correlation_tag` |
 | `GET /onchain/networks/solana/tokens/{mint}` | `/api/cg/token/:mint` | Token valuation (market cap, FDV) for the risk card |
 | `GET /onchain/networks/solana/tokens/{mint}/pools` | `/api/cg/token/:mint/pools` | Top pools by liquidity and volume |
 | `GET /onchain/networks/solana/pools/{pool}` | `/api/cg/pool/:pool?token=` | Live price, liquidity, 24h volume and age of the pinned pool |
@@ -65,6 +69,13 @@ Routes: `/` landing, `/onboarding` (two info pages, then sign-up with Solflare).
 | `GET /onchain/networks/solana/pools/{pool}/ohlcv/{hour\|day}` | `/api/cg/history?pool=` | Volatility history for on-chain tokens |
 | `GET /coins/{id}/market_chart/range` | `/api/cg/price-at?coin=` | Price at expiry (resolution) for coins |
 | `GET /onchain/networks/solana/pools/{pool}/ohlcv/minute` (falls back to `hour`) | `/api/cg/price-at?pool=` | Price at expiry (resolution) for on-chain tokens |
+| `GET /search/trending` | `/api/cg/trending` | Launchpad: trending coins (price, 24h change) |
+| `GET /onchain/networks/solana/trending_pools?include=base_token` | `/api/cg/trending` | Launchpad: trending Solana pools (price, 24h change, liquidity) |
+| `GET /onchain/networks/solana/new_pools?include=base_token` | `/api/cg/trending` | Launchpad: new Solana pools (under 48h old) |
+
+The price history routes also drive the price-vs-strike chart.
+
+`/api/cg/*` only serves this site: requests must come from its own pages (`Sec-Fetch-Site`/`Origin`/`Referer`, localhost in development, plus any hosts in `CG_ALLOWED_HOSTS`). Each IP is limited to 90 requests a minute, counted in memory per server instance.
 
 When CoinGecko fails or a value is missing, the UI shows an empty or error state ("n/a", "CoinGecko data unavailable"). It never shows a fallback number.
 
