@@ -1,6 +1,7 @@
 "use client";
 
 /** Volatility-model probability next to the pool's price, with the gap in points. */
+import { CgCredit } from "@/components/app/CgCredit";
 import { toNumber } from "@percsmarket/sdk";
 import type { MarketView } from "@/lib/chain/decode";
 import { prob, usdPrice } from "@/lib/coingecko/format";
@@ -50,6 +51,7 @@ export function FairOdds({ m, model: r, insight, now }: { m: MarketView; model: 
             {r.origin === "pyth" ? " · modelled on CoinGecko, resolves from Pyth" : ""}
           </p>
           <p className="mt-1 text-[11px] text-white/40">A statistical model from past volatility, not a forecast and not advice.</p>
+          <CgCredit className="mt-2" />
         </>
       )}
     </Panel>

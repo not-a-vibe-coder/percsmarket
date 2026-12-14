@@ -16,6 +16,7 @@ import type { CoinHit, SearchResult, TokenHit } from "@/lib/coingecko/types";
 import { fairProbability, useCgInsight, type CgInsight, type CgSubject } from "@/lib/coingecko/useInsight";
 import { useNow } from "@/lib/chain/hooks";
 import { AmountInput, Blocked, Skeleton } from "@/components/app/ui";
+import { CgCredit } from "@/components/app/CgCredit";
 
 const CMP_LABEL: Record<RefCmp, string> = { gt: "above", gte: "at or above", lt: "below", lte: "at or below" };
 
@@ -136,6 +137,7 @@ export function LongTailFields({ expiryTs, onChange }: { expiryTs: number; onCha
               <div className="text-right">
                 <p className="num text-[18px] font-bold">{usdPrice(i.priceUsd)}</p>
                 <p className="num text-[11px] text-white/45">live · refreshes every 60s</p>
+                <CgCredit />
               </div>
             </div>
           )}
@@ -180,6 +182,7 @@ export function LongTailFields({ expiryTs, onChange }: { expiryTs: number; onCha
           <div className="num flex flex-wrap items-baseline justify-between gap-2 rounded-2xl bg-white/5 px-4 py-3 text-[13px]">
             <span className="text-white/60">Fair odds (volatility model)</span>
             <span className="text-[18px] font-bold">{model === null ? "n/a" : `${prob(model, 1)} YES`}</span>
+            <CgCredit className="w-full" />
             <span className="w-full text-[11px] text-white/40">
               {i.vol ? `σ ${(i.vol.sigma * 100).toFixed(0)}% annualized from ${i.vol.returns} ${i.vol.periodSec >= 86_400 ? "daily" : "hourly"} returns · driftless lognormal · a model, not advice` : i.volError ?? "Loading volatility…"}
             </span>
@@ -214,6 +217,7 @@ function SearchResults({ r, onCoin, onToken }: { r: SearchResult; onCoin: (c: Co
           ))}
         </div>
       )}
+      <CgCredit className="px-2" />
       {r.coins.length > 0 && (
         <div>
           <p className="px-2 pb-1 text-[11px] tracking-wide text-white/40 uppercase">Listed coins</p>

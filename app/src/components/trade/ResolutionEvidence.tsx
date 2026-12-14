@@ -1,6 +1,7 @@
 "use client";
 
 /** CoinGecko price at (or first after) expiry and the outcome it implies, for proposers and disputers. */
+import { CgCredit } from "@/components/app/CgCredit";
 import { useEffect, useState } from "react";
 import type { CgReference } from "@percsmarket/sdk";
 import { cg } from "@/lib/coingecko/browser";
@@ -65,6 +66,7 @@ export function ResolutionEvidence({ ev, reference, proposed }: { ev: Evidence; 
           )}
         </>
       )}
+      <CgCredit className="mt-2" />
     </div>
   );
 }

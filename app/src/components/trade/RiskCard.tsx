@@ -1,6 +1,7 @@
 "use client";
 
 /** CoinGecko risk card: liquidity, volume, volatility, valuation, pool age, and the UI leverage guard. */
+import { CgCredit } from "@/components/app/CgCredit";
 import { ELEVATED_LEVERAGE_CAP, assessRisk, type RiskAssessment } from "@percsmarket/sdk/model";
 import { age, usdCompact } from "@/lib/coingecko/format";
 import type { CgInsight } from "@/lib/coingecko/useInsight";
@@ -70,6 +71,7 @@ export function RiskCard({ insight, now, title = "Risk (CoinGecko)" }: { insight
                 : `The app caps leverage at ${risk.leverageCap}x for this market. This is a UI guard; the on-chain cap is unchanged.`}
             </p>
           )}
+          <CgCredit className="mt-3" />
         </>
       )}
     </Panel>
