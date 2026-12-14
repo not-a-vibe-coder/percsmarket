@@ -13,6 +13,7 @@ import { useCgInsight } from "@/lib/coingecko/useInsight";
 import { useSlip } from "@/lib/slip";
 import { Empty, Skeleton, Stat } from "@/components/app/ui";
 import { FairOdds } from "./FairOdds";
+import { RiskCard, leverageGuard } from "./RiskCard";
 import { PriceChart } from "./PriceChart";
 import { ResolutionPanel } from "./ResolutionPanel";
 import { TradePanel } from "./TradePanel";
@@ -69,6 +70,7 @@ export function MarketDetail({ address }: { address: string }) {
           </div>
           <PriceChart market={m.address} live={m.spot} />
           {model && <FairOdds m={m} model={model} insight={insight} now={now} />}
+          {model && <RiskCard insight={insight} now={now} />}
           <YourStake m={m} />
           <ResolutionPanel m={m} />
           <div className="glass rounded-[24px] p-5 text-[13px] text-white/60">
@@ -100,7 +102,7 @@ export function MarketDetail({ address }: { address: string }) {
         </div>
 
         <aside className="space-y-3 lg:sticky lg:top-24 lg:self-start">
-          <TradePanel m={m} initialSide={params.get("side") === "no" ? "no" : "yes"} />
+          <TradePanel m={m} initialSide={params.get("side") === "no" ? "no" : "yes"} guard={model ? leverageGuard(insight, now) : null} />
           {trading && (
             <div className="grid grid-cols-2 gap-2">
               {(["yes", "no"] as const).map((s) => (

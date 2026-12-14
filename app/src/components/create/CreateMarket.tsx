@@ -11,6 +11,7 @@ import { parseUsd, usd } from "@/lib/format";
 import { FEEDS } from "@/lib/markets";
 import { AmountInput, Blocked, Button, Empty, Panel, Skeleton, Tabs } from "@/components/app/ui";
 import { LongTailFields, type LongTailDraft } from "./LongTailFields";
+import { RiskCard } from "@/components/trade/RiskCard";
 import { WorldIdVerify } from "./WorldIdVerify";
 
 type Kind = "feed" | "longtail" | "creator";
@@ -180,6 +181,7 @@ export function CreateMarket() {
               <input type="datetime-local" value={expiry} onChange={(e) => setExpiry(e.target.value)} className="mt-1.5 w-full rounded-2xl border border-white/12 bg-black/30 px-4 py-3 text-[15px] text-white [color-scheme:dark] sm:block sm:w-auto" />
             </label>
           </Panel>
+          {kind === "longtail" && longTail.insight && <RiskCard insight={{ data: longTail.insight, loading: false, volLoading: !longTail.insight.vol && !longTail.insight.volError, error: null }} now={Math.floor(Date.now() / 1000)} title="Risk for traders (CoinGecko)" />}
         </div>
 
         <aside className="lg:sticky lg:top-24 lg:self-start">

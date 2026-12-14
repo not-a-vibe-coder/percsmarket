@@ -24,13 +24,14 @@ import { isTrading } from "@/lib/markets";
 import { AmountInput, Tabs } from "@/components/app/ui";
 import { DecayChart } from "./DecayChart";
 import { OrderTicket, type OrderReceipt } from "./OrderTicket";
+import type { LeverageGuard } from "./RiskCard";
 
 type Mode = "buy" | "sell" | "lev";
 const YES_TINT = "#4ade80";
 const NO_TINT = "#fb7185";
 const fmtUnits = (x: bigint) => toNumber(x, USDC_UNIT).toLocaleString("en-US", { maximumFractionDigits: 2 });
 
-export function TradePanel({ m, initialSide = "yes" }: { m: MarketView; initialSide?: Side }) {
+export function TradePanel({ m, initialSide = "yes", guard = null }: { m: MarketView; initialSide?: Side; guard?: LeverageGuard | null }) {
   const { client, owner, risk, send } = useChain();
   const now = useNow();
   const balances = useWalletBalances();
@@ -49,7 +50,10 @@ export function TradePanel({ m, initialSide = "yes" }: { m: MarketView; initialS
   // as an immediate loss of spread/entry per $ of notional, so reachable leverage sits a bit below the cap
   const entryEst = legEntryPrice(side, m.mark, risk.openSpreadBps);
   const lossFrac = Number(risk.openSpreadBps) / Number(BPS) / toNumber(entryEst);
-  const effCap = Math.max(1, Math.floor(((cap / (1 + lossFrac * cap)) * 0.99) * 10) / 10);
+  const chainCap = Math.max(1, Math.floor(((cap / (1 + lossFrac * cap)) * 0.99) * 10) / 10);
+  // CoinGecko risk guard (UI only): never raises the cap, only lowers it
+  const guarded = !!guard && guard.cap < chainCap;
+  const effCap = guarded ? Math.max(1, guard!.cap) : chainCap;
   const levShown = Math.min(lev, effCap);
   const phase = decayPhase(tau, decay);
 
@@ -90,6 +94,7 @@ export function TradePanel({ m, initialSide = "yes" }: { m: MarketView; initialS
   if (!owner) blocked = "Connect your wallet to trade.";
   else if (!trading) blocked = m.status === "trading" ? "This market has expired. Trading is closed while it resolves." : "This market is no longer trading.";
   else if (mode === "lev" && phase === "cutoff") blocked = `Leverage cap is 1x within ${timeLeft(Number(m.tauCut))} of expiry. Use spot instead.`;
+  else if (mode === "lev" && guarded && effCap <= 1) blocked = `Leverage is off in the app for this market: ${guard!.reason}. Spot trading still works.`;
   else if (mode === "lev" && effCap <= 1) blocked = "Leverage cap has decayed to 1x. Use spot instead.";
   else if (!value) blocked = undefined;
   else if (mode === "buy" && value > walletUsdc) blocked = `You have ${usd(walletUsdc)} USDC. Grab test USDC from the faucet.`;
@@ -208,6 +213,11 @@ export function TradePanel({ m, initialSide = "yes" }: { m: MarketView; initialS
               cap {cap.toFixed(1)}x · {phase === "full" ? "full leverage" : phase === "ramp" ? "decaying" : phase === "cutoff" ? "1x cutoff" : "expired"}
             </span>
           </div>
+          {guarded && (
+            <p className="mt-2 rounded-xl border border-amber/30 bg-amber/10 px-3 py-2 text-[12px] text-amber">
+              App limit {effCap}x: {guard!.reason}. UI guard only; the on-chain cap is {cap.toFixed(1)}x.
+            </p>
+          )}
           <div className="mt-3 rounded-2xl bg-black/20 p-2">
             <DecayChart tau={tau} params={decay} compact accent={tint} />
           </div>
