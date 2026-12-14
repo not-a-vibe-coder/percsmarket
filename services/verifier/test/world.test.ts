@@ -1,4 +1,4 @@
-import { afterEach, beforeAll, describe, expect, test } from "bun:test";
+import { afterEach, beforeAll, beforeEach, describe, expect, test } from "bun:test";
 import { generateKeyPairSync, verify as edVerify, createPublicKey } from "node:crypto";
 import { Keypair } from "@solana/web3.js";
 import { hashSignal } from "@worldcoin/idkit-core/hashing";
@@ -8,6 +8,9 @@ const realFetch = globalThis.fetch;
 let worldReply: { status: number; body: unknown } = { status: 200, body: {} };
 let forwarded: unknown = null;
 
+beforeEach(() => {
+  Bun.env.CREATOR_PASS_MODE = "worldid";
+});
 beforeAll(() => {
   const { privateKey } = generateKeyPairSync("ed25519");
   Bun.env.VERIFIER_PRIVATE_KEY = privateKey.export({ type: "pkcs8", format: "pem" }).toString();

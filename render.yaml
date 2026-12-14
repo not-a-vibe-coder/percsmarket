@@ -44,6 +44,8 @@ services:
         sync: false # PEM, multi-line
       - key: ATTESTATION_TTL_SECONDS
         value: "300"
+      - key: CREATOR_PASS_MODE
+        value: open # open = one-click wallet-bound creator pass; worldid = require World ID (WORLD_* below)
       - key: WORLD_APP_ID
         sync: false # app_… from developer.world.org
       - key: WORLD_RP_ID
