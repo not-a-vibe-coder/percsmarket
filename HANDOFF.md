@@ -91,3 +91,23 @@ Append a short note at the end of each session: what changed, what's half-done, 
 **Next**
 - Seed demo markets on devnet (needs a creator pass for the deployer).
 - World ID 4.0 wiring (verifier + IDKit), then live end-to-end smoke test of create → trade → resolve.
+
+## 2026-12-14 — `longtail` branch: CoinGecko long-tail markets (hackathon)
+
+**Changed** (branch `longtail` only; `main` and production are untouched)
+- `app/src/lib/coingecko/` + `app/src/app/api/cg/*`: server-only CoinGecko Pro client (`COINGECKO_API_KEY`), caching, dedupe, 401/429 handling. Routes: search, coin, token, token pools, pool, history, price-at.
+- `packages/sdk/src/model/`: fair-odds model (realized vol, lognormal `N(d2)`, strike suggester) and risk tiers. `packages/sdk/src/reference.ts`: the `CoinGecko v1 · …` reference stored in `resolutionSource` (no schema change; legacy question hashes pinned in a test).
+- `/create` has a third mode, "Any Solana token (CoinGecko)". Market pages for CoinGecko-referenced markets and Pyth SOL/BTC/ETH markets show fair odds vs market and a risk card; leverage is capped in the UI only. `ResolutionPanel` shows CoinGecko price-at-expiry evidence and pre-selects the implied outcome.
+- App tests: `cd app && bun test` (mocked fetch). `bun run check` still runs only the SDK tests and the build.
+- CLAUDE.md and OVERVIEW now say Bricolage Grotesque (the font the app actually uses).
+
+**Half-done**
+- Screenshots: placeholders in `docs/screenshots/README.md`.
+- Live smoke test against the real API runs once `COINGECKO_API_KEY` is in `app/.env.local`.
+
+**Next**
+- Deploy `longtail` as a separate Vercel project or preview with `COINGECKO_API_KEY` set; don't merge into `main` before 15 Dec.
+- Decide later whether to add a typed `reference` field to the question schema (needs an indexer change on `main`).
+
+**Open questions**
+- Should the risk thresholds (`packages/sdk/src/model/risk.ts`) be tuned against real long-tail pools after the demo?
