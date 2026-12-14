@@ -9,7 +9,7 @@ test("riskParamsFromChain maps on-chain units back to RiskParams", () => {
     deleverGrace: 900, hBaseBps: 1_000, hVolBps: 2_000, hTimeBps: 7_000, hParlayBaseBps: 3_000, ammFeeBps: 100,
     oiCapMultBps: 5_000, skewCapBps: 0, maxLegs: 5, legPriceLo: 50_000, legPriceHi: 950_000, parlayEdgeBps: 500,
     cashoutSpreadBps: 200, maxPayout: p.maxPayoutPerTicket, maxExposureBps: 1_000, creatorBond: p.creatorBond,
-    minSeedLiquidity: p.minSeedLiquidity, maxOpenMarkets: 5, minTradingWindow: 3600, proposeWindow: p.proposeWindow,
+    minSeedLiquidity: p.minSeedLiquidity, maxOpenMarkets: p.maxOpenMarkets, minTradingWindow: 3600, proposeWindow: p.proposeWindow,
     disputeWindow: p.disputeWindow, disputeBond: p.disputeBond, insuranceCutBps: 0, vaultWithdrawCooldown: p.vaultWithdrawCooldown,
     maxPublishLag: 60, maxConfBps: 100,
   };
