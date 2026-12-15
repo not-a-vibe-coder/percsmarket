@@ -257,7 +257,7 @@ export function ParlayStory() {
           </p>
           <Link
             href="/onboarding"
-            className="mt-6 inline-flex h-11 items-center gap-2 rounded-full bg-white px-5 text-[15px] font-semibold text-ink transition-transform hover:scale-[1.03]"
+            className="pm-fill mt-6 inline-flex h-11 items-center gap-2 rounded-full bg-white px-5 text-[15px] font-semibold text-ink"
             style={wordStyle(8, words)}
           >
             Build a slip

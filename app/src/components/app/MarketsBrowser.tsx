@@ -222,7 +222,7 @@ function Featured({ m, q, loading }: { m: MarketView | null; q: QuestionMeta | n
               <span>{fmt(bars[bars.length - 1]!.time)}</span>
             </div>
           )}
-          <Link href={`/markets/${m.address}`} className="mt-auto inline-flex h-10 shrink-0 items-center justify-center rounded-full bg-white/10 text-[13px] font-semibold transition hover:bg-white/15">
+          <Link href={`/markets/${m.address}`} className="pm-fill pm-fill-light mt-auto inline-flex h-10 shrink-0 items-center justify-center rounded-full bg-white/10 text-[13px] font-semibold">
             Open market
           </Link>
         </div>

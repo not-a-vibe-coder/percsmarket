@@ -65,7 +65,7 @@ export function SiteNav() {
       </nav>
       <Link
         href="/onboarding"
-        className={`inline-flex h-10 items-center gap-2 rounded-full px-4 text-[14px] font-semibold transition-[transform,background-color,color] hover:scale-[1.03] active:scale-95 ${light ? "bg-ink text-white" : "bg-white text-ink"}`}
+        className={`pm-fill inline-flex h-10 items-center gap-2 rounded-full px-4 text-[14px] font-semibold active:scale-95 ${light ? "bg-ink text-white" : "bg-white text-ink"}`}
       >
         Launch app
         <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden>

@@ -113,7 +113,7 @@ export function MarketDetail({ address }: { address: string }) {
                 <button
                   key={s}
                   onClick={(e) => toggle({ market: m.address, side: s }, e.currentTarget)}
-                  className={`cursor-pointer rounded-full border px-3 py-2 text-[13px] font-semibold transition ${has(m.address, s) ? "border-pink bg-pink text-white" : "border-white/15 text-white/75 hover:bg-white/10"}`}
+                  className={`pm-fill pm-fill-light cursor-pointer rounded-full border px-3 py-2 text-[13px] font-semibold ${has(m.address, s) ? "border-pink bg-pink text-white" : "border-white/15 text-white/75"}`}
                 >
                   {has(m.address, s) ? `✓ ${s.toUpperCase()} in slip` : `+ ${s.toUpperCase()} to parlay`}
                 </button>

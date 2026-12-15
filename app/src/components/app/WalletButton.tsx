@@ -42,7 +42,7 @@ export function WalletButton() {
     <div ref={ref} className="relative">
       <button
         onClick={() => setOpen((o) => !o)}
-        className={`inline-flex h-10 cursor-pointer items-center gap-2 rounded-full px-4 text-[14px] font-semibold transition ${connected ? "glass text-white" : "bg-white text-ink hover:bg-white/90"}`}
+        className={`pm-fill inline-flex h-10 cursor-pointer items-center gap-2 rounded-full px-4 text-[14px] font-semibold ${connected ? "pm-fill-light glass text-white" : "bg-white text-ink"}`}
       >
         {connected && addr ? (
           <>

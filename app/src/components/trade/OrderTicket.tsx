@@ -221,7 +221,7 @@ export function OrderTicket({
           </div>
           <button
             type="button"
-            className="ot-place"
+            className="ot-place pm-fill"
             onClick={placeOrder}
             disabled={busy || order === 3 || disabled || flying}
             aria-label={order === 1 ? "Placing order" : order >= 2 ? "Order placed" : undefined}
@@ -254,7 +254,7 @@ export function OrderTicket({
             View transaction ↗
           </a>
         )}
-        <button type="button" className="ot-back" tabIndex={order === 3 ? 0 : -1} onClick={back}>
+        <button type="button" className="ot-back pm-fill pm-fill-light" tabIndex={order === 3 ? 0 : -1} onClick={back}>
           {resetLabel}
         </button>
       </div>
@@ -281,7 +281,7 @@ export function OrderTicket({
         .ot-save.is-warn{color:#fcd34d}.ot-save.is-muted{color:rgba(255,255,255,.6)}
         .ot-place{appearance:none;position:relative;flex:none;display:grid;grid-template:100%/100%;min-width:140px;height:50px;padding:0 20px;border:0;border-radius:999px;background:#fff;color:#0a0a0b;font:inherit;font-size:15px;font-weight:700;cursor:pointer;overflow:hidden;transition:min-width .34s cubic-bezier(.3,.7,.2,1),padding .34s,background .25s,transform .15s,opacity .2s}
         .ot-place>*{grid-area:1/1;place-self:center;min-width:0}
-        .ot-place:hover:not(:disabled){background:#e9e9ee}
+        
         .ot-place:active:not(:disabled){transform:scale(.97)}
         .ot-place:disabled{cursor:not-allowed}
         .ot:not(.ot-ord1):not(.ot-ord2) .ot-place:disabled{opacity:.45}
@@ -315,7 +315,7 @@ export function OrderTicket({
         .ot-link{color:rgba(255,255,255,.5);text-decoration:underline;text-underline-offset:3px}
         .ot-link:hover{color:#fff}
         .ot-back{appearance:none;margin-top:16px;height:40px;padding:0 20px;border:0;border-radius:999px;background:rgba(255,255,255,.1);color:#fff;font:inherit;font-size:14px;font-weight:700;cursor:pointer;transition:background .2s}
-        .ot-back:hover{background:rgba(255,255,255,.18)}
+        
         @media (max-width:420px){.ot-place{min-width:116px;padding:0 14px}.ot-amt{font-size:22px}}
         @media (prefers-reduced-motion:reduce){.ot-main,.ot-done,.ot-done>*,.ot-sum,.ot-save,.ot-chipslot,.ot-place{transition:opacity .2s linear!important;transform:none!important;filter:none!important}.ot-spin{animation:none}}
       `}</style>

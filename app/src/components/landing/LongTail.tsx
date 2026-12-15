@@ -57,7 +57,7 @@ export function LongTail() {
       </ul>
 
       <div className="relative mt-8 flex flex-wrap items-center justify-between gap-4">
-        <Link href="/create" className="inline-flex h-12 items-center rounded-full bg-white px-7 text-[15px] font-semibold text-ink transition-transform hover:scale-[1.03]">
+        <Link href="/create" className="pm-fill inline-flex h-12 items-center rounded-full bg-white px-7 text-[15px] font-semibold text-ink">
           Create a long-tail market
         </Link>
         <div className="text-right">

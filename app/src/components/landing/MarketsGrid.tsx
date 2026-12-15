@@ -162,10 +162,10 @@ export function MarketsGrid() {
                   <span className="bg-[#fb7185]" style={{ width: `${100 - m.yes / 10_000}%` }} />
                 </div>
                 <div className="mt-3 flex items-center gap-2">
-                  <Link href="/onboarding" className="num flex-1 rounded-full bg-white/95 py-2 text-center text-[13px] font-bold text-ink transition-transform hover:scale-[1.03]">
+                  <Link href="/onboarding" className="pm-fill num flex-1 rounded-full bg-white/95 py-2 text-center text-[13px] font-bold text-ink">
                     YES {cents(m.yes)}
                   </Link>
-                  <Link href="/onboarding" className="num flex-1 rounded-full border border-white/60 py-2 text-center text-[13px] font-bold text-white transition-transform hover:scale-[1.03]">
+                  <Link href="/onboarding" className="pm-fill pm-fill-light num flex-1 rounded-full border border-white/60 py-2 text-center text-[13px] font-bold text-white">
                     NO {cents(1_000_000 - m.yes)}
                   </Link>
                 </div>

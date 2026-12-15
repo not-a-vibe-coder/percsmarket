@@ -134,7 +134,7 @@ export function BetSlipDock() {
                 <Link
                   href="/parlay"
                   tabIndex={open ? 0 : -1}
-                  className={`inline-flex h-10 flex-1 items-center justify-center rounded-full text-[14px] font-semibold transition ${legs.length >= 2 && !invalid ? "bg-white text-ink hover:bg-white/90" : "bg-white/10 text-white/80 hover:bg-white/15"}`}
+                  className={`pm-fill inline-flex h-10 flex-1 items-center justify-center rounded-full text-[14px] font-semibold ${legs.length >= 2 && !invalid ? "bg-white text-ink" : "pm-fill-light bg-white/10 text-white/80"}`}
                 >
                   {legs.length >= 2 ? "Set stake & place" : "Open slip"}
                 </Link>

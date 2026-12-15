@@ -77,7 +77,7 @@ export function NavMenu({ links, children, className = "" }: { links: readonly M
         ref={button}
         type="button"
         onClick={() => setOpen(true)}
-        className={`glass relative inline-flex size-10 cursor-pointer items-center justify-center rounded-full ${className}`}
+        className={`pm-fill pm-fill-light glass relative inline-flex size-10 cursor-pointer items-center justify-center rounded-full ${className}`}
         aria-label={links.some((l) => l.badge) ? "Open menu (slip has picks)" : "Open menu"}
         aria-expanded={open}
         aria-controls={id}
@@ -95,7 +95,7 @@ export function NavMenu({ links, children, className = "" }: { links: readonly M
             <div ref={panel} id={id} className="pm-drawer" role="dialog" aria-modal="true" aria-label="Menu" onClick={onPanelClick}>
               <div className="flex items-center justify-between gap-3">
                 <span className="text-[12px] font-semibold tracking-[.08em] text-white/50 uppercase">Menu</span>
-                <button type="button" onClick={() => setOpen(false)} aria-label="Close menu" className="glass inline-flex size-10 cursor-pointer items-center justify-center rounded-full text-[22px] leading-none">
+                <button type="button" onClick={() => setOpen(false)} aria-label="Close menu" className="pm-fill pm-fill-light glass inline-flex size-10 cursor-pointer items-center justify-center rounded-full text-[22px] leading-none">
                   ×
                 </button>
               </div>

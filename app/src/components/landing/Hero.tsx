@@ -448,10 +448,10 @@ export function Hero() {
           {market.question}
         </p>
         <div className="flex items-center justify-center gap-2.5">
-          <Link href="/onboarding" className="glass rounded-full px-5 py-2.5 text-[13px] font-semibold tracking-[0.14em] text-white uppercase">
+          <Link href="/onboarding" className="pm-fill pm-fill-light glass rounded-full px-5 py-2.5 text-[13px] font-semibold tracking-[0.14em] text-white uppercase">
             Yes <span className="num ml-1 text-[#bbf7d0]">{cents(market.yes)}</span>
           </Link>
-          <Link href="/onboarding" className="glass rounded-full px-5 py-2.5 text-[13px] font-semibold tracking-[0.14em] text-white uppercase">
+          <Link href="/onboarding" className="pm-fill pm-fill-light glass rounded-full px-5 py-2.5 text-[13px] font-semibold tracking-[0.14em] text-white uppercase">
             No <span className="num ml-1 text-[#fecdd3]">{cents(1_000_000 - market.yes)}</span>
           </Link>
         </div>

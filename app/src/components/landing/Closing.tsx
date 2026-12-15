@@ -34,7 +34,7 @@ export function Closing() {
             Launch a market in seconds, trade it with leverage that knows when to stop, and turn every live position into collateral.
           </p>
           <div className="mt-9 flex flex-wrap items-center justify-center gap-3">
-            <Link href="/onboarding" className="inline-flex h-12 items-center rounded-full bg-white px-7 text-[15px] font-semibold text-ink transition-transform hover:scale-[1.03]">
+            <Link href="/onboarding" className="pm-fill inline-flex h-12 items-center rounded-full bg-white px-7 text-[15px] font-semibold text-ink">
               Launch app
             </Link>
             <Link href="/onboarding?step=3" className="glass inline-flex h-12 items-center rounded-full px-7 text-[15px] font-semibold text-white transition-transform hover:scale-[1.03]">

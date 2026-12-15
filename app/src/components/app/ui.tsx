@@ -22,11 +22,11 @@ type BtnProps = React.ButtonHTMLAttributes<HTMLButtonElement> & { tone?: "primar
 
 export const Button = forwardRef<HTMLButtonElement, BtnProps>(function Button({ tone = "primary", busy, size = "md", className = "", children, disabled, ...rest }, ref) {
   const tones = {
-    primary: "bg-white text-ink hover:bg-white/90",
-    ghost: "bg-white/8 text-white hover:bg-white/14 border border-white/15",
-    yes: "bg-yes text-ink hover:brightness-110",
-    no: "bg-no text-ink hover:brightness-110",
-    danger: "bg-no/15 text-no border border-no/40 hover:bg-no/25",
+    primary: "pm-fill bg-white text-ink",
+    ghost: "pm-fill pm-fill-light bg-white/8 text-white border border-white/15",
+    yes: "pm-fill pm-fill-light bg-yes text-ink",
+    no: "pm-fill pm-fill-light bg-no text-ink",
+    danger: "pm-fill bg-no/15 text-no border border-no/40",
   } as const;
   const sizes = { sm: "h-8 px-3 text-[13px]", md: "h-11 px-5 text-[14px]" } as const;
   return (
@@ -118,7 +118,7 @@ export function Empty({ title, body, cta }: { title: string; body?: React.ReactN
       <p className="font-semibold text-white/85">{title}</p>
       {body && <p className="mx-auto mt-1.5 max-w-sm text-[14px] text-white/55">{body}</p>}
       {cta && (
-        <Link href={cta.href} className="mt-4 inline-flex rounded-full bg-white px-4 py-2 text-[13px] font-semibold text-ink">
+        <Link href={cta.href} className="pm-fill mt-4 inline-flex rounded-full bg-white px-4 py-2 text-[13px] font-semibold text-ink">
           {cta.label}
         </Link>
       )}
