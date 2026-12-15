@@ -55,9 +55,9 @@ import { pctToStrike, strikeReadout } from "../src/lib/coingecko/marketRef";
 describe("strike readout", () => {
   test("signed distance and current outcome", () => {
     expect(pctToStrike(100, 112.3)).toBeCloseTo(12.3, 10);
-    expect(strikeReadout(100, 112.3, "gte").text).toBe("+12.3% to strike · currently NO");
-    expect(strikeReadout(0.00002, 0.000015, "lt").text).toBe("−25.0% to strike · currently NO");
-    expect(strikeReadout(0.00001, 0.000015, "lt").text).toBe("+50.0% to strike · currently YES");
-    expect(strikeReadout(1, 1.0001, "gte").text).toBe("At the strike · currently NO");
+    expect(strikeReadout(55.1, 56, "gte", "SOL").text).toBe("SOL is 1.6% below the $56 strike · NO if it ended now");
+    expect(strikeReadout(0.00002, 0.000015, "lt", "BONK").text).toBe("BONK is 33.3% above the $0.000015 strike · NO if it ended now");
+    expect(strikeReadout(0.00001, 0.000015, "lt", "BONK").text).toBe("BONK is 33.3% below the $0.000015 strike · YES if it ended now");
+    expect(strikeReadout(1, 1.0001, "gte").text).toBe("Price is at the $1 strike · NO if it ended now");
   });
 });

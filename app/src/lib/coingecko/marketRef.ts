@@ -5,6 +5,7 @@
  *   these still resolve from Pyth).
  * Anything else returns null and the page stays a plain creator market.
  */
+import { usdPrice } from "./format";
 import { parseCgReference, type CgReference, type QuestionMeta, type RefCmp } from "@percsmarket/sdk";
 import type { MarketView } from "@/lib/chain/decode";
 import { FEEDS } from "@/lib/markets";
@@ -47,10 +48,12 @@ export function pctToStrike(priceUsd: number, strike: number): number {
   return ((strike - priceUsd) / priceUsd) * 100;
 }
 
-/** Readout under the chart: "+12.3% to strike · currently NO". */
-export function strikeReadout(priceUsd: number, strike: number, cmp: RefCmp) {
+/** Readout over the chart: "SOL is 1.6% below the $56 strike · NO if it ended now". The % is the price's gap measured against the strike. */
+export function strikeReadout(priceUsd: number, strike: number, cmp: RefCmp, symbol = "Price") {
   const d = pctToStrike(priceUsd, strike);
   const now = impliedOutcome(priceUsd, strike, cmp);
-  const dist = Math.abs(d) < 0.05 ? "At the strike" : `${d > 0 ? "+" : "−"}${Math.abs(d).toFixed(Math.abs(d) < 100 ? 1 : 0)}% to strike`;
-  return { pct: d, outcome: now, text: `${dist} · currently ${now.toUpperCase()}` };
+  const gap = ((priceUsd - strike) / strike) * 100;
+  const k = usdPrice(strike);
+  const where = Math.abs(gap) < 0.05 ? `at the ${k} strike` : `${Math.abs(gap).toFixed(Math.abs(gap) < 100 ? 1 : 0)}% ${gap < 0 ? "below" : "above"} the ${k} strike`;
+  return { pct: d, outcome: now, text: `${symbol} is ${where} · ${now.toUpperCase()} if it ended now` };
 }

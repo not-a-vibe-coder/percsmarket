@@ -83,6 +83,26 @@ export interface History {
   source: string;
 }
 
+/** Chart timeframes offered for CoinGecko candles. */
+export type ChartTf = "1h" | "4h" | "1d";
+
+/** One USD candle; `time` is the bucket's open, unix seconds. */
+export interface OhlcCandle {
+  time: number;
+  open: number;
+  high: number;
+  low: number;
+  close: number;
+}
+
+export interface CandleHistory {
+  candles: OhlcCandle[];
+  /** Bucket length in seconds. */
+  step: number;
+  /** e.g. "coin:ohlc?days=7&interval=hourly" or "pool:ohlcv/hour?aggregate=4". */
+  source: string;
+}
+
 export interface PriceAt {
   /** The requested time (market expiry). */
   target: number;

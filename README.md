@@ -69,6 +69,8 @@ Routes: `/` landing, `/onboarding` (two info pages, then sign-up with Solflare).
 | `GET /onchain/networks/solana/pools/{pool}` | `/api/cg/pool/:pool?token=` | Live price, liquidity, 24h volume and age of the pinned pool |
 | `GET /coins/{id}/market_chart` | `/api/cg/history?coin=` | Volatility history for coins |
 | `GET /onchain/networks/solana/pools/{pool}/ohlcv/{hour\|day}` | `/api/cg/history?pool=` | Volatility history for on-chain tokens |
+| `GET /coins/{id}/ohlc?days=7\|30\|90&interval=hourly\|daily` | `/api/cg/history?coin=&tf=1h\|4h\|1d` | Candles for the strike chart (coins) |
+| `GET /onchain/networks/solana/pools/{pool}/ohlcv/{hour\|day}?aggregate=1\|4` | `/api/cg/history?pool=&token=&tf=1h\|4h\|1d` | Candles for the strike chart (on-chain tokens) |
 | `GET /coins/{id}/market_chart/range` | `/api/cg/price-at?coin=` | Price at expiry (resolution) for coins |
 | `GET /onchain/networks/solana/pools/{pool}/ohlcv/minute` (falls back to `hour`) | `/api/cg/price-at?pool=` | Price at expiry (resolution) for on-chain tokens |
 | `GET /search/trending` | `/api/cg/trending` | Launchpad: trending coins (price, 24h change) |

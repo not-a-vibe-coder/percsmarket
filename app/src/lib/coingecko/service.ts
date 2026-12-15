@@ -4,7 +4,7 @@
  * Missing values stay null; nothing here substitutes a default number.
  */
 import { CgError, TTL, cgGet } from "./client";
-import type { CoinDetail, CoinHit, History, PoolSummary, PriceAt, PricePoint, SearchResult, TokenDetail, TokenHit, TrendCard, Trending } from "./types";
+import type { CandleHistory, ChartTf, CoinDetail, CoinHit, History, OhlcCandle, PoolSummary, PriceAt, PricePoint, SearchResult, TokenDetail, TokenHit, TrendCard, Trending } from "./types";
 
 export const NETWORK = "solana";
 const COIN_ID = /^[a-z0-9][a-z0-9._-]{0,99}$/;
@@ -238,6 +238,47 @@ export async function poolHistory(poolAddress: string, token: string, frame: Ohl
 export async function poolCloseHistory(poolAddress: string, token: string, frame: OhlcvFrame, limit: number): Promise<History> {
   const { candles, source } = await poolHistory(poolAddress, token, frame, limit);
   return { points: candles.map(([t, , close]) => [t, close]), source };
+}
+
+// ── candles (charts) ──
+
+/** Per timeframe: the finest CoinGecko granularity that covers the window (docs: /coins/{id}/ohlc auto is 4h for 3–30 days; interval=hourly|daily on paid plans). */
+export const CANDLE_PLAN: Record<ChartTf, { step: number; coin: { days: number; interval?: "hourly" | "daily" }; pool: { frame: OhlcvFrame; aggregate: number; limit: number } }> = {
+  "1h": { step: 3_600, coin: { days: 7, interval: "hourly" }, pool: { frame: "hour", aggregate: 1, limit: 168 } },
+  "4h": { step: 14_400, coin: { days: 30 }, pool: { frame: "hour", aggregate: 4, limit: 180 } },
+  "1d": { step: 86_400, coin: { days: 90, interval: "daily" }, pool: { frame: "day", aggregate: 1, limit: 90 } },
+};
+
+/**
+ * Raw `[t, o, h, l, c, …]` rows → candles keyed by bucket open, oldest first, one per bucket.
+ * Coin OHLC timestamps are the candle's close time (ms); pool OHLCV timestamps are its open (s).
+ */
+export function normalizeOhlc(rows: number[][], step: number, stamp: "close-ms" | "open-s"): OhlcCandle[] {
+  const out = new Map<number, OhlcCandle>();
+  for (const r of rows) {
+    if (r.length < 5 || !r.slice(0, 5).every(Number.isFinite)) continue;
+    const [t, open, high, low, close] = r as [number, number, number, number, number];
+    if (!(open > 0 && high > 0 && low > 0 && close > 0)) continue;
+    const time = stamp === "close-ms" ? Math.floor((Math.floor(t / 1000) - 1) / step) * step : Math.floor(t / step) * step;
+    out.set(time, { time, open, high: Math.max(high, open, close), low: Math.min(low, open, close), close });
+  }
+  return [...out.values()].sort((a, b) => a.time - b.time);
+}
+
+export async function coinCandles(id: string, tf: ChartTf): Promise<CandleHistory> {
+  const { step, coin } = CANDLE_PLAN[tf];
+  const rows = await cgGet<number[][]>(`/coins/${id}/ohlc`, { vs_currency: "usd", days: coin.days, interval: coin.interval }, TTL.history);
+  return { candles: normalizeOhlc(Array.isArray(rows) ? rows : [], step, "close-ms"), step, source: `coin:ohlc?days=${coin.days}${coin.interval ? `&interval=${coin.interval}` : ""}` };
+}
+
+export async function poolCandles(poolAddress: string, token: string, tf: ChartTf): Promise<CandleHistory> {
+  const { step, pool } = CANDLE_PLAN[tf];
+  const r = await cgGet<{ data?: { attributes?: { ohlcv_list?: number[][] } } }>(
+    `/onchain/networks/${NETWORK}/pools/${poolAddress}/ohlcv/${pool.frame}`,
+    { aggregate: pool.aggregate, limit: pool.limit, currency: "usd", token },
+    TTL.history,
+  );
+  return { candles: normalizeOhlc(r.data?.attributes?.ohlcv_list ?? [], step, "open-s"), step, source: `pool:ohlcv/${pool.frame}?aggregate=${pool.aggregate}` };
 }
 
 // ── price at a time (resolution evidence) ──

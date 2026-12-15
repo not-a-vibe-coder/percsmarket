@@ -157,3 +157,37 @@ describe("service", () => {
     expect(await poolPriceAt("POOL", "MINT", ts, ts + 200_000)).toEqual({ target: ts, at: ts + 25_200, priceUsd: 2, source: "pool:ohlcv/hour (open)" });
   });
 });
+
+import { CANDLE_PLAN, normalizeOhlc } from "../src/lib/coingecko/service";
+
+describe("normalizeOhlc", () => {
+  test("coin OHLC close-time ms stamps become bucket opens", () => {
+    const h = 3_600;
+    const rows = [
+      [7_200_000, 1, 2, 0.5, 1.5], // closes 02:00 → opens 01:00
+      [3_600_000, 1, 1.2, 0.9, 1], // closes 01:00 → opens 00:00
+      [7_500_000, 1.5, 1.8, 1.4, 1.7], // in-progress candle closing 02:05 → opens 02:00
+    ];
+    expect(normalizeOhlc(rows, h, "close-ms").map((c) => c.time)).toEqual([0, 3_600, 7_200]);
+  });
+  test("pool open-time seconds, dedupes buckets and drops bad rows", () => {
+    const rows = [
+      [14_400, 1, 1, 1, 1],
+      [14_400, 2, 3, 1, 2],
+      [0, 0, 1, 1, 1],
+      [28_800, 1, 1, 1],
+      [28_800, 1, 0.5, 2, 1.5],
+    ];
+    const c = normalizeOhlc(rows, 14_400, "open-s");
+    expect(c).toEqual([
+      { time: 14_400, open: 2, high: 3, low: 1, close: 2 },
+      { time: 28_800, open: 1, high: 1.5, low: 1, close: 1.5 },
+    ]);
+  });
+  test("each timeframe covers at least a week", () => {
+    for (const p of Object.values(CANDLE_PLAN)) {
+      expect(p.coin.days).toBeGreaterThanOrEqual(7);
+      expect(p.pool.limit * p.step).toBeGreaterThanOrEqual(7 * 86_400);
+    }
+  });
+});
