@@ -7,13 +7,8 @@ import { CandlestickSeries, ColorType, CrosshairMode, LineStyle, createChart, ty
 export const UP = "#4ade80";
 export const DOWN = "#fb7185";
 
-export interface Ohlc {
-  time: number;
-  open: number;
-  high: number;
-  low: number;
-  close: number;
-}
+import type { Ohlc } from "@/lib/candles";
+export type { Ohlc };
 
 const mono = () => (typeof window === "undefined" ? "monospace" : getComputedStyle(document.documentElement).getPropertyValue("--font-mono").trim() || "monospace");
 const pad = (n: number) => String(n).padStart(2, "0");
