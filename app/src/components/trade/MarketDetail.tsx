@@ -64,18 +64,32 @@ export function MarketDetail({ address }: { address: string }) {
 
       <div className="mt-6 grid gap-5 lg:grid-cols-[1fr_400px]">
         <div className="min-w-0 space-y-5">
-          <div className="glass grid grid-cols-2 gap-4 rounded-[24px] p-5 sm:grid-cols-4">
+          <div className="glass grid grid-cols-2 gap-4 rounded-[24px] p-5 sm:grid-cols-4" data-tour="odds">
             <Stat label="YES" value={pct(m.spot, 1)} tone="yes" />
             <Stat label="Mark (TWAP)" value={pct(m.mark, 1)} />
             <Stat label={trading ? "Expires in" : "Expired"} value={trading ? timeLeft(m.expiry - now) : new Date(m.expiry * 1000).toLocaleDateString()} />
             <Stat label="Pool depth" value={`$${toNumber(liquidity, USDC_UNIT).toLocaleString("en-US", { maximumFractionDigits: 0 })}`} />
           </div>
           <PriceChart market={m.address} live={m.spot} />
-          {model && <StrikeChart model={model} insight={insight.data} expiry={m.expiry} now={now} />}
-          {model && <FairOdds m={m} model={model} insight={insight} now={now} />}
-          {model && <RiskCard insight={insight} now={now} />}
+          {model && (
+            <div data-tour="strike-chart">
+              <StrikeChart model={model} insight={insight.data} expiry={m.expiry} now={now} />
+            </div>
+          )}
+          {model && (
+            <div data-tour="fair-odds">
+              <FairOdds m={m} model={model} insight={insight} now={now} />
+            </div>
+          )}
+          {model && (
+            <div data-tour="risk-card">
+              <RiskCard insight={insight} now={now} />
+            </div>
+          )}
           <YourStake m={m} />
-          <ResolutionPanel m={m} reference={model?.reference ?? null} />
+          <div data-tour="resolution">
+            <ResolutionPanel m={m} reference={model?.reference ?? null} />
+          </div>
           <div className="glass rounded-[24px] p-5 text-[13px] text-white/60">
             <div className="grid gap-2 sm:grid-cols-2">
               {m.feed && (
@@ -108,7 +122,7 @@ export function MarketDetail({ address }: { address: string }) {
         <aside className="space-y-3 lg:sticky lg:top-24 lg:self-start">
           <TradePanel m={m} initialSide={params.get("side") === "no" ? "no" : "yes"} initialPicked={params.get("side") === "yes" || params.get("side") === "no"} guard={model ? leverageGuard(insight, now) : null} />
           {trading && (
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-2 gap-2" data-tour="parlay-add">
               {(["yes", "no"] as const).map((s) => (
                 <button
                   key={s}

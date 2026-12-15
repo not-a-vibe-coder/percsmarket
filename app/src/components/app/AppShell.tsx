@@ -11,6 +11,8 @@ import { usd } from "@/lib/format";
 import { useSlip } from "@/lib/slip";
 import { FaucetButton } from "./FaucetButton";
 import { NavMenu } from "./NavMenu";
+import { TourHost } from "./Tour";
+import { startTour } from "@/lib/tour";
 import { TxToast } from "./TxToast";
 import { BetSlipDock } from "./BetSlipDock";
 import { WalletButton } from "./WalletButton";
@@ -36,6 +38,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <Link
         key={n.href}
         href={n.href}
+        data-tour={`nav-${n.label.toLowerCase()}`}
         className={`relative rounded-full px-4 py-1.5 transition-colors ${active ? "bg-white text-ink" : "text-white/75 hover:bg-white/10 hover:text-white"}`}
       >
         {n.label}
@@ -79,6 +82,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               </>
             )}
             <WalletButton />
+            <button type="button" onClick={startTour} aria-label="Take the tour" title="Take the tour" className="pm-fill pm-fill-light glass hidden size-10 cursor-pointer items-center justify-center rounded-full text-[15px] font-semibold min-[960px]:inline-flex">
+              ?
+            </button>
             <NavMenu className="min-[960px]:hidden" links={NAV.map((n) => ({ ...n, badge: n.href === "/parlay" ? picks.length : undefined }))}>
               <div className="pm-drawer-section">
                 <span className="text-[12px] font-semibold tracking-[.08em] text-white/50 uppercase">Wallet</span>
@@ -91,6 +97,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 <WalletButton />
                 {owner && <FaucetButton className="w-full justify-center" />}
               </div>
+              <div className="pm-drawer-section">
+                <button type="button" onClick={startTour} className="pm-fill pm-fill-light h-11 cursor-pointer rounded-full border border-white/15 text-[14px] font-semibold">
+                  Take the tour
+                </button>
+              </div>
             </NavMenu>
           </div>
         </div>
@@ -98,6 +109,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
       <main className="relative z-10 mx-auto max-w-[1280px] px-4 pt-6 pb-24 sm:px-6">{children}</main>
       <BetSlipDock />
+      <TourHost />
       <TxToast />
     </div>
   );

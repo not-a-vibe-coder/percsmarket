@@ -13,7 +13,7 @@ export function MarketCard({ m, q, now }: { m: MarketView; q: QuestionMeta | nul
   const trading = isTrading(m, now);
   const yes = m.spot;
   return (
-    <article className="glass group relative flex flex-col rounded-[24px] p-5 transition hover:bg-white/[.09]">
+    <article data-tour="market-card" className="glass group relative flex flex-col rounded-[24px] p-5 transition hover:bg-white/[.09]">
       <div className="flex items-center gap-2 text-[11px] font-semibold tracking-[0.12em] uppercase">
         <span className="rounded-full px-2 py-0.5" style={{ background: `${cat.accent}22`, color: cat.accent }}>
           {cat.label}

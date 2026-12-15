@@ -269,3 +269,11 @@ button:active > .pm-ticket {
 @media (prefers-reduced-motion: reduce) {
   .pm-fill::before { transition: none; }
 }
+
+/* ── Guided tour: spotlight follows its target; the card eases in ── */
+.pm-tour-hole { transition: left 380ms var(--ease-glide, ease), top 380ms var(--ease-glide, ease), width 380ms var(--ease-glide, ease), height 380ms var(--ease-glide, ease); }
+.pm-tour-card { animation: pm-tour-in 320ms cubic-bezier(0.22, 1, 0.36, 1); transition: top 380ms ease, left 380ms ease, bottom 380ms ease; }
+@keyframes pm-tour-in { from { opacity: 0; transform: translateY(8px); } }
+@media (prefers-reduced-motion: reduce) {
+  .pm-tour-hole, .pm-tour-card { transition: none; animation: none; }
+}

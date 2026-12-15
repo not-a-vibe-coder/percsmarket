@@ -152,12 +152,13 @@ export function TradePanel({ m, initialSide = "yes", initialPicked = false, guar
   return (
     <div className="glass rounded-[26px] p-4 sm:p-5">
       <Tabs<Mode>
+        tour="trade-modes"
         value={mode}
         onChange={(v) => (setMode(v), setAmount(""))}
         items={[
           { id: "buy", label: "Buy" },
           { id: "sell", label: "Sell" },
-          { id: "lev", label: "Leverage" },
+          { id: "lev", label: "Leverage", tour: "tab-leverage" },
         ]}
       />
 
@@ -267,7 +268,7 @@ export function TradePanel({ m, initialSide = "yes", initialPicked = false, guar
               App limit {effCap}x: {guard!.reason}. UI guard only; the on-chain cap is {cap.toFixed(1)}x.
             </p>
           )}
-          <div className="mt-3 rounded-2xl bg-black/20 p-2">
+          <div className="mt-3 rounded-2xl bg-black/20 p-2" data-tour="decay-chart">
             <DecayChart tau={tau} params={decay} compact accent={tint} />
           </div>
         </div>

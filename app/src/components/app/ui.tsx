@@ -84,13 +84,14 @@ export function AmountInput({
   );
 }
 
-export function Tabs<T extends string>({ value, onChange, items, className = "" }: { value: T; onChange: (v: T) => void; items: ReadonlyArray<{ id: T; label: React.ReactNode }>; className?: string }) {
+export function Tabs<T extends string>({ value, onChange, items, className = "", tour }: { value: T; onChange: (v: T) => void; items: ReadonlyArray<{ id: T; label: React.ReactNode; tour?: string }>; className?: string; tour?: string }) {
   return (
-    <div role="tablist" className={`flex rounded-full bg-black/25 p-1 ${className}`}>
+    <div role="tablist" data-tour={tour} className={`flex rounded-full bg-black/25 p-1 ${className}`}>
       {items.map((i) => (
         <button
           key={i.id}
           role="tab"
+          data-tour={i.tour}
           aria-selected={value === i.id}
           onClick={() => onChange(i.id)}
           className={`flex-1 cursor-pointer rounded-full px-3 py-1.5 text-[13px] font-semibold transition ${value === i.id ? "bg-white text-ink" : "text-white/65 hover:text-white"}`}

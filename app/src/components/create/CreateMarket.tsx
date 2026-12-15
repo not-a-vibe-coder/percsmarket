@@ -173,6 +173,7 @@ export function CreateMarket({ prefill = null }: { prefill?: Prefill | null }) {
 
       <div className="mt-6 grid gap-5 lg:grid-cols-[1fr_380px]">
         <div className="space-y-5">
+          <div data-tour="creator-pass">
           <Panel title="1 · Creator pass">
             {pass.loading ? (
               <Skeleton className="h-12" />
@@ -186,6 +187,7 @@ export function CreateMarket({ prefill = null }: { prefill?: Prefill | null }) {
               <CreatorPass onIssued={pass.reload} />
             )}
           </Panel>
+          </div>
 
           <Panel title="2 · The question">
             <Tabs
@@ -246,7 +248,7 @@ export function CreateMarket({ prefill = null }: { prefill?: Prefill | null }) {
                 </label>
               </div>
             )}
-            <label className="mt-4 block text-[12px] text-white/60">
+            <label className="mt-4 block text-[12px] text-white/60" data-tour="expiry">
               Expiry
               <input type="datetime-local" value={expiry} onChange={(e) => setExpiry(e.target.value)} className="mt-1.5 w-full rounded-2xl border border-white/12 bg-black/30 px-4 py-3 text-[15px] text-white [color-scheme:dark] sm:block sm:w-auto" />
             </label>
@@ -255,7 +257,7 @@ export function CreateMarket({ prefill = null }: { prefill?: Prefill | null }) {
         </div>
 
         <aside className="lg:sticky lg:top-24 lg:self-start">
-          <div className="glass space-y-4 rounded-[26px] p-5">
+          <div className="glass space-y-4 rounded-[26px] p-5" data-tour="seed">
           <AmountInput label="Seed liquidity" value={seed} onChange={setSeed} hint={<span className="num">min {usd(risk.minSeedLiquidity, 0)}</span>} />
           <div className="num space-y-1.5 rounded-2xl bg-black/25 p-4 text-[13px] text-white/65">
             <div className="flex justify-between"><span>Seed (you own the LP)</span><span>{usd(seedValue ?? 0n)}</span></div>

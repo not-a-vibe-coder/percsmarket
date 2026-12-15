@@ -123,7 +123,7 @@ export function MarketsBrowser() {
               cta={view === "live" ? { href: "/create", label: "Create a market" } : undefined}
             />
           ) : (
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid gap-4 sm:grid-cols-2" data-tour="markets-list">
               {loading ? Array.from({ length: 4 }, (_, i) => <Skeleton key={i} className="h-[230px]" />) : shown.map((m) => <MarketCard key={m.address} m={m} q={questions[m.questionUri]} now={now} />)}
             </div>
           )}

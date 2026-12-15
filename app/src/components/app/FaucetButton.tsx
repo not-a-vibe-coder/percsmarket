@@ -62,6 +62,7 @@ export function FaucetButton({ className = "", compact = false, onDone }: { clas
       disabled={state === "busy"}
       aria-busy={state === "busy"}
       title="Get 1,000 test USDC"
+      data-tour="faucet"
       className={`pm-fill pm-fill-light inline-flex h-10 cursor-pointer touch-manipulation items-center justify-center gap-2 rounded-full border border-white/15 bg-white/8 px-4 text-[13px] font-semibold whitespace-nowrap text-white active:scale-95 disabled:opacity-60 ${state === "ok" ? "border-yes/40 text-yes" : ""} ${className}`}
     >
       {label}

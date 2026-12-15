@@ -124,7 +124,7 @@ export function LongTailFields({ expiryTs, onChange, prefill = null }: { expiryT
 
   return (
     <div className="mt-4 space-y-4">
-      <label className="block text-[12px] text-white/60">
+      <label className="block text-[12px] text-white/60" data-tour="token-search">
         Token
         <input
           value={query}
@@ -176,7 +176,7 @@ export function LongTailFields({ expiryTs, onChange, prefill = null }: { expiryT
             </label>
             <AmountInput label="Strike" suffix="USD" value={strike} onChange={setStrike} />
           </div>
-          <div>
+          <div data-tour="strikes">
             <p className="mb-2 text-[12px] text-white/60">Suggested strikes (model P(price ≥ strike) at expiry)</p>
             {insight.volLoading ? (
               <Skeleton className="h-9" />

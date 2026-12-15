@@ -41,6 +41,7 @@ export function WalletButton() {
   return (
     <div ref={ref} className="relative">
       <button
+        data-tour="wallet"
         onClick={() => setOpen((o) => !o)}
         className={`pm-fill inline-flex h-10 cursor-pointer items-center gap-2 rounded-full px-4 text-[14px] font-semibold ${connected ? "pm-fill-light glass text-white" : "bg-white text-ink"}`}
       >
